@@ -211,7 +211,7 @@ small.note{display:block;margin-top:12px;color:var(--dim);font-size:13px}
 <body>
 <header>
   <h1>Última <span>Luz</span></h1>
-  <p>Shooter de zombies en primera persona · ordenador y móvil</p>
+  <p>Shooter de zombies en primera persona · ordenador y móvil · <span id="ver">v10</span></p>
 </header>
 <main>
   <div id="wrap">
@@ -318,7 +318,7 @@ const R=new T.WebGLRenderer({canvas:cv,antialias:true});
 R.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
 const scene=new T.Scene();
 scene.background=new T.Color(0x1c2636);scene.fog=new T.FogExp2(0x1c2636,.024);
-const cam=new T.PerspectiveCamera(72,16/10,.05,150);cam.rotation.order='YXZ';scene.add(cam);
+const cam=new T.PerspectiveCamera(72,16/10,.05,160);cam.rotation.order='YXZ';scene.add(cam);
 const hemi=new T.HemisphereLight(0x8a9cc0,0x2a3320,.9);scene.add(hemi);
 const moon=new T.DirectionalLight(0x9aa8d0,.55);moon.position.set(-20,40,10);scene.add(moon);
 const flash=new T.SpotLight(0xfff1d0,1.7,45,.5,.5,1);cam.add(flash);flash.position.set(.15,-.1,0);
@@ -505,7 +505,7 @@ function chunkify(){chunks=[];if(MW<200)return;const keep=new Set([groundMesh,..
   for(const ch of [...world.children]){if(keep.has(ch)||ch.userData.keep||ch.isInstancedMesh)continue;const p=ch.position;if(p.x===0&&p.z===0&&!ch.geometry)continue;
     const k=Math.floor((p.x+MW/2)/40)*100+Math.floor((p.z+MD/2)/40);let g=map.get(k);if(!g){g=new T.Group();g.userData.c=[Math.floor((p.x+MW/2)/40)*40-MW/2+20,Math.floor((p.z+MD/2)/40)*40-MD/2+20];map.set(k,g);world.add(g);chunks.push(g)}
     world.remove(ch);g.add(ch)}}
-function updChunks(dt){chunkT-=dt;if(chunkT>0||!chunks.length)return;chunkT=.4;const x=cam.position.x,z=cam.position.z;for(const g of chunks){const c=g.userData.c;g.visible=Math.hypot(c[0]-x,c[1]-z)<105}}
+function updChunks(dt){chunkT-=dt;if(chunkT>0||!chunks.length)return;chunkT=.4;const x=cam.position.x,z=cam.position.z;for(const g of chunks){const c=g.userData.c;g.visible=Math.hypot(c[0]-x,c[1]-z)<118}}
 let lampT=0;
 function updLamps(dt,night){
   lampT-=dt;if(lampT>0)return;lampT=.5;
@@ -1522,12 +1522,31 @@ function nightness(){if(gm!=='surv')return 0;const f=SV.clock%1,h=f*24;
   if(h>=7&&h<19)return 0;if(h>=21||h<5)return 1;return h>=19?(h-19)/2:1-(h-5)/2}
 function clockText(){const f=SV.clock%1,mins=Math.floor(f*1440);return `${String(mins/60|0).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`}
 const DAYC=new T.Color(0x1c2636),NIGHTC=new T.Color(0x05070b),tmpC=new T.Color();
+const SKYD=new T.Color(0x86aed4),SKYW=new T.Color(0xd98a5a),SUNW=new T.Color(0xffb070),SUND=new T.Color(0xfff2d8),SKYN=new T.Color(0x070a12);
+const sky=new T.Group();scene.add(sky);
+const sunM=new T.Mesh(new T.SphereGeometry(5,16,12),new T.MeshBasicMaterial({color:0xfff2c0,fog:false}));sky.add(sunM);
+const moonM=new T.Mesh(new T.SphereGeometry(3.2,16,12),new T.MeshBasicMaterial({color:0xdfe6ff,fog:false}));sky.add(moonM);
+const starM=new T.PointsMaterial({color:0xffffff,size:.9,sizeAttenuation:true,fog:false,transparent:true,opacity:0,depthWrite:false});
+{const a=[];for(let i=0;i<600;i++){const u=Math.random()*6.283,v=Math.acos(Math.random()*.95);a.push(Math.cos(u)*Math.sin(v)*135,Math.cos(v)*135,Math.sin(u)*Math.sin(v)*135)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));sky.add(new T.Points(g,starM))}
+let lastPhase=-1;
 function applyLight(){
-  const N=nightness()*(gm==='surv'?P.m.night:1);
-  hemi.intensity=.9-.62*N;moon.intensity=.55-.42*N;
-  tmpC.copy(DAYC).lerp(NIGHTC,N);scene.background.copy(tmpC);scene.fog.color.copy(tmpC);
-  scene.fog.density=(.024+.022*N)*(gm==='surv'?P.m.fog:1);
-  flash.intensity=1.7+N*.8;return N;
+  const sv=gm==='surv';const N=nightness()*(sv?P.m.night:1);
+  sky.visible=sv;
+  if(!sv){hemi.intensity=.9;moon.intensity=.55;moon.color.setHex(0x9aa8d0);scene.background.copy(DAYC);scene.fog.color.copy(DAYC);scene.fog.density=.024;flash.intensity=1.7;return 0}
+  const h=(SV.clock%1)*24,ang=(h-6)/12*Math.PI,el=Math.sin(ang);
+  const warm=Math.max(0,1-Math.abs(el)/.5)*(1-N*.6);
+  tmpC.copy(SKYD).lerp(SKYW,warm*.8).lerp(SKYN,N);scene.background.copy(tmpC);scene.fog.color.copy(tmpC);
+  scene.fog.density=(.019+.03*N)*P.m.fog;
+  hemi.color.setHex(0xbcd0ea);hemi.intensity=1.05-.85*N;
+  if(el>-.05){moon.color.copy(SUND).lerp(SUNW,warm);moon.intensity=Math.max(.15,.95*Math.min(1,el*2.5+.2))*(1-N)+.1*N;moon.position.set(Math.cos(ang)*-60,Math.max(8,el*70),18)}
+  else{moon.color.setHex(0x8a9ad0);moon.intensity=.13;moon.position.set(-20,40,10)}
+  sky.position.copy(cam.position);
+  sunM.position.set(Math.cos(ang)*-120,el*110,30);sunM.visible=el>-.08;sunM.material.color.copy(SUND).lerp(SUNW,warm);
+  moonM.position.set(Math.cos(ang)*120,-el*110,-30);moonM.visible=el<.1;
+  starM.opacity=Math.max(0,N-.3)*1.2;
+  flash.intensity=(1.2+N*1.3);
+  const ph=h>=6&&h<7?0:h>=19&&h<20?1:-1;if(ph!==lastPhase){if(ph===0&&lastPhase!==-2&&state==='play'){say('Amanece. Los zombis se calman un poco');msgT=2}if(ph===1&&state==='play'){say('Anochece. De noche hay más zombis y ven peor, pero tú también');msgT=2.4}lastPhase=ph}
+  return N;
 }
 // loot
 function nearCrate(){let b=null,bd=1.9;for(const c of crates){if(c.looted)continue;const cx=Math.max(c.x,Math.min(P.x,c.x+c.w)),cz=Math.max(c.z,Math.min(P.z,c.z+c.d)),d=Math.hypot(P.x-cx,P.z-cz);if(d<bd){bd=d;b=c}}return b}
