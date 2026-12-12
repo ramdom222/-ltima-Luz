@@ -173,7 +173,10 @@ body.drive #tFire,body.drive #tSw,body.drive #tDash,body.drive #slots,body.drive
 .trh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:500;color:var(--dim);margin-top:12px}
 #ptsT{font-weight:700;color:var(--gold)}#ptsT.bad{color:var(--red)}
 .note2{font-size:12px;color:var(--dim);margin:0 0 12px}
-body.mob #mm{right:auto;left:calc(12px + var(--sl));top:calc(128px + var(--st));width:104px;height:104px}
+body.mob #mm{left:auto;right:calc(12px + var(--sr));top:calc(136px + var(--st));width:100px;height:100px;pointer-events:auto}
+#bigMap{position:absolute;inset:0;z-index:30;background:#0b0f09ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#bigMap canvas{max-width:96%;max-height:84%;border-radius:12px;box-shadow:0 6px 24px #000a}
+#bigMap p{margin:0;color:#efe6d2;font:600 14px Rubik,sans-serif;opacity:.8}
 body.mob #prompt{bottom:calc(120px + var(--sb))}
 @media(max-width:760px),(max-height:520px){#mm{width:116px;height:116px;top:64px}
  #tl,#sc{padding:4px 10px 6px}#wave,#score{font-size:15px}#tr,#sc span{font-size:11px}
@@ -211,7 +214,7 @@ small.note{display:block;margin-top:12px;color:var(--dim);font-size:13px}
 <body>
 <header>
   <h1>Última <span>Luz</span></h1>
-  <p>Shooter de zombies en primera persona · ordenador y móvil · <span id="ver">v11</span></p>
+  <p>Shooter de zombies en primera persona · ordenador y móvil · <span id="ver">v12</span></p>
 </header>
 <main>
   <div id="wrap">
@@ -221,6 +224,7 @@ small.note{display:block;margin-top:12px;color:var(--dim);font-size:13px}
     <div class="hud panel" id="tl"><div id="wave">Oleada 1</div><div id="tr"></div><div id="nz"></div></div>
     <div class="hud panel" id="sc"><b id="score">0</b><span id="scL">puntos</span></div>
     <canvas class="hud" id="mm" width="300" height="300"></canvas>
+    <div id="bigMap" class="hide"><canvas id="bmC"></canvas><p id="bmP">Toca o pulsa M para cerrar</p></div>
     <div class="hud panel" id="hpBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><b id="hpT">100</b><div id="bar"><div id="hp"></div></div><div id="fdBox"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2.5 5-2.5 8h3V21"/></svg><div class="bar" id="fdB"><div id="fd"></div></div><svg viewBox="0 0 24 24" style="stroke:#5aa8ff"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg><div class="bar" id="wtB"><div id="wt"></div></div><svg viewBox="0 0 24 24" style="stroke:#b59ae0"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg><div class="bar" id="slB"><div id="sl"></div></div></div><div id="stT"></div><div id="bagT"></div></div>
     <div class="hud panel" id="br"><div><b id="ammo">12</b><span id="res">/ ∞</span></div><div id="wname">Pistola</div><div id="slots"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>
     <div class="hud" id="msg"></div>
@@ -292,6 +296,7 @@ small.note{display:block;margin-top:12px;color:var(--dim);font-size:13px}
     <li><span>Cuerpo a cuerpo</span><span><kbd>4</kbd></span></li>
     <li><span>Sigilo (ir agachada)</span><span><kbd>X</kbd></span></li>
     <li><span>Mochila</span><span><kbd>I</kbd> o <kbd>Tab</kbd></span></li>
+    <li><span>Mapa completo (en el móvil, toca el minimapa)</span><span><kbd>M</kbd></span></li>
     <li><span>Beber</span><span><kbd>V</kbd></span></li>
     <li><span>Vendarte / curarte</span><span><kbd>H</kbd></span></li>
     <li><span>Dormir</span><span><kbd>Z</kbd></span></li>
@@ -700,6 +705,8 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(state==='play'&&['arrowup','arrowdown','arrowleft','arrowright',' ','enter','tab'].includes(k))e.preventDefault();
   if(state==='inv'){if(k==='i'||k==='tab'||k==='escape'){e.preventDefault();closeInv()}return}
+  if(state==='map'){if(k==='m'||k==='escape'){e.preventDefault();closeMap()}return}
+  if(state==='play'&&k==='m'&&gm==='surv'){openMap();return}
   K[k]=true;
   if(state!=='play')return;
   if(P.build&&(k==='escape'||k==='r')){if(k==='escape')endBuild();else P.build.rot=(P.build.rot+1)%2;return}
@@ -1067,6 +1074,25 @@ function flowDir(x,z){
   return Math.atan2(-MW/2+bi+.5-x,-MD/2+bj+.5-z);
 }
 
+// ---------- full map ----------
+function openMap(){if(state!=='play'||gm!=='surv'||!mmBase)return;if(P.build)endBuild();state='map';for(const k in K)K[k]=false;mouseDown=false;fireHeld=false;if(document.pointerLockElement)document.exitPointerLock();
+  const c=$('bmC'),S=Math.min(4,Math.max(2,Math.floor(Math.min(innerWidth*.96/MW,innerHeight*.84/MD)*2)/2)),W=MW*S,H=MD*S;c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(mmBase,0,0,W,H);
+  const X=x=>(x+MW/2)*S,Z=z=>(z+MD/2)*S;g.textAlign='center';g.font=`700 ${Math.round(5*S)}px Rubik,sans-serif`;
+  const lab=(t,x,z,c)=>{g.fillStyle='#000a';g.fillText(t,X(x)+1,Z(z)+1);g.fillStyle=c||'#efe6d2';g.fillText(t,X(x),Z(z))};
+  if(layout.town)lab('PUEBLO',(layout.town.x0+layout.town.x1)/2,layout.town.z0+6);
+  if(layout.treeZones&&layout.treeZones[0])lab('BOSQUE',(layout.treeZones[0][0]+layout.treeZones[0][2])/2,0,'#9ad08a');
+  g.font=`600 ${Math.round(3.6*S)}px Rubik,sans-serif`;
+  (layout.stations||[]).forEach(t=>lab('Gasolinera',(t.x0+t.x1)/2,t.z0-3,'#ffb070'));
+  (layout.silos||[]).forEach(q=>lab('Granja',q[0]-10,q[1]-18,'#e0c070'));
+  for(const b of (typeof builds!=='undefined'?builds:[])){g.fillStyle='#e0a23a';g.fillRect(X(b.x)-2,Z(b.z)-2,4,4)}
+  for(const c of cars){if(c.dead)continue;g.fillStyle=P.keys&&P.keys.includes(c.id)?'#5aa8ff':'#7a8a9a';g.fillRect(X(c.cx)-S,Z(c.cz)-S,2*S,2*S)}
+  for(const w of wells){g.fillStyle='#3a78b8';g.beginPath();g.arc(X(w.x),Z(w.z),1.6*S,0,7);g.fill()}
+  const px=X(P.car?P.car.cx:P.x),pz=Z(P.car?P.car.cz:P.z);g.save();g.translate(px,pz);g.rotate(-P.yaw);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(0,-4*S);g.lineTo(3*S,3*S);g.lineTo(0,1.5*S);g.lineTo(-3*S,3*S);g.closePath();g.stroke();g.fill();g.restore();
+  g.strokeStyle='#fff8';g.lineWidth=2;g.beginPath();g.arc(px,pz,7*S,0,7);g.stroke();
+  $('bmP').textContent=isMob()?'Toca para cerrar':'Pulsa M o Esc para cerrar';$('bigMap').classList.remove('hide');updTouchUI()}
+function closeMap(){if(state!=='map')return;$('bigMap').classList.add('hide');state='play';updTouchUI();if(!isMob())lock();last=performance.now()}
+$('bigMap').addEventListener('click',closeMap);
+$('mm').addEventListener('touchstart',e=>{if(state!=='play'||gm!=='surv')return;e.preventDefault();e.stopPropagation();openMap()},{passive:false});
 // ---------- minimap ----------
 const mm=$('mm'),mmx=mm.getContext('2d');let mmBase=null,mmT=0;const MMS=3;
 function buildMinimapBase(){
