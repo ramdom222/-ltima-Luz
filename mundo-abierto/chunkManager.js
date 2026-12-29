@@ -22,10 +22,12 @@ export class ChunkManager {
    * viewDistance  metros que se cargan por delante, dentro de la vista
    * nearDistance  metros que se cargan siempre, aunque el jugador no mire hacia allí
    * budgetMs      tiempo máximo por fotograma para crear chunks
+   * settlements   true si el juego pone sus casas y coches donde diga generator.plan (settlements.js)
+   * perPixel      luz calculada por píxel en el suelo: hace falta si hay linterna
    * onLoad/onUnload(chunk)  avisos para que el juego ponga o quite zombis, botín, ovejas...
    */
-  constructor({ THREE, scene, seed = 1, profile = 'ultimaLuz', viewDistance = 620, nearDistance = 220, budgetMs = 3, useWorker = true, water = true, onLoad = null, onUnload = null }) {
-    Object.assign(this, { T: THREE, scene, baseView: viewDistance, nearDistance, budgetMs, useWorker, onLoad, onUnload });
+  constructor({ THREE, scene, seed = 1, profile = 'ultimaLuz', viewDistance = 620, nearDistance = 220, budgetMs = 3, useWorker = true, water = true, settlements = false, perPixel = false, onLoad = null, onUnload = null }) {
+    Object.assign(this, { T: THREE, scene, baseView: viewDistance, nearDistance, budgetMs, useWorker, settlements, perPixel, onLoad, onUnload });
     this.linear = !!(THREE.ColorManagement && THREE.ColorManagement.enabled);
     this.root = new THREE.Group();
     scene.add(this.root);
@@ -50,9 +52,9 @@ export class ChunkManager {
   // Cambia de semilla o de estilo sin crear otro gestor
   setWorld({ seed = this.generator.seed, profile = this.generator.profileId } = {}) {
     this.clear();
-    const T = this.T, init = { seed: String(seed), profile, linearColors: this.linear };
+    const T = this.T, init = { seed: String(seed), profile, linearColors: this.linear, settlements: this.settlements };
     this.generator = new WorldGenerator(init);
-    this.terrainMaterial = new T.MeshLambertMaterial({ vertexColors: true });
+    this.terrainMaterial = this.perPixel ? new T.MeshPhongMaterial({ vertexColors: true, shininess: 2, specular: 0x080808 }) : new T.MeshLambertMaterial({ vertexColors: true });
     this.kinds = {};
     for (const { type } of this.generator.layers) {
       const def = PROPS[type], near = this.buildGeometry(def.parts, def, type), far = def.far ? this.buildGeometry(def.far, def, type) : near;
@@ -90,6 +92,11 @@ export class ChunkManager {
   }
   stopWorker() { if (this.worker) this.worker.terminate(); this.worker = null; this.stats.worker = false; }
 
+  // Crea ya, sin esperar, los chunks que rodean un punto: para empezar la partida con suelo
+  prime(x, z, radius = 60) {
+    for (let cz = 0; cz < COUNT; cz++) for (let cx = 0; cx < COUNT; cx++) if (!this.chunks.has(key(cx, cz)) && rectDistance(cx, cz, x, z) < radius) this.addChunk(this.generator.generateChunk(cx, cz));
+  }
+
   // ---------- cada fotograma ----------
   // focus: dónde está el jugador, si no es donde la cámara (vista cenital u orbital)
   update(camera, dt = 1 / 60, focus = camera.position) {
@@ -104,6 +111,7 @@ export class ChunkManager {
       this.ready.sort((a, b) => this.score(a.cx, a.cz) - this.score(b.cx, b.cz));
       const data = this.ready.shift();
       if (this.wanted && !this.wanted.has(key(data.cx, data.cz))) continue;   // ya no hace falta
+      if (this.chunks.has(key(data.cx, data.cz))) continue;
       this.addChunk(data);
       if (performance.now() - start > this.budgetMs) break;
     }

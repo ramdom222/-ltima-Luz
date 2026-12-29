@@ -6,6 +6,7 @@ Mundo de 2 x 2 km en 100 chunks de 200 x 200 m, creado entero a partir de una se
 | --- | --- |
 | `biomesConfig.js` | Ajustes: relieve, reglas de los biomas, objetos y el estilo de cada juego |
 | `worldGenerator.js` | Semilla + ruido de Perlin. Calcula altura, bioma y objetos de cada chunk. No depende de Three.js |
+| `settlements.js` | Pueblos, granjas, gasolineras, cabañas y carreteras. Solo con `settlements: true` |
 | `chunkManager.js` | Carga y descarga chunks, dibuja la vegetación y las estructuras con `InstancedMesh` y ajusta la calidad para mantener 60 FPS |
 | `index.html`, `demo.js` | Demo para recorrerlo |
 | `test.mjs` | Pruebas del generador: `node mundo-abierto/test.mjs` |
@@ -37,3 +38,11 @@ mundo.setWorld({ seed: 'otra' });    // otro mundo
 
 - **Última Luz (`view: 'jugador'`)**: lo que ve el jugador. 620 m hacia donde mira y 220 m a su alrededor. Lo que queda a la espalda se descarga a los 4 segundos.
 - **Isla Mansa (`view: 'perspectiva'`)**: el terreno que entra en el encuadre de la cámara. Al alejarla se cargan más chunks; al acercarla, menos.
+
+## En Última Luz
+
+El modo Supervivencia usa este mundo (`settlements: true`). El juego construye las casas, coches y pozos donde dice `generator.plan`, y el resto (relieve, árboles, rocas, ruinas) lo pone `ChunkManager`.
+
+- Las partidas guardadas antes de este cambio (`v: 3`) siguen en su mapa pequeño. Las nuevas se guardan como `v: 4`.
+- **Cuidado al ajustar el mundo:** cambiar números de `biomesConfig.js` o `settlements.js` cambia el mapa de las semillas, también en las partidas ya guardadas.
+- Al publicar cambios, sube el número de `CACHE` en `sw.js` para que la app instalada los reciba.

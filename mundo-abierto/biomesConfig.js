@@ -43,6 +43,17 @@ export const BIOMES = [
   { id: 'pradera' },
 ];
 
+// Sitios habitados, solo cuando el juego los pide (settlements: true).
+// half = medio lado de la zona llana; blend = metros en que se funde con el relieve; gap = separación mínima.
+// half + blend no puede pasar de 96 para que el sitio quepa en su chunk.
+export const SETTLEMENTS = {
+  pueblo: { count: 5, half: 72, blend: 24, gap: 380 },
+  gasolinera: { count: 4, half: 26, blend: 24, gap: 420 },
+  granja: { count: 7, half: 34, blend: 26, gap: 260 },
+  cabana: { count: 18, half: 9, blend: 16, gap: 150, biomes: ['bosque', 'pinar', 'pantano'] },
+};
+export const ROADS = { grid: 20, width: 3, fade: 2.6, clear: 5 }; // rejilla de búsqueda, media anchura, borde y margen sin árboles
+
 // Objetos. Cada uno es una única geometría de pocas caras que se repite con InstancedMesh.
 //   parts/far  receta de la forma de cerca y de lejos; c es un color de la paleta del estilo
 //   space      radio que reserva para que nada se le ponga encima
@@ -206,7 +217,7 @@ export const PROFILES = {
     view: 'jugador',
     sky: { top: 0x33496b, horizon: 0xb98a6c, sun: 0xffc48a, sunIntensity: 0.75, ambientSky: 0x9db4d8, ambientGround: 0x4a4334, ambientIntensity: 0.7 },
     water: { color: 0x2c4650, opacity: 0.88 },
-    cliff: 0x5b574f,
+    cliff: 0x5b574f, road: 0x4a4743,
     palette: {
       stone: 0x6d6a64, wall: 0x857a68, roof: 0x5a3a32, wood: 0x59452f, window: 0x1d2529, car: 0xb4a89c, dark: 0x1c1b1a,
       trunk: 0x4b3a2b, pine: 0x2f4a35, pine2: 0x3a5840, leaf: 0x55662f, leaf2: 0x68752f, dead: 0x6a5f52, rock: 0x77736b,
@@ -230,7 +241,7 @@ export const PROFILES = {
     view: 'perspectiva',
     sky: { top: 0x8fb7d9, horizon: 0xf6cfae, sun: 0xffe0b0, sunIntensity: 0.62, ambientSky: 0xf1f1f2, ambientGround: 0xd8bfa4, ambientIntensity: 0.82 },
     water: { color: 0x7fbfc0, opacity: 0.82 },
-    cliff: 0xc2ab90,
+    cliff: 0xc2ab90, road: 0xd9c19a,
     palette: {
       stone: 0xd9c7ab, wall: 0xf3e4cb, roof: 0xc9683f, wood: 0x8c6647, window: 0xffd98a, car: 0xffffff, dark: 0x4a3f45,
       trunk: 0x86634a, pine: 0x5f9a74, pine2: 0x78b086, leaf: 0x93b85a, leaf2: 0xadc968, dead: 0xb39a83, rock: 0xc8b9a8,

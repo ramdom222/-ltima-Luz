@@ -4,8 +4,8 @@ import { WorldGenerator, meshHeight } from './worldGenerator.js';
 import { WORLD, PROFILES } from './biomesConfig.js';
 
 const SIDE = WORLD.segments + 1, COUNT = WORLD.size / WORLD.chunk;
-for (const profile of Object.keys(PROFILES)) {
-  const a = new WorldGenerator({ seed: 'rocio', profile }), b = new WorldGenerator({ seed: 'rocio', profile }), all = [];
+for (const [profile, settlements] of [...Object.keys(PROFILES).map((p) => [p, false]), ['ultimaLuz', true]]) {
+  const options = { seed: 'rocio', profile, settlements }, a = new WorldGenerator(options), b = new WorldGenerator(options), all = [];
   for (let i = 0; i < COUNT * COUNT; i++) all[i] = a.generateChunk(i % COUNT, Math.floor(i / COUNT));
   // misma semilla y orden contrario -> mismo mundo, byte a byte
   for (let i = COUNT * COUNT - 1; i >= 0; i -= 7) assert.deepEqual(b.generateChunk(i % COUNT, Math.floor(i / COUNT)), all[i]);
@@ -26,11 +26,17 @@ for (const profile of Object.keys(PROFILES)) {
       assert.ok(Math.abs(y - meshHeight(c.heights, x, z)) < 3, `${p.type} separado del suelo`);
     }
   }
+  if (settlements) {
+    assert.deepEqual(a.plan.layout.houses.map((h) => h.slice(0, 5)), b.plan.layout.houses.map((h) => h.slice(0, 5)));
+    for (const [x, z, w, d, , s] of a.plan.layout.houses) for (const [i, j] of [[0, 0], [w, 0], [0, d], [w, d]]) assert.ok(Math.abs(a.heightAt(x + i, z + j) - s.y) < 0.01, 'casa en cuesta');
+    for (const r of a.plan.roads) for (const p of r) assert.ok(a.heightAt(p[0], p[1]) > 0, 'carretera bajo el agua');
+  }
   assert.notDeepEqual(new WorldGenerator({ seed: 'otra', profile }).generateChunk(4, 4).heights, all[44].heights);
 }
 // en 40 semillas: ningún bioma dominante, sin agua excesiva y salida en terreno seco
 const seen = {};
 for (let s = 0; s < 40; s++) {
+  assert.ok(new WorldGenerator({ seed: s, settlements: true }).plan.sites.some((q) => q.kind === 'pueblo'));
   const g = new WorldGenerator({ seed: s }), p = g.findSpawn(), at = g.sample(p.x, p.z);
   assert.ok(at.height > 2, `semilla ${s}: salida en el agua`);
   const count = {}; let n = 0;

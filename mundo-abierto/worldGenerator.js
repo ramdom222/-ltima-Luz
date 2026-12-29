@@ -3,7 +3,8 @@
 // así que el mismo archivo funciona en el juego, en un Web Worker y en Node.
 // La misma semilla da siempre el mismo mundo, se cargue en el orden que se cargue.
 
-import { WORLD, TERRAIN, CLIMATE, BIOMES, PROPS, PROFILES } from './biomesConfig.js';
+import { WORLD, TERRAIN, CLIMATE, BIOMES, PROPS, PROFILES, ROADS } from './biomesConfig.js';
+import { planSettlements } from './settlements.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -77,7 +78,8 @@ export function meshHeight(heights, lx, lz) {
 
 export class WorldGenerator {
   // linearColors: true si el Three.js del juego gestiona el color (r152 o posterior)
-  constructor({ seed = 1, profile = 'ultimaLuz', linearColors = false } = {}) {
+  // settlements: true si el juego pone sus propias casas, coches y pozos (ver settlements.js)
+  constructor({ seed = 1, profile = 'ultimaLuz', linearColors = false, settlements = false } = {}) {
     if (!PROFILES[profile]) throw new Error(`No existe el estilo "${profile}"`);
     this.seed = String(seed);
     this.profileId = profile;
@@ -92,7 +94,7 @@ export class WorldGenerator {
     this.cliff = this.rgb(this.profile.cliff);
     // Las estructuras se colocan antes que la vegetación para tener sitio
     const used = new Set(Object.values(this.profile.biomes).flatMap((b) => Object.keys(b.props)));
-    this.layers = Object.keys(PROPS).filter((t) => used.has(t)).map((type) => {
+    this.layers = Object.keys(PROPS).filter((t) => used.has(t) && !(settlements && ['casa', 'coche', 'pozo'].includes(t))).map((type) => {
       const def = PROPS[type], density = this.biomeIds.map((id) => this.profile.biomes[id].props[type] || 0);
       return {
         type, def, density, max: Math.max(...density),
@@ -101,6 +103,33 @@ export class WorldGenerator {
         biomeTints: this.biomeIds.map((id) => { const c = this.profile.biomeTint?.[id]?.[type]; return c === undefined ? null : this.rgb(c); }),
       };
     });
+    this.sites = new Map();                        // número de chunk -> sitio habitado
+    this.roadsIn = new Map();                      // número de chunk -> tramos de carretera cercanos
+    this.plan = null;
+    if (settlements) {
+      this.road = this.rgb(this.profile.road);
+      this.plan = planSettlements(this);
+      const C = WORLD.chunk, n = WORLD.size / C, m = ROADS.clear + 8;
+      for (const r of this.plan.roads) for (let i = 0; i < r.length - 1; i++) {
+        const [a, b] = [r[i], r[i + 1]], at = (v) => clamp(Math.floor((v + WORLD.size / 2) / C), 0, n - 1);
+        for (let z = at(Math.min(a[1], b[1]) - m); z <= at(Math.max(a[1], b[1]) + m); z++) for (let x = at(Math.min(a[0], b[0]) - m); x <= at(Math.max(a[0], b[0]) + m); x++) {
+          const k = z * n + x; if (!this.roadsIn.has(k)) this.roadsIn.set(k, []); this.roadsIn.get(k).push([a[0], a[1], b[0], b[1]]);
+        }
+      }
+    }
+  }
+  useSites(sites) { for (const s of sites) this.sites.set(s.c, s); }
+  siteAt(x, z) {                                   // sitio habitado en ese punto, o undefined
+    const s = this.sites.get(chunkIndex(x, z));
+    return s && Math.max(Math.abs(x - s.x), Math.abs(z - s.z)) < s.half ? s : undefined;
+  }
+  roadDistance(x, z, roads = this.roadsIn.get(chunkIndex(x, z))) {
+    let best = 1e9;
+    if (roads) for (const [ax, az, bx, bz] of roads) {
+      const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+      best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+    }
+    return best;
   }
 
   rgb(hex) {
@@ -110,6 +139,12 @@ export class WorldGenerator {
 
   // ----- funciones continuas del mundo (x, z en metros, 0 = centro) -----
   heightAt(x, z) {
+    const h = this.rawHeight(x, z), s = this.sites.get(chunkIndex(x, z));
+    if (!s) return h;                              // en los sitios habitados el suelo se allana
+    const k = 1 - smooth(s.half, s.half + s.blend, Math.max(Math.abs(x - s.x), Math.abs(z - s.z)));
+    return h + (s.y - h) * k;
+  }
+  rawHeight(x, z) {
     const n = this.n, T = TERRAIN, half = WORLD.size / 2;
     const u = Math.abs(x) / half, v = Math.abs(z) / half;
     const edge = Math.sqrt(Math.sqrt(u * u * u * u + v * v * v * v)) + n.coast.at(x / T.coast.scale, z / T.coast.scale) * T.coast.wobble;
@@ -165,6 +200,7 @@ export class WorldGenerator {
       }
       yield;
     }
+    const index = cz * (WORLD.size / WORLD.chunk) + cx, roads = this.roadsIn.get(index), site = this.sites.get(index);
     const total = SIDE * SIDE + 4 * SIDE;
     const position = new Float32Array(total * 3), normal = new Float32Array(total * 3), color = new Float32Array(total * 3);
     const heights = new Float32Array(SIDE * SIDE), slopes = new Float32Array(SIDE * SIDE);
@@ -183,6 +219,7 @@ export class WorldGenerator {
         const tone = (0.93 + 0.16 * this.n.tone.fbm(x0 + i * STEP, z0 + j * STEP, { scale: 34, octaves: 2 })) / 9;
         const cliff = smooth(0.6, 1.05, slope), C = this.cliff;
         color[k * 3] = r * tone * (1 - cliff) + C[0] * cliff; color[k * 3 + 1] = gr * tone * (1 - cliff) + C[1] * cliff; color[k * 3 + 2] = b * tone * (1 - cliff) + C[2] * cliff;
+        if (roads) { const q = 1 - smooth(ROADS.width, ROADS.width + ROADS.fade, this.roadDistance(x0 + i * STEP, z0 + j * STEP, roads)); if (q > 0) for (let a = 0; a < 3; a++) color[k * 3 + a] += (this.road[a] * tone * 9 - color[k * 3 + a]) * q; }
       }
     }
     // Faldón: copia de los cuatro bordes, más abajo
@@ -210,6 +247,8 @@ export class WorldGenerator {
           let p = L.density[bio] * perCell;
           if (roll >= p || slopes[k] > def.maxSlope) continue;
           if (L.cluster) { const q = def.cluster; p *= smooth(q.from, q.to, L.cluster.at((x0 + lx) / q.scale, (z0 + lz) / q.scale)); if (roll >= p) continue; }
+          if (roads && this.roadDistance(x0 + lx, z0 + lz, roads) < ROADS.clear + def.space * 0.5) continue;
+          if (site && insideSite(site, x0 + lx, z0 + lz, def)) continue;
           let y = meshHeight(heights, lx, lz);
           if (y < WORLD.waterLevel + (def.structure ? 1 : -0.35)) continue;
           if (!free(taken, BIN, lx, lz, def.space)) continue;
@@ -232,6 +271,13 @@ export class WorldGenerator {
     // colliders: 7 números por objeto -> x, z, medio ancho (o radio), medio fondo (0 = círculo), cos, sin, altura
     return { cx, cz, x0, z0, minY, maxY, position, normal, color, heights, props, instances, colliders: new Float32Array(colliders) };
   }
+}
+
+const chunkIndex = (x, z) => Math.floor((z + WORLD.size / 2) / WORLD.chunk) * (WORLD.size / WORLD.chunk) + Math.floor((x + WORLD.size / 2) / WORLD.chunk);
+function insideSite(s, x, z, def) {                // nada sobre casas ni calles; las ruinas, fuera del pueblo
+  if (def.structure) return Math.max(Math.abs(x - s.x), Math.abs(z - s.z)) < s.half + def.space;
+  const m = def.space * 0.7;
+  return s.rects.some((r) => x > r[0] - m && x < r[2] + m && z > r[1] - m && z < r[3] + m);
 }
 
 export function edgeVertex(edge, i) { return edge === 0 ? i : edge === 1 ? N * SIDE + i : edge === 2 ? i * SIDE : i * SIDE + N; }
