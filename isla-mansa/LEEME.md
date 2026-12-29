@@ -17,4 +17,9 @@ Necesita una dirección web: si abres `index.html` directamente se puede jugar, 
 
 ## Tus construcciones
 
-Se guardan solas en cada dispositivo y en cada dirección web. Lo que construyas en la app no aparece en otro móvil ni en la versión de Claude, y se pierde si borras los datos del navegador.
+Se guardan solas en cada dispositivo. Para no perderlas y para enseñarlas, pulsa el botón de la flecha hacia arriba:
+
+- **Compartir con un enlace:** crea un enlace con tu isla dentro. Quien lo abra la visita sin perder la suya y puede quedarse una copia.
+- **Guardar una copia:** descarga un archivo con tu isla.
+- **Abrir una copia:** recupera la isla de un archivo, también en otro móvil.
+- **Recuperar la anterior:** vuelve a la isla que tenías antes de cambiarla por otra.
