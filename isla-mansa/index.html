@@ -41,13 +41,18 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #sound[aria-pressed=false] .wave{display:none}#sound[aria-pressed=true] .off{display:none}
 #handles{position:fixed;left:0;top:0;display:flex;gap:8px;align-items:center;will-change:transform}
 #handles .round{width:46px;height:46px}#handles #height{width:56px;height:56px;background:var(--accent);color:#fff;cursor:ns-resize}#move{cursor:move}
-#ask{position:fixed;right:68px;top:max(12px,env(safe-area-inset-top));padding:14px;border-radius:20px;background:var(--paper);box-shadow:0 8px 26px #5b2f3a45;display:grid;gap:8px;width:210px}
-#ask p{margin:0 4px 4px}#ask button{height:44px;border-radius:22px;background:#f0dfc8}#ask button:first-of-type{background:var(--accent);color:#fff}
+.card{position:fixed;right:68px;top:max(12px,env(safe-area-inset-top));padding:14px;border-radius:20px;background:var(--paper);box-shadow:0 8px 26px #5b2f3a45;display:grid;gap:8px;width:230px}
+.card p{margin:0 4px 4px}.card button{height:44px;border-radius:22px;background:#f0dfc8}.card .main,#ask button:first-of-type{background:var(--accent);color:#fff}
+#link{height:44px;border:0;border-radius:12px;padding:0 12px;font-size:16px;background:#f0dfc8;color:inherit;-webkit-user-select:text;user-select:text}
+#visit{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));max-width:min(300px,calc(100vw - 84px));padding:14px;border-radius:20px;background:var(--paper);box-shadow:0 8px 26px #5b2f3a45}
+#visit p{margin:0 2px 10px}#visit div{display:flex;flex-wrap:wrap;gap:8px}#visit button{height:44px;padding:0 16px;border-radius:22px;background:#f0dfc8}#visit #keep{background:var(--accent);color:#fff}
 [hidden]{display:none!important}
 #fail{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:17px;background:#f3c6a5}
-@media(max-height:480px){#tools .round{width:48px;height:48px}#tools button{font-size:0;gap:0}#top{flex-direction:row}#ask{top:68px;right:12px}#bottom{gap:7px}}
+@media(max-height:480px){#tools .round{width:48px;height:48px}#tools button{font-size:0;gap:0}#top{flex-direction:row}.card{top:68px;right:12px;max-height:calc(100vh - 80px);overflow:auto}#bottom{gap:7px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #top{right:max(12px,env(safe-area-inset-right))}
+#visit:not([hidden])~#install{display:none}
+#install{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));height:46px;padding:0 20px;border-radius:23px;background:var(--accent);color:#fff;font-size:15px;box-shadow:0 5px 16px #5b2f3a38}
 </style>
 </head>
 <body>
@@ -62,9 +67,22 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   <button id="undo" class="round" aria-label="Deshacer" disabled><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/></svg></button>
   <button id="sound" class="round" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
   <button id="home" class="round" aria-label="Volver al claro central" hidden><svg viewBox="0 0 24 24"><path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button>
+  <button id="share" class="round" aria-label="Compartir y copias de tu isla"><svg viewBox="0 0 24 24"><path d="M12 15V3.500M7.800 7.500 12 3.500l4.200 4M6.500 11H5v9.500h14V11h-1.500"/></svg></button>
   <button id="fresh" class="round" aria-label="Isla nueva"><svg viewBox="0 0 24 24"><path d="M3.500 11.500c2-2.500 5-3.500 8.500-3.500s6.500 1 8.500 3.500c-2 1-3 4-5 5.500-1.500 1.200-2 3-3.500 4-1.500-1-2-2.800-3.500-4-2-1.500-3-4.500-5-5.500zM12 8V3M9.800 5.200h4.400"/></svg></button>
 </div>
-<div id="ask" hidden><p>¿Empezar otra isla?</p><button data-do="empty">Isla nueva y vacía</button><button data-do="demo">Isla de ejemplo</button><button data-do="no">Seguir aquí</button></div>
+<div id="mine" class="card" hidden>
+  <p>Tu isla</p>
+  <button id="send" class="main">Compartir con un enlace</button>
+  <button id="copy">Guardar una copia</button>
+  <button id="open">Abrir una copia</button>
+  <button id="prev" hidden>Recuperar la anterior</button>
+  <button id="shut">Cerrar</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<div id="linkbox" class="card" hidden><p>Copia este enlace</p><input id="link" readonly aria-label="Enlace de tu isla"></div>
+<div id="visit" hidden><p>Estás visitando una isla compartida</p><div><button id="keep">Quedármela</button><button id="back">Volver a la mía</button></div></div>
+<button id="install" hidden>Instalar en el móvil</button>
+<div id="ask" class="card" hidden><p>¿Empezar otra isla?</p><button data-do="empty">Isla nueva y vacía</button><button data-do="demo">Isla de ejemplo</button><button data-do="no">Seguir aquí</button></div>
 <div id="bottom">
   <div id="hint" role="status"></div>
   <div id="chips"></div>
@@ -5341,7 +5359,9 @@ function undo() { if (live || history.length < 2) return; history.pop(); restore
 /** Lo excavado se guarda como pares [repeticiones, profundidad]. */
 function pack(D) { const out = []; let run = 0, v = 0; for (let k = 0; k < D.length; k++) { const q = Math.round(D[k] * 40); if (q === v) run++; else { out.push(run, v); v = q; run = 1; } } out.push(run, v); return out; }
 function unpack(a, n) { const D = new Float32Array(n); for (let i = 0, k = 0; i < a.length; i += 2) { D.fill(a[i + 1] / 40, k, k + a[i]); k += a[i]; } return D; }
-function save() { try { localStorage.setItem(SAVE, JSON.stringify({ o: objs.map(plain), d: [...digs].map(([k, D]) => [k, pack(D)]), g: [...gone], seed: worldSeed, hour, cam: [cam.x, cam.z, cam.yaw].map(v => +v.toFixed(2)) })); } catch { /* sin almacenamiento: se juega igual */ } }
+let visiting = false;                                    // viendo la isla de otra persona: no se guarda encima de la tuya
+const serialize = () => JSON.stringify({ o: objs.map(plain), d: [...digs].map(([k, D]) => [k, pack(D)]), g: [...gone], seed: worldSeed, hour, cam: [cam.x, cam.z, cam.yaw].map(v => +v.toFixed(2)) });
+function save() { if (visiting) return; try { localStorage.setItem(SAVE, serialize()); } catch { /* sin almacenamiento: se juega igual */ } }
 function load() {
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   try {
@@ -5516,6 +5536,7 @@ $('hour').onclick = nextHour; $('sound').onclick = toggleSound; $('undo').onclic
 $('fresh').onclick = () => { audio.start(); $('ask').hidden = !$('ask').hidden; };
 $('ask').addEventListener('click', e => {
   const k = e.target.dataset.do; if (!k) return; $('ask').hidden = true; if (k === 'no') return;
+  if (visiting) endVisit(); else save(); stash();
   select(null); digs = new Map(); ownDigs.clear(); gone = new Set(); cam.x = 0; cam.z = .8; cam.fly = null; if (k === 'empty') objs = nature(true); else demo(); makeWorld(k === 'empty' ? seed() : 7); centerWindow(); for (const s of sheep) s.placed = false; touchAll(); snapshot(); audio.chime();
   if (k === 'empty' && tool !== 'wall') setTool('wall');
 });
@@ -5585,9 +5606,128 @@ function tick(now) {
 renderer.setAnimationLoop(tick);
 hint(isTouch ? 'Dibuja con un dedo. Mueve dos dedos para recorrer la isla.' : 'Dibuja con el ratón. Botón derecho para girar, WASD para recorrer la isla.', 8000);
 
+/* ═══════════ 24. COPIAS Y COMPARTIR ═══════════
+   El enlace lleva la isla entera comprimida detrás de la #, así que no hace falta servidor ni cuenta.
+   La copia en archivo guarda exactamente lo mismo que el guardado automático.                        */
+const APP_URL = 'https://ramdom222.github.io/-ltima-Luz/isla-mansa/', IS_APP = !!document.querySelector('link[rel=manifest]');
+const PREV = 'isla-mansa-anterior', KINDS = ['wall', 'path', 'round', 'square', 'house'], cm = v => Math.round(v * 100);
+
+/* ── Datos ajenos: se comprueban antes de usarlos ── */
+const num = (v, a, b) => { if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('dato no válido'); return clamp(v, a, b); };
+function clean(o) {
+  const s = num(o.seed, 0, 4e9) | 0, q = { t: o.t, seed: s }, W = WORLD_R + 40;
+  if (o.t === 'wall' || o.t === 'path') {
+    if (!Array.isArray(o.pts) || o.pts.length < 2 || o.pts.length > 1200) throw new Error('trazo no válido');
+    q.pts = o.pts.map(p => [num(p[0], -W, W), num(p[1], -W, W)]);
+    if (q.pts.every(p => p[0] === q.pts[0][0] && p[1] === q.pts[0][1])) throw new Error('trazo vacío');
+    if (o.t === 'path') q.kind = o.kind === 'stone' ? 'stone' : 'dirt'; else { q.h = num(o.h, ...RANGE.wall); if (o.closed) q.closed = true; }
+    return q;
+  }
+  q.x = num(o.x, -W, W); q.z = num(o.z, -W, W);
+  if (STRUCT[o.t]) { q.h = num(o.h, ...RANGE[o.t]); q.roof = num(o.roof, 0, 2) | 0; if (o.t === 'round') { q.r = num(o.r, .9, 2.9); q.front = num(o.front || 0, -1e4, 1e4); } else { q.yaw = num(o.yaw, -1e4, 1e4); q.hx = num(o.hx, .8, 3.6); q.hz = num(o.hz, .8, 3.6); } return q; }
+  if (!['tree', 'bush', 'rock', 'bloom'].includes(o.t)) throw new Error('pieza desconocida');
+  q.s = num(o.s, .3, 2); q.k = num(o.k, 0, 3) | 0; return q;
+}
+const cleanAll = list => { if (!Array.isArray(list) || list.length > 4000) throw new Error('isla no válida'); return list.map(clean); };
+const cleanCam = c => [num(c[0], -WORLD_R, WORLD_R), num(c[1], -WORLD_R, WORLD_R), num(c[2], -1e4, 1e4)];
+const cleanGone = g => { if (!Array.isArray(g) || g.length > 2e4) throw new Error('isla no válida'); return g.filter(v => /^-?\d+,-?\d+,\d+$/.test(v)); };
+
+/* ── Isla ⇄ texto corto para el enlace ── */
+const STEP = 4, CC = CN / STEP;                          // lo excavado viaja a un cuarto de resolución
+function toCompact() {
+  const base = nature().map(o => JSON.stringify(o)), have = new Set(objs.map(o => JSON.stringify(plain(o)))), known = new Set(base);
+  const o = objs.filter(q => KINDS.includes(q.t)).map(q => {
+    const k = KINDS.indexOf(q.t), head = [k, q.seed];
+    if (q.pts) { let x = 0, z = 0; const P = q.pts.flatMap(p => { const a = cm(p[0]), b = cm(p[1]), r = [a - x, b - z]; x = a; z = b; return r; }); return [...head, k ? +(q.kind === 'stone') : cm(q.h), +!!q.closed, ...P]; }
+    return k === 2 ? [...head, cm(q.x), cm(q.z), cm(q.h), q.roof, cm(q.r), cm(q.front || 0)] : [...head, cm(q.x), cm(q.z), cm(q.h), q.roof, cm(q.hx), cm(q.hz), cm(q.yaw)];
+  });
+  const d = [...digs].map(([k, D]) => { const v = []; let run = 0, was = 0; for (let j = 0; j < CN; j += STEP) for (let i = 0; i < CN; i += STEP) { const q = Math.round(D[j * CN + i] * 20); if (q === was) run++; else { v.push(run, was); was = q; run = 1; } } v.push(run, was); return [k, v]; }).filter(([, v]) => v.length > 2);
+  return { v: 1, s: worldSeed, h: hour, c: [cm(cam.x), cm(cam.z), cm(cam.yaw % TAU)], n: base.flatMap((b, i) => have.has(b) ? [] : [i]), x: objs.filter(q => !KINDS.includes(q.t) && !known.has(JSON.stringify(plain(q)))).map(plain), o, d, g: [...gone] };
+}
+function fromCompact(c) {
+  if (c?.v !== 1) throw new Error('versión desconocida');
+  const lost = new Set(c.n), list = nature().filter((_, i) => !lost.has(i)).concat(c.x || []);
+  for (const a of c.o) {
+    const t = KINDS[a[0]], seed = a[1];
+    if (a[0] < 2) { let x = 0, z = 0; const pts = []; for (let i = 4; i + 1 < a.length; i += 2) pts.push([(x += a[i]) / 100, (z += a[i + 1]) / 100]); list.push({ t, seed, pts, ...(a[0] ? { kind: a[2] ? 'stone' : 'dirt' } : { h: a[2] / 100, closed: !!a[3] }) }); }
+    else { const [, , x, z, h, roof, p, q, r] = a, f = v => v / 100; list.push({ t, seed, x: f(x), z: f(z), h: f(h), roof, ...(a[0] === 2 ? { r: f(p), front: f(q) } : { hx: f(p), hz: f(q), yaw: f(r) }) }); }
+  }
+  const small = new Map(), D = new Map(); if (!Array.isArray(c.d) || c.d.length > 500) throw new Error('relieve no válido');
+  for (const [k, v] of c.d) { const A = new Float32Array(CC * CC); let n = 0; for (let i = 0; i < v.length; i += 2) { const r = num(v[i], 0, CC * CC); A.fill(num(v[i + 1], -400, 0) / 20, n, n + r); n += r; } small.set(num(k, 0, 1e6) | 0, A); }
+  const at = (ci, cj, i, j) => small.get(ckey(ci + (i === CC), cj + (j === CC)))?.[(j % CC) * CC + i % CC] || 0;
+  const need = new Set(); for (const k of small.keys()) for (const q of [0, 1, 1000, 1001]) need.add(k - q);   // también los vecinos que comparten borde
+  for (const k of need) { const ci = Math.floor(k / 1000) - 500, cj = k % 1000 - 500, A = new Float32Array(CN * CN); let any = false;
+    for (let j = 0; j < CN; j++) for (let i = 0; i < CN; i++) { const a = i / STEP | 0, b = j / STEP | 0, f = i % STEP / STEP, g = j % STEP / STEP, v = lerp(lerp(at(ci, cj, a, b), at(ci, cj, a + 1, b), f), lerp(at(ci, cj, a, b + 1), at(ci, cj, a + 1, b + 1), f), g); if (v) { A[j * CN + i] = v; any = true; } } if (any) D.set(k, A); }
+  return { o: cleanAll(list), d: D, g: cleanGone(c.g), seed: num(c.s, 0, 4e9) | 0, hour: num(c.h, 0, 2) | 0, cam: cleanCam(c.c.map(v => v / 100)) };
+}
+async function squeeze(text) {
+  const b = new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function unsqueeze(code) {
+  const raw = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), r = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = []; let n = 0;
+  for (;;) { const { done, value } = await r.read(); if (done) break; if ((n += value.length) > 4e6) { r.cancel(); throw new Error('demasiado grande'); } out.push(value); }
+  return new Blob(out).text();
+}
+
+/* ── Copia completa: el mismo formato que el guardado automático ── */
+const fullCopy = () => JSON.stringify({ juego: 'isla-mansa', ...JSON.parse(serialize()) });
+function readCopy(text) {
+  const s = JSON.parse(text); if (!Array.isArray(s?.d) || s.d.length > 500) throw new Error('no es una copia de Isla Mansa');
+  const d = new Map(s.d.map(([k, a]) => { let n = 0; for (let i = 0; i < a.length; i += 2) { n += num(a[i], 0, CN * CN); num(a[i + 1], -400, 400); } if (n > CN * CN) throw new Error('relieve no válido'); return [num(k, 0, 1e6) | 0, unpack(a, CN * CN)]; }));
+  return { o: cleanAll(s.o), d, g: cleanGone(s.g), seed: num(s.seed, 0, 4e9) | 0, hour: num(s.hour, 0, 2) | 0, cam: cleanCam(s.cam) };
+}
+/** Pone una isla en pantalla. Todo se ha comprobado antes, así que si algo falla no se toca la actual. */
+function showIsland(s) {
+  if (tool) setTool(tool); cancelStroke(); select(null); dirty.clear(); objs = s.o; digs = s.d; ownDigs.clear(); gone = new Set(s.g); [cam.x, cam.z, cam.yaw] = s.cam; cam.fly = null; cam.vx = cam.vz = cam.vYaw = 0;
+  makeWorld(s.seed); centerWindow(); touchAll(); for (const q of sheep) q.placed = false; if (s.hour !== hour) { setHour(s.hour); showHour(); }
+  history = [state()]; $('undo').disabled = true;
+}
+/** Antes de sustituir tu isla se aparta una copia, por si te arrepientes. */
+function stash() { try { const s = localStorage.getItem(SAVE); if (s) localStorage.setItem(PREV, s); return true; } catch { return false; } }
+const own = () => { try { return localStorage.getItem(SAVE); } catch { return null; } };
+
+async function openShared() {
+  const m = location.hash.match(/^#i=([\w-]+)$/); if (!m) return;
+  try { const s = fromCompact(JSON.parse(await unsqueeze(m[1]))); if (!visiting) save(); const mine = own(); visiting = true; showIsland(s); $('visit').hidden = false; $('back').textContent = mine ? 'Volver a la mía' : 'Empezar la mía'; $('mine').hidden = $('ask').hidden = true; }
+  catch (e) { console.warn(e); leaveHash(); hint('Ese enlace no se puede abrir: puede que haya llegado cortado.', 7000); }
+}
+const leaveHash = () => { try { window.history.replaceState(null, '', location.pathname + location.search); } catch { /* visor sin historial */ } };
+function endVisit() { visiting = false; $('visit').hidden = true; leaveHash(); }
+$('keep').onclick = () => { audio.start(); const had = stash(); endVisit(); save(); audio.chime(); hint(had && own() ? 'Ahora es tuya. La que tenías está en «Recuperar la anterior».' : 'Ahora es tuya.', 6000); };
+$('back').onclick = () => { audio.start(); const s = own(); endVisit(); if (s) showIsland(readCopy(s)); else { demo(); gone = new Set(); digs = new Map(digs); showIsland({ o: objs, d: digs, g: [], seed: 7, hour: 1, cam: [0, .8, .42] }); save(); } audio.soft(); };
+addEventListener('hashchange', openShared);
+
+async function shareIsland() {
+  if (!window.CompressionStream) return hint('Este navegador es antiguo y no puede crear el enlace. Guarda una copia en su lugar.', 7000);
+  if (!visiting) save();
+  const url = (IS_APP ? location.origin + location.pathname.replace(/index\.html$/, '') : APP_URL) + '#i=' + await squeeze(JSON.stringify(toCompact()));
+  if (IS_APP && navigator.share) { try { await navigator.share({ title: 'Isla Mansa', text: 'Mira la isla que he construido:', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); hint('Enlace copiado. Pégalo en el chat de quien quieras.', 6000); }
+  catch { $('link').value = url; $('linkbox').hidden = false; $('link').select(); }
+}
+$('share').onclick = () => { audio.start(); if (!visiting) { let s = null; try { s = localStorage.getItem(PREV); } catch { /* sin almacenamiento */ } $('prev').hidden = !s; } else $('prev').hidden = true; $('mine').hidden = !$('mine').hidden; $('ask').hidden = true; $('linkbox').hidden = true; };
+$('send').onclick = () => { $('mine').hidden = true; shareIsland().catch(e => { console.warn(e); hint('No se ha podido crear el enlace.', 5000); }); };
+$('copy').hidden = !IS_APP;
+$('copy').onclick = () => { const a = document.createElement('a'), d = new Date(), p = n => String(n).padStart(2, '0'); a.href = URL.createObjectURL(new Blob([fullCopy()], { type: 'application/json' })); a.download = `isla-mansa-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); $('mine').hidden = true; hint('Copia guardada en tus descargas.', 5000); };
+$('open').onclick = () => $('file').click();
+$('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('mine').hidden = true;
+  try { if (f.size > 2e7) throw new Error('demasiado grande'); const s = readCopy(await f.text()); if (visiting) endVisit(); else save(); stash(); showIsland(s); save(); audio.chime(); hint('Copia abierta. La isla que tenías está en «Recuperar la anterior».', 6000); }
+  catch (err) { console.warn(err); hint('Ese archivo no es una copia de Isla Mansa.', 6000); } };
+$('prev').onclick = () => { try { const s = readCopy(localStorage.getItem(PREV)); save(); stash(); showIsland(s); save(); audio.chime(); hint('Isla anterior recuperada.', 4000); } catch (e) { console.warn(e); hint('No se ha podido recuperar.', 4000); } $('mine').hidden = true; };
+$('mine').addEventListener('click', e => { if (e.target.id === 'shut') $('mine').hidden = true; });
+$('fresh').addEventListener('click', () => $('mine').hidden = true);
+openShared();
+
 }
 </script>
 <script>
+{ // botón «Instalar»: aparece cuando el navegador lo permite, sin pasar por el menú de Chrome
+const b=document.getElementById('install');let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});
+addEventListener('appinstalled',()=>{ask=null;b.hidden=true});
+b.onclick=async()=>{if(!ask)return;const q=ask;ask=null;b.hidden=true;await q.prompt()};
+}
 // App instalable: guarda el juego para usarlo sin conexión y pide que no se borren tus construcciones
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})});
 </script>
