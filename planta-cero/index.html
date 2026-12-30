@@ -41,7 +41,7 @@ window.pideInstalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDef
   </div>
   <p id="aviso" role="status"></p><p id="sub"></p><i id="mira"></i>
   <div id="joy"><i id="joyP"></i></div>
-  <div class="mandos"><button id="lint" aria-pressed="true">Linterna</button><button id="cierra">Cerrar</button></div>
+  <div class="mandos"><button id="lupa" aria-pressed="false">Acercar</button><button id="lint" aria-pressed="true">Linterna</button><button id="cierra">Cerrar</button></div>
 </div>
 
 <section id="pausa" class="capa" hidden><h2>En pausa</h2><p id="pausaTxt">El ascensor espera entre dos plantas.</p><button class="pri" id="sigue">Seguir</button><button data-abre="dAjustes">Ajustes</button><button id="salir">Salir al menú</button></section>
@@ -53,8 +53,8 @@ window.pideInstalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDef
   <p>Fíjate en la cara, los ojos, los brazos, la forma de andar, los pies, la sombra y el reflejo en los charcos. Un vendaje, una cojera o una espalda encorvada no significan nada.</p>
   <p>La linterna gasta batería. A veces hay una pila en el pasillo, con una luz verde. Puedes salir a por ella si te atreves.</p>
   <p>Para ganar, llega abajo con 8 personas. En Pesadilla son 11.</p>
-  <dl class="pc"><dt>Mirar</dt><dd>Ratón o flechas</dd><dt>Andar</dt><dd>W A S D, y Mayúsculas para correr</dd><dt>Cerrar puertas</dt><dd>E, espacio o clic en el botón rojo</dd><dt>Linterna</dt><dd>F</dd><dt>Pausa</dt><dd>P</dd></dl>
-  <dl class="movil"><dt>Mirar</dt><dd>Arrastra por el lado derecho</dd><dt>Andar</dt><dd>Arrastra por abajo a la izquierda</dd><dt>Cerrar puertas</dt><dd>Botón Cerrar</dd></dl>
+  <dl class="pc"><dt>Mirar</dt><dd>Ratón o flechas</dd><dt>Andar</dt><dd>W A S D, y Mayúsculas para correr</dd><dt>Cerrar puertas</dt><dd>E, espacio o clic en el botón rojo</dd><dt>Acercar la vista</dt><dd>Q, o mantener el botón derecho</dd><dt>Linterna</dt><dd>F</dd><dt>Pausa</dt><dd>P</dd></dl>
+  <dl class="movil"><dt>Mirar</dt><dd>Arrastra por el lado derecho</dd><dt>Andar</dt><dd>Arrastra por abajo a la izquierda</dd><dt>Acercar la vista</dt><dd>Botón Acercar, y arrastra para mirar pies o manos</dd><dt>Cerrar puertas</dt><dd>Botón Cerrar</dd></dl>
   <button class="pri" data-cierra>Entendido</button></dialog>
 <dialog id="dAjustes" aria-labelledby="tAj"><h2 id="tAj">Ajustes</h2>
   <label>Brillo<input type="range" id="ajBrillo" min="0.6" max="2.4" step="0.05"></label>
