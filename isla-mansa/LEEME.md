@@ -50,7 +50,7 @@ Pulsa el botón de la cámara, desde el aire o paseando. Encuadra, toca lo que q
 
 El botón de las tres rayas abre el menú con todo lo que no está a la vista. Ahí mismo, **Elegir botones** decide cuáles quedan siempre en pantalla y **Esconder botones** la deja limpia hasta que toques el ojo.
 
-El juego ajusta solo el detalle del dibujo para ir fluido en cada aparato. Si prefieres fijarlo, en **Dibujo**, dentro del menú, puedes elegir Detallado, Equilibrado o Ligero. **Automático** vuelve a dejarlo en sus manos.
+El juego ajusta solo el detalle del dibujo para ir fluido en cada aparato. Si prefieres fijarlo, en **Dibujo**, dentro del menú, puedes elegir Detallado, Equilibrado o Ligero. Ligero quita las sombras y es el indicado para tablets sencillas. **Automático** vuelve a dejarlo en sus manos.
 
 ## Tus partidas
 
