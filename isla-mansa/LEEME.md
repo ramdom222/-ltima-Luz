@@ -44,11 +44,13 @@ Pulsa el botón de la cámara, desde el aire o paseando. Encuadra, toca lo que q
 
 ## La pantalla y el menú
 
-El botón de las tres rayas abre el menú con todo lo que no está a la vista. Ahí mismo, **Elegir botones** decide cuáles quedan siempre en pantalla y **Esconder todos los botones** la deja limpia hasta que toques el ojo.
+El botón de las tres rayas abre el menú con todo lo que no está a la vista. Ahí mismo, **Elegir botones** decide cuáles quedan siempre en pantalla y **Esconder botones** la deja limpia hasta que toques el ojo.
+
+El juego ajusta solo el detalle del dibujo para ir fluido en cada aparato. Si prefieres fijarlo, en **Dibujo**, dentro del menú, puedes elegir Detallado, Equilibrado o Ligero. **Automático** vuelve a dejarlo en sus manos.
 
 ## Tus partidas
 
-Hay ocho ranuras en **Partidas**, dentro del menú. Se guardan solas en cada dispositivo. Toca un nombre para cambiarlo.
+Hay ocho ranuras en **Partidas**, dentro del menú. Se guardan solas en cada dispositivo. Toca un nombre para cambiarlo. **Borrar** elimina una partida para siempre, también la que tienes abierta, y antes te pide un segundo toque.
 
 ## Compartir
 
