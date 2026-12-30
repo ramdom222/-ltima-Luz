@@ -32,6 +32,13 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #chips{display:flex;gap:8px;min-height:0}
 #chips button{pointer-events:auto;padding:0 16px;height:44px;border-radius:22px;background:#fff6e9d9;box-shadow:0 3px 10px #5b2f3a2b}
 #chips [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#chips{max-width:100vw;overflow-x:auto;scrollbar-width:none;padding:4px 14px;pointer-events:auto;touch-action:pan-x}#chips:empty{display:none}#chips button{flex:none;touch-action:pan-x}
+#cats,#dyes{display:flex;gap:4px;max-width:100vw;overflow-x:auto;scrollbar-width:none;padding:0 14px;pointer-events:auto}#cats[hidden],#dyes[hidden]{display:none}
+#cats button{flex:none;height:40px;padding:0 12px;border-radius:20px;font-size:14px;background:#4a354099;color:var(--paper)}#cats [aria-pressed=true]{background:var(--accent)}
+#dyes{gap:2px}#dyes button{flex:none;width:40px;height:40px;border-radius:50%;border:5px solid transparent;background-clip:padding-box!important;box-sizing:border-box}#dyes [aria-pressed=true]{border-color:var(--paper);border-width:3px}
+#walkbar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}#walkbar button{pointer-events:auto;height:48px;padding:0 18px;border-radius:24px;background:var(--paper);box-shadow:0 4px 14px #5b2f3a38;font-size:15px}#walkbar [aria-pressed=true],#up,#down{background:var(--accent);color:#fff}
+.walking #tools,.walking #share,.walking #fresh,.walking #home,.walking #walk{display:none}
+#stick{position:fixed;left:-56px;top:-56px;width:112px;height:112px;border-radius:50%;border:2px solid #fff6e9a0;background:#fff6e92b;pointer-events:none}#stick i{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#fff6e9d9}
 #hint{max-width:min(90vw,440px);text-align:center;font-size:15px;color:#fff;text-shadow:0 1px 6px #4a2338d0,0 0 3px #4a233890;opacity:0;transition:opacity .5s;text-wrap:balance}
 #hint.on{opacity:1}
 #top{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;flex-direction:column;gap:10px}
@@ -48,6 +55,7 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #visit p{margin:0 2px 10px}#visit div{display:flex;flex-wrap:wrap;gap:8px}#visit button{height:44px;padding:0 16px;border-radius:22px;background:#f0dfc8}#visit #keep{background:var(--accent);color:#fff}
 [hidden]{display:none!important}
 #fail{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:17px;background:#f3c6a5}
+@media(max-width:410px){#tools{gap:6px}#tools .round{width:52px;height:52px}#handles{gap:6px}}
 @media(max-height:480px){#tools .round{width:48px;height:48px}#tools button{font-size:0;gap:0}#top{flex-direction:row}.card{top:68px;right:12px;max-height:calc(100vh - 80px);overflow:auto}#bottom{gap:7px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #top{right:max(12px,env(safe-area-inset-right))}
@@ -57,13 +65,19 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 </head>
 <body>
 <canvas id="scene" aria-label="Isla flotante en 3D donde construyes"></canvas>
+<div id="stick" hidden><i></i></div>
 <div id="handles" hidden>
   <button id="move" class="round" aria-label="Mover"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
   <button id="height" class="round" aria-label="Altura: arrastra arriba o abajo"><svg viewBox="0 0 24 24"><path d="M12 3v18M7.500 7.500 12 3l4.500 4.500M7.500 16.500 12 21l4.500-4.500"/></svg></button>
+  <button id="enter" class="round" aria-label="Entrar"><svg viewBox="0 0 24 24"><path d="M10 4h8v16h-8M4 12h10M10.500 8.500 14 12l-3.500 3.500"/></svg></button>
+  <button id="turn" class="round" aria-label="Girar"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.500-5.400M17 3v4h-4"/></svg></button>
   <button id="roof" class="round" aria-label="Cambiar tejado"><svg viewBox="0 0 24 24"><path d="M3 12.500 12 4l9 8.500M6 10v10h12V10"/></svg></button>
+  <button id="size" class="round" aria-label="Cambiar tamaño"><svg viewBox="0 0 24 24"><path d="M4 20v-7h7v7zM13 4h7v7M20 4l-7 7"/></svg></button>
+  <button id="trash" class="round" aria-label="Quitar"><svg viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5"/></svg></button>
 </div>
 <div id="top">
   <button id="hour" class="round"><svg viewBox="0 0 24 24"></svg></button>
+  <button id="walk" class="round" aria-label="Pasear por la isla"><svg viewBox="0 0 24 24"><circle cx="13" cy="4.500" r="1.800"/><path d="M12.500 9 9 11v3.500M12.500 9l1.500 5-3 2.500L9.500 21M12.500 9l2 2.500 3 .800M14 14l2 3 .500 4"/></svg></button>
   <button id="undo" class="round" aria-label="Deshacer" disabled><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/></svg></button>
   <button id="sound" class="round" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
   <button id="home" class="round" aria-label="Volver al claro central" hidden><svg viewBox="0 0 24 24"><path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button>
@@ -85,12 +99,19 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 <div id="ask" class="card" hidden><p>¿Empezar otra isla?</p><button data-do="empty">Isla nueva y vacía</button><button data-do="demo">Isla de ejemplo</button><button data-do="no">Seguir aquí</button></div>
 <div id="bottom">
   <div id="hint" role="status"></div>
+  <div id="dyes" hidden></div>
   <div id="chips"></div>
+  <div id="cats" hidden></div>
+  <div id="walkbar" hidden>
+    <button id="up">Subir</button><button id="down">Bajar</button>
+    <button id="dress" aria-pressed="false">Decorar</button><button id="leave">Salir del paseo</button>
+  </div>
   <div id="tools" role="toolbar" aria-label="Herramientas">
     <button data-tool="wall" aria-pressed="false"><span class="round"><svg viewBox="0 0 24 24"><path d="M3 20V8h3.500v2.500h3.700V8h3.600v2.500h3.700V8H21v12zM3 15.200h18M9 10.500v4.700M15 15.200V20"/></svg></span>Muro</button>
     <button data-tool="tower" aria-pressed="false"><span class="round"><svg viewBox="0 0 24 24"><path d="M6 10 12 2.500 18 10zM7.500 10v11h9V10M10.500 21v-3.500a1.500 1.500 0 0 1 3 0V21M12 12.800v1.400"/></svg></span>Torre</button>
     <button data-tool="path" aria-pressed="false"><span class="round"><svg viewBox="0 0 24 24"><path d="M8 21c-1-4 6-5 5.500-9S8 7 10 3M16 21c0-4 3.500-5 3-9.500S14.500 7 15 3M12 17.500l1.500-1.200M15.500 11.500l.5 1.200M12.300 6.200l.5 1"/></svg></span>Camino</button>
     <button data-tool="water" aria-pressed="false"><span class="round"><svg viewBox="0 0 24 24"><path d="M12 3c3.500 4.500 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2.500-6.500 6-11zM9.500 14.500a2.600 2.600 0 0 0 2.500 2.500"/></svg></span>Agua</button>
+    <button data-tool="deco" aria-pressed="false"><span class="round"><svg viewBox="0 0 24 24"><path d="M5 11V7.500a2.500 2.500 0 0 1 2.500-2.500h9A2.500 2.500 0 0 1 19 7.500V11M3.500 11.500a2 2 0 0 1 3 1.700V14h11v-.800a2 2 0 1 1 3 1.700V18h-17v-3.100a2 2 0 0 1 0-3.400zM6 18v2M18 18v2"/></svg></span>Decorar</button>
     <button data-tool="erase" aria-pressed="false"><span class="round"><svg viewBox="0 0 24 24"><path d="m4 15.500 9.500-10 6.500 6-8 8.500H8zM9 10.300l6.500 6M12 20h8.500"/></svg></span>Borrar</button>
   </div>
 </div>
@@ -4315,7 +4336,7 @@ function patch(mat, defs = {}, frag = {}) {
             vLoc=position; vSz=vec3(length(i0),length(i1),length(i2));
             vA=normalize((viewMatrix*vec4(i0,0.)).xyz); vB=normalize((viewMatrix*vec4(i1,0.)).xyz); vC=normalize((viewMatrix*vec4(i2,0.)).xyz);` : ''));
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + GLSL + `
+      .replace('#include <common>', '#include <common>\n' + GLSL + (frag.pars || '') + `
         #ifdef GRASS\n varying vec3 vGrass; varying float vTip;\n #endif
         #ifdef BOX\n varying vec3 vLoc; flat varying vec3 vSz, vA, vB, vC;\n #endif`)
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (frag.color || ''))
@@ -4562,6 +4583,7 @@ const POOL = {
   door: [extrude([[-.5, 0], [.5, 0], ...archPts], 1).translate(0, 0, -.5), std({}, { color: 'diffuseColor.rgb*=.75+.4*n3(vW*vec3(14.,1.2,14.));' })],
   glass: [extrude([[-.5, 0], [.5, 0], ...archPts], 1).translate(0, 0, -.5), std({}, {
     emissive: 'diffuseColor.rgb=mix(vec3(.16,.21,.25),vec3(.3,.14,.04),uLit); totalEmissiveRadiance+=vec3(1.9,.86,.26)*uLit*uLit*(.75+.4*n3(vW*4.));' })],
+  pane: [extrude([[-.5, 0], [.5, 0], ...archPts], 1).translate(0, 0, -.5), std({}, { pars: 'uniform vec3 uHorizon,uZenith;', emissive: 'diffuseColor.rgb*=.1; totalEmissiveRadiance+=mix(uHorizon,uZenith,.25)*.95;' })],
   lamp: [new THREE.SphereGeometry(.5, 10, 8), std({}, { emissive: 'totalEmissiveRadiance+=vec3(5.2,2.5,.8)*(.12+uGlow*.95);' })],
   stone: [pebble(), std({}, { color: grain })],
   round: [new THREE.CylinderGeometry(1, 1, 1, 28), std({}, { color: grain })],
@@ -4592,7 +4614,7 @@ function uploadPools(objs) {
       p.mesh = new THREE.InstancedMesh(g, p.mat, p.cap);
       p.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(p.cap * 3), 3);
       p.mesh.customDepthMaterial = p.depth; p.mesh.frustumCulled = false;
-      p.mesh.castShadow = !['glass', 'lamp', 'flower'].includes(p.name); p.mesh.receiveShadow = p.name !== 'lamp';
+      p.mesh.castShadow = !['glass', 'pane', 'lamp', 'flower'].includes(p.name); p.mesh.receiveShadow = p.name !== 'lamp';
       scene.add(p.mesh);
     }
     if (!p.mesh) continue;
@@ -4758,6 +4780,7 @@ function buildWall(o) {
     B.brick(p.x, g + n * .3 - .03, p.z, p.yaw, .74, .13, .74, { key: 6e6 + e * 50 + 40, delay: .25 }, 3);
     B.add('stone', p.x, g + n * .3 + .15, p.z, 0, .34, .34, .34, PAL.stone[e], { key: 6e6 + e * 50 + 41, delay: .32 });
   }
+  o._gates = gates.map(q => place(q.s));
   gates.forEach((q, gi) => {                              // dovelas del arco y farol en la clave
     const kb = 7e6 + Math.round(q.s * 2) * 40;
     for (let i = 0; i <= 10; i++) {
@@ -4777,9 +4800,13 @@ function buildWall(o) {
 }
 
 /* ── Ventana y puerta comunes a torres y casas ── */
-function windowAt(B, x, y, z, yaw, w, h, i, { shutters, box } = {}) {
+function windowAt(B, x, y, z, yaw, w, h, i, { shutters, box, deep } = {}) {
   const nx = Math.sin(yaw), nz = Math.cos(yaw), at = (a, o) => [x + nz * a + nx * o, z - nx * a + nz * o];
   const put = (pool, a, b, o, sx, sy, sz, c, opt) => { const [px, pz] = at(a, o); B.add(pool, px, y + b, pz, yaw, sx, sy, sz, c, { delay: .3, ...opt }); };
+  if (deep) {                                            // la misma ventana vista desde dentro
+    put('pane', 0, 0, -deep, w, h, .04, PAL.white); put('box', 0, h * .42, -deep - .03, .03, h * .84, .03, PAL.wood[1]); put('box', 0, h * .44, -deep - .03, w, .03, .03, PAL.wood[1]);
+    put('box', 0, -.03, -deep - .04, w + .14, .06, .12, PAL.wood[0]); for (const e of [-1, 1]) put('box', e * (w / 2 + .03), h * .42, -deep - .01, .06, h * .86, .06, PAL.wood[2]); put('box', 0, h + .02, -deep - .01, w * .8, .06, .06, PAL.wood[2]);
+  }
   put('glass', 0, 0, .0, w, h, .10, PAL.white);
   put('box', 0, h * .42, .06, .035, h * .84, .04, PAL.wood[1]); put('box', 0, h * .44, .06, w, .035, .04, PAL.wood[1]);
   put('box', 0, -.05, .07, w + .22, .09, .22, B.pick(PAL.stone, i));
@@ -4789,12 +4816,16 @@ function windowAt(B, x, y, z, yaw, w, h, i, { shutters, box } = {}) {
   if (box) { put('box', 0, -.12, .17, w + .1, .15, .2, PAL.wood[0]); for (const e of [-1, 0, 1]) put('flower', e * w * .4, -.1, .19, .62, .75, .62, B.pick(PAL.flower, i + e), { delay: .5 }); }
   B.lamps.push([x + nx * .5, z + nz * .5, 2.0, .38]);
 }
-function doorAt(B, x, y, z, yaw, i, stone) {
+/** Puerta con jambas de piedra; `open` la deja abierta hacia dentro cuando te acercas paseando. */
+function doorAt(B, x, y, z, yaw, i, deep, open) {
   const nx = Math.sin(yaw), nz = Math.cos(yaw), W = .74, Ht = 1.22, o = { delay: .25 };
   const put = (pool, a, b, d, sx, sy, sz, c, opt) => B.add(pool, x + nz * a + nx * d, y + b, z - nx * a + nz * d, yaw, sx, sy, sz, c, { ...o, ...opt });
-  put('door', 0, 0, .02, W, Ht, .12, B.pick(PAL.wood, i));
-  for (const e of [-.17, 0, .17]) put('box', e, .5, .085, .018, 1, .02, PAL.iron);
-  put('stone', .24, .52, .11, .07, .07, .07, PAL.lamp);
+  const leaf = (pool, a, b, d, sx, sy, sz, c) => { if (!open) return put(pool, a, b, d, sx, sy, sz, c); const t = 1.75, r = a + W / 2, A = -W / 2 + .03 + Math.cos(t) * r - Math.sin(t) * d * -1, D = -deep - Math.sin(t) * r + Math.cos(t) * d; B.add(pool, x + nz * A + nx * D, y + b, z - nx * A + nz * D, yaw + t, sx, sy, sz, c, { delay: -9 }); };
+  leaf('door', 0, 0, .02, W, Ht, .08, B.pick(PAL.wood, i));
+  for (const e of [-.17, 0, .17]) leaf('box', e, .5, .065, .018, 1, .02, PAL.iron);
+  leaf('stone', .24, .52, .09, .07, .07, .07, PAL.lamp);
+  for (const e of [-1, 1]) put('box', e * (W / 2 + .05), .6, -deep / 2, .1, 1.2, deep + .1, PAL.stone[2]); put('box', 0, 1.27, -deep / 2 - .04, W + .2, .1, deep, PAL.stone[1]);
+  put('box', 0, -.05, -deep / 2 + .04, W, .08, deep + .16, PAL.stone[3]);
   for (const e of [-1, 1]) for (let r = 0; r < 3; r++) put('box', e * (W / 2 + .1), r * .25 + .125, .03, .22 + .04 * (r % 2), .245, .24, B.pick(PAL.stone, i + r + e));
   for (let k = 0; k < 7; k++) { const a = (k + .5) / 7 * Math.PI; put('box', Math.cos(a) * (W / 2 + .1), .76 + Math.sin(a) * (Ht * .38 + .1), .03, .22, .26, .24, B.pick(PAL.stone, i + k), { roll: a }); }
   const g = ground(x + nx * .5, z + nz * .5), steps = clamp(Math.ceil((y - g) / .17), 1, 9);     // escalones hasta el suelo
@@ -4806,22 +4837,55 @@ const doorsFor = (o, toSpot) => { const e = entrances(o).slice(0, 4).map(toSpot)
   for (const d of e) if (!out.some(q => q.side === d.side && Math.abs(q.a - d.a) < 1.1)) out.push(d); return out; };
 function baseOf(o, pts) { let lo = 9, hi = -9; for (const [x, z] of pts) { const g = ground(x, z); lo = Math.min(lo, g); hi = Math.max(hi, g); } return o._y = { lo: Math.max(lo, -1.3) - .1, y: Math.max(hi, WATER + .25) + .02 }; }
 
+/** Trozos de una hilera que quedan fuera de los huecos de puerta. `u` se mide a lo largo de la pared. */
+const DOOR_W = .74, LEVEL = 1.42;
+function around(a, b, y, y0, at) {
+  const h = y - y0; if (h < -.02 || h > 1.2) return [[a, b]];
+  const half = h < .76 ? DOOR_W / 2 : DOOR_W / 2 * Math.sqrt(Math.max(0, 1 - ((h - .76) / .46) ** 2)); let bits = [[a, b]];
+  for (const u of at) bits = bits.flatMap(([p, q]) => q < u - half || p > u + half ? [[p, q]] : [[p, u - half], [u + half, q]]); return bits.filter(v => v[1] - v[0] > .05);
+}
+/** Interior habitable: suelos, techos, escalera de mano y datos para pasear por dentro. */
+function interior(B, o, y0, top, doors) {
+  const round = o.t === 'round', stone = o.t !== 'house', m = o._in = stone ? .33 : .16, yaw = o.yaw || 0, A = round ? o.r - m : o.hx - m, Z = round ? o.r - m : o.hz - m;
+  o._doors = doors; o._terrace = stone && o.roof === 2; o._levels = Math.max(1, Math.floor((o.h + .06) / LEVEL)); o._floor = l => l >= o._levels ? top + .14 : y0 + l * LEVEL; o._roofY = top;
+  const c = Math.cos(yaw), s = Math.sin(yaw), W = (u, v) => [o.x + u * c + v * s, o.z - u * s + v * c], n = Math.ceil(2 * Z / .29), w = 2 * Z / n;
+  for (let l = 0; l <= o._levels; l++) for (let i = 0; i < n; i++) {
+    const v = -Z + (i + .5) * w, half = round ? Math.sqrt(Math.max(.01, (A + .04) ** 2 - v * v)) : A + .03, [x, z] = W(0, v), y = l === o._levels ? top - .07 : y0 + l * LEVEL;
+    B.add('box', x, y - .035, z, yaw, half * 2, .07, w * .985, stone && !l ? B.pick(PAL.stone, i) : B.pick(PAL.wood, i + l * 9));
+  }
+  if (!stone) for (let l = 1; l <= o._levels; l++) for (const e of [-.5, 0, .5]) { const [x, z] = W(e * A * 1.3, 0); B.add('box', x, (l === o._levels ? top - .07 : y0 + l * LEVEL) - .12, z, yaw, .11, .11, Z * 2, PAL.wood[2]); }
+  o._ladder = null; if (o._levels > 1 || o._terrace) {
+    const d = doors[0], a = Math.atan2(-d.nx, -d.nz), [u, v] = round ? [Math.sin(a) * (A - .13), Math.cos(a) * (A - .13)] : [A - .13, -(Z - .3)], f = round ? a : -Math.PI / 2, [x, z] = round ? [o.x + u, o.z + v] : W(u, v), fy = round ? f : yaw + Math.PI / 2, tx = Math.cos(fy), tz = -Math.sin(fy);
+    const end = o._terrace ? top + .5 : y0 + (o._levels - 1) * LEVEL + .5; o._ladder = { x, z };
+    for (const e of [-1, 1]) B.add('box', x + tx * e * .17, (y0 + end) / 2, z + tz * e * .17, fy, .05, end - y0, .05, PAL.wood[1]);
+    for (let h = .2; h < end - y0; h += .24) B.add('box', x, y0 + h, z, fy, .34, .04, .045, PAL.wood[0]);
+  }
+}
+
 /* ── Torre redonda ── */
 function buildRound(o) {
   const B = new Parts(o), { r: R, h: Ht } = o, n = Math.max(10, Math.round(TAU * R / .47)), ring = [];
   for (let i = 0; i < 12; i++) ring.push([o.x + Math.cos(i / 12 * TAU) * R, o.z + Math.sin(i / 12 * TAU) * R]);
   const { lo, y: y0 } = baseOf(o, ring), top = y0 + Ht, rows = Math.ceil((top - lo) / BRICK_H);
   const doors = doorsFor(o, q => ({ side: 0, a: Math.atan2(q.x - o.x, q.z - o.z) })); if (!doors.length) doors.push({ a: o.front || 0 });
-  B.add('round', o.x, (lo + top) / 2, o.z, 0, R - .1, top - lo - .06, R - .1, PAL.core, { key: 1 });
+  const arc = (a, d) => { let q = (a - d) % TAU; if (q > Math.PI) q -= TAU; if (q < -Math.PI) q += TAU; return q * R; };
+  B.add('round', o.x, (lo + y0) / 2 - .06, o.z, 0, R - .1, y0 - lo, R - .1, PAL.core, { key: 1 });
+  const pn = Math.round(TAU * R / .3); for (let i = 0; i < pn; i++) {      // forro interior, con hueco en las puertas
+    const a = i / pn * TAU, b = doors.some(d => Math.abs(arc(a, d.a)) < .46) ? y0 + 1.22 : y0 - .05;
+    B.add('box', o.x + Math.sin(a) * (R - .3), (b + top) / 2, o.z + Math.cos(a) * (R - .3), a, TAU * (R - .26) / pn + .03, top - b, .06, B.pick(PAL.stone, i), { key: 20 + i });
+  }
   for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) {
     const a = (i + (k % 2) * .5) / n * TAU, y = lo + (k + .5) * BRICK_H, id = k * 80 + i, band = k === rows - 3 ? .07 : y < y0 + .2 ? .08 : 0;
-    B.brick(o.x + Math.sin(a) * (R - .12 + band), y, o.z + Math.cos(a) * (R - .12 + band), a, TAU * R / n * 1.0, BRICK_H * .97, .28 + B.rnd(id, 1) * .05, { key: 100 + id, delay: k * .03 }, id);
+    const L = TAU * R / n, bits = around(-L / 2, L / 2, y, y0, doors.map(d => -arc(a, d.a)));
+    bits.forEach(([p, q], j) => { const e = a + (p + q) / 2 / R; B.brick(o.x + Math.sin(e) * (R - .12 + band), y, o.z + Math.cos(e) * (R - .12 + band), e, q - p, BRICK_H * .97, .28 + B.rnd(id, 1) * .05, { key: 200 + id * 2 + j, delay: k * .03 }, id); });
   }
-  doors.forEach((d, i) => doorAt(B, o.x + Math.sin(d.a) * (R + .02), y0, o.z + Math.cos(d.a) * (R + .02), d.a, i));
-  for (let f = 0; f < Math.floor((Ht - .6) / 1.35); f++) for (let k = 0; k < 3; k++) {   // ventanas en espiral
-    const a = doors[0].a + f * .8 + k * TAU / 3 + (f ? 0 : .9), y = y0 + 1.0 + f * 1.35;
+  interior(B, o, y0, top, doors.map(d => ({ nx: Math.sin(d.a), nz: Math.cos(d.a), x: o.x + Math.sin(d.a) * R, z: o.z + Math.cos(d.a) * R })));
+  finishes(B, o, y0, top, [{ L: Math.PI * (R - .33), bend: true, doors: doors.map(d => arc(d.a, 0) / R * (R - .33)), at: (u, i) => { const q = u / (R - .33); return [o.x + Math.sin(q) * (R - .33 - i), o.z + Math.cos(q) * (R - .33 - i), q]; } }]);
+  doors.forEach((d, i) => doorAt(B, o.x + Math.sin(d.a) * (R + .02), y0, o.z + Math.cos(d.a) * (R + .02), d.a, i, .3, o._open === i));
+  for (let f = 0; f < Math.floor((Ht - .5) / LEVEL); f++) for (let k = 0; k < 3; k++) {   // ventanas en espiral
+    const a = doors[0].a + f * .8 + k * TAU / 3 + (f ? 0 : .9), y = y0 + .55 + f * LEVEL;
     if (y + .8 > top - .4 || (f < 1 && doors.some(d => Math.cos(d.a - a) > .55))) continue;
-    windowAt(B, o.x + Math.sin(a) * (R + .03), y, o.z + Math.cos(a) * (R + .03), a, .36, .68, f * 3 + k);
+    windowAt(B, o.x + Math.sin(a) * (R + .03), y, o.z + Math.cos(a) * (R + .03), a, .36, .66, f * 3 + k, { deep: .37 });
   }
   if (o.roof === 2) {                                     // almenas
     B.add('round', o.x, top + .05, o.z, 0, R + .14, .16, R + .14, PAL.stone[3], { key: 2 });
@@ -4851,15 +4915,22 @@ function buildRect(o) {
   const doors = doorsFor(o, q => { const [u, v] = toLocal(o, q.x, q.z), ex = Math.abs(u) - hx, ez = Math.abs(v) - hz, k = ez > ex ? (v > 0 ? 0 : 2) : (u > 0 ? 1 : 3);
     const a = [u, -v, -u, v][k], L = S[k].L - .55; return { side: k, a: clamp(a, -Math.max(0, L), Math.max(0, L)) }; });
   if (!doors.length) doors.push({ side: 0, a: house && hx > 1.3 ? -.3 * hx : 0 });
-  B.add('box', o.x, (lo + top) / 2, o.z, yaw, hx * 2 - .06, top - lo, hz * 2 - .06, house ? PAL.plaster[o.seed % 4] : PAL.core, { key: 1 });
+  B.add('box', o.x, (lo + y0) / 2 - .05, o.z, yaw, hx * 2 - .06, y0 - lo + .02, hz * 2 - .06, house ? PAL.plaster[o.seed % 4] : PAL.core, { key: 1 });
+  S.forEach((s, k) => {                                  // paredes huecas: trozos a los lados de cada puerta y dintel encima
+    const T = house ? .12 : .07, off = house ? -.09 : -.285, L = s.L - .03, col = house ? PAL.plaster[o.seed % 4] : PAL.stone[2], at = doors.filter(d => d.side === k).map(d => d.a);
+    const wall = (a, b, y, h, key) => { const [x, z] = s.at((a + b) / 2, off); B.add('box', x, y + h / 2, z, s.a, b - a, h, T, col, { key }); };
+    around(-L, L, y0 + .3, y0, at).forEach(([a, b], j) => wall(a, b, y0 - .06, 1.28, 20 + k * 10 + j)); wall(-L, L, y0 + 1.2, top - y0 - 1.2, 60 + k);
+  });
+  interior(B, o, y0, top, doors.map(d => { const [x, z] = S[d.side].at(d.a); return { x, z, nx: S[d.side].nx, nz: S[d.side].nz }; }));
+  { const m = house ? .15 : .32; finishes(B, o, y0, top, S.map((s, k) => ({ L: s.L - m, doors: doors.filter(d => d.side === k).map(d => d.a), at: (u, i) => [...s.at(u, -m - i), s.a] }))); }
 
   const rows = Math.ceil(((house ? y0 + .5 : top) - lo) / BRICK_H);
   S.forEach((s, k) => {                                  // sillares: toda la torre o solo el zócalo de la casa
     const n = Math.max(2, Math.round(2 * s.L / .47)), w = 2 * s.L / n;
     for (let r = 0; r < rows; r++) for (let i = 0; i < n + (r + k) % 2; i++) {
       const half = (r + k) % 2, u = -s.L + (i + (half ? 0 : .5)) * w, a = Math.max(-s.L, u - w / 2), b = Math.min(s.L, u + w / 2); if (b - a < .08) continue;
-      const id = k * 9000 + r * 40 + i, [x, z] = s.at((a + b) / 2, house ? .0 : -.1), y = lo + (r + .5) * BRICK_H;
-      B.brick(x, y, z, s.a, (b - a) * .985, BRICK_H * .97, (house ? .16 : .3) + B.rnd(id, 1) * .05, { key: 100 + id, delay: r * .03 }, id);
+      const id = k * 9000 + r * 40 + i, y = lo + (r + .5) * BRICK_H;
+      around(a, b, y, y0, doors.filter(d => d.side === k).map(d => d.a)).forEach(([p, q], j) => { const [x, z] = s.at((p + q) / 2, house ? .0 : -.1); B.brick(x, y, z, s.a, (q - p) * .985, BRICK_H * .97, (house ? .16 : .3) + B.rnd(id, 1) * .05, { key: 200 + id * 2 + j, delay: r * .03 }, id); });
     }
     if (house) {
       for (let i = 0; i < 5; i++) {                      // ladrillo visto asomando entre el enlucido
@@ -4874,10 +4945,10 @@ function buildRect(o) {
     for (let f = 0; f < floors; f++) for (let i = 0; i < n2w; i++) {
       const u = ((i + .5) / n2w - .5) * (2 * s.L - .3), y = y0 + .68 + f * 1.42; if (y + .75 > top - .12) continue;
       if (f === 0 && doors.some(d => d.side === k && Math.abs(d.a - u) < .95)) continue;
-      const [x, z] = s.at(u, .03); windowAt(B, x, y, z, s.a, house ? .46 : .36, .7, k * 20 + f * 5 + i, house ? { shutters: PAL.shutter[o.seed % 4], box: B.rnd(k * 20 + f * 5 + i, 8) < .6 } : {});
+      const [x, z] = s.at(u, .03); windowAt(B, x, y, z, s.a, house ? .46 : .36, .7, k * 20 + f * 5 + i, house ? { deep: .2, shutters: PAL.shutter[o.seed % 4], box: B.rnd(k * 20 + f * 5 + i, 8) < .6 } : { deep: .37 });
     }
   });
-  doors.forEach((d, i) => { const [x, z] = S[d.side].at(d.a, .03); doorAt(B, x, y0, z, S[d.side].a, i); });
+  doors.forEach((d, i) => { const [x, z] = S[d.side].at(d.a, .03); doorAt(B, x, y0, z, S[d.side].a, i, house ? .16 : .32, o._open === i); });
 
   const col = i => B.pick(PAL.roof[o.roof], i);
   if (!house && o.roof === 2) {                           // almenas
@@ -4923,6 +4994,7 @@ function buildPath(o) {
   for (const v of spans) { v[0] = Math.max(0, v[0] - .55); v[1] = Math.min(C.L, v[1] + .55); }
   const bridge = s => spans.find(v => s > v[0] && s < v[1]);
   const deck = (v, s) => { const a = C.at(v[0]), b = C.at(v[1]), t = (s - v[0]) / (v[1] - v[0]); return Math.max(WATER + .22, lerp(ground(a.x, a.z), ground(b.x, b.z), t)) + .06 + Math.sin(t * Math.PI) * Math.min(.55, (v[1] - v[0]) * .1); };
+  o._deck = (x, z) => { let m = 1e9, k = 0; C.P.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < m) { m = d; k = i; } }); const v = m < .33 && bridge(k * C.step); return v ? deck(v, k * C.step) + .04 : null; };
   for (const v of spans) {
     const n = Math.max(2, Math.round((v[1] - v[0]) / .24)), post = Math.max(2, Math.round((v[1] - v[0]) / 1.1));
     for (let i = 0; i < n; i++) { const s = lerp(v[0], v[1], (i + .5) / n), p = C.at(s), yaw = Math.atan2(-p.tz, p.tx), sl = (deck(v, s + .1) - deck(v, s - .1)) / .2; B.add('box', p.x, deck(v, s), p.z, yaw + (B.rnd(i, 2) - .5) * .05, .225, .08, 1.35 + B.rnd(i, 3) * .12, B.pick(PAL.wood, i), { roll: Math.atan(sl), delay: i * .02 }); }
@@ -4954,7 +5026,7 @@ function buildPath(o) {
 
 /* ── Naturaleza: se aparta sola cuando construyes encima ── */
 const isBlocked = (o, g = ground(o.x, o.z)) => { const reach = o.t === 'tree' ? .45 : .3;
-  return g < WATER + .1 || inBuilding(o.x, o.z, reach) || pathAt(o.x, o.z, .72) || objs.some(w => w.t === 'wall' && distToCurve(w, o.x, o.z, 1) < .22 + reach); };
+  return g < WATER + .1 || inBuilding(o.x, o.z, reach) || pathAt(o.x, o.z, .72) || objs.some(w => w.t === 'wall' && distToCurve(w, o.x, o.z, 1) < .22 + reach) || objs.some(q => q.t === 'deco' && !q.h && Math.hypot(q.x - o.x, q.z - o.z) < .35 + reach); };
 function buildNature(o) {
   const B = new Parts(o), g = ground(o.x, o.z), s = o.s;
   const blocked = isBlocked(o, g);
@@ -4973,7 +5045,7 @@ function buildNature(o) {
   }
   return B.done();
 }
-const BUILD = { wall: buildWall, path: buildPath, round: buildRound, square: buildRect, house: buildRect, tree: buildNature, bush: buildNature, rock: buildNature, bloom: buildNature };
+const BUILD = { wall: buildWall, path: buildPath, round: buildRound, square: buildRect, house: buildRect, tree: buildNature, bush: buildNature, rock: buildNature, bloom: buildNature, deco: o => buildDeco(o) };
 
 /* ═══════════ 9. NATURALEZA PROCEDURAL ═══════════
    Cada trozo de 20 m tiene su lista de árboles, arbustos, rocas y flores según la semilla y el bioma. */
@@ -5007,10 +5079,11 @@ function farOf(c) {
 const dirty = new Set(); let allDirtyAt = 0, terrainDirty = true, shadowUntil = 0, needMasks = true, needPools = true, needWide = true, pending = null, digBox = null, maskAt = 0;
 const grow = (a, b) => a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : [...b];
 const meets = (a, b, m = 0) => a[0] - m < b[2] && a[2] + m > b[0] && a[1] - m < b[3] && a[3] + m > b[1];
-const boxOf = o => { if (o.pts) return curveOf(o).box; const R = o.r || (o.hx ? Math.hypot(o.hx, o.hz) : 1); return [o.x - R, o.z - R, o.x + R, o.z + R]; };
+const boxOf = o => { if (o.pts) return curveOf(o).box; if (o.t === 'deco') { const p = decoAt(o); return [p.x - .8, p.z - .8, p.x + .8, p.z + .8]; } const R = o.r || (o.hx ? Math.hypot(o.hx, o.hz) : 1); return [o.x - R, o.z - R, o.x + R, o.z + R]; };
 const later = ms => { if (!allDirtyAt) allDirtyAt = performance.now() + ms; };
-const touch = (o, others = true) => { dirty.add(o); needMasks = true; pending = grow(pending, boxOf(o)); if (others) later(isTouch ? 180 : 110); };
-const remove = o => { pending = grow(pending, boxOf(o)); dirty.delete(o); needMasks = needPools = true; const i = objs.indexOf(o); if (i >= 0) objs.splice(i, 1); else if (o._auto) { gone.add(o._auto); for (const c of autos.values()) { const k = c.list.indexOf(o); if (k >= 0) { c.list.splice(k, 1); c.far = null; break; } } } };
+const guests = o => STRUCT[o.t] ? objs.filter(q => q.t === 'deco' && q.h && q.h === o.seed) : [];   // decoración que cuelga de un edificio
+const touch = (o, others = true) => { dirty.add(o); for (const q of guests(o)) dirty.add(q); needMasks = true; pending = grow(pending, boxOf(o)); if (others) later(isTouch ? 180 : 110); };
+const remove = o => { for (const q of guests(o)) remove(q); pending = grow(pending, boxOf(o)); dirty.delete(o); needMasks = needPools = true; const i = objs.indexOf(o); if (i >= 0) objs.splice(i, 1); else if (o._auto) { gone.add(o._auto); for (const c of autos.values()) { const k = c.list.indexOf(o); if (k >= 0) { c.list.splice(k, 1); c.far = null; break; } } } };
 /** Marca para rehacer lo que rodea a la zona cambiada. */
 function settle() {
   if (pending) { for (const o of objs) if (meets(boxOf(o), pending, 3)) dirty.add(o);
@@ -5026,6 +5099,7 @@ function computeMasks(F) {
     if (o.t === 'path') { const P = curveOf(o).P; for (let i = 0; i < P.length; i += q) { const { x, z } = P[i]; F.stamp(F.path, x - 1 - m, z - 1 - m, x + 1 + m, z + 1 + m, (a, b) => 1 - smooth(.42, .92 + m, Math.hypot(a - x, b - z))); } }
     else if (o.t === 'wall') { const P = curveOf(o).P; for (let i = 0; i < P.length; i += q) { const { x, z } = P[i]; F.stamp(F.built, x - .6, z - .6, x + .6, z + .6, (a, b) => 1 - smooth(.15, .42, Math.hypot(a - x, b - z))); } }
     else if (STRUCT[o.t]) { const R = (o.r || Math.hypot(o.hx, o.hz)) + .5; F.stamp(F.built, o.x - R, o.z - R, o.x + R, o.z + R, (a, b) => 1 - smooth(-.1, .28, footprint(o, a, b))); }
+    else if (o.t === 'deco') { if (!w && !o.h && clearOf(o)) F.stamp(F.built, o.x - 1.6, o.z - 1.6, o.x + 1.6, o.z + 1.6, (a, b) => .75 - .8 * smooth(clearOf(o) * .5, clearOf(o) + .15, Math.hypot(a - o.x, b - o.z))); }
     else if (o.t === 'tree' && !w) F.stamp(F.built, o.x - .5, o.z - .5, o.x + .5, o.z + .5, (a, b) => o._hidden ? 0 : .5 - Math.hypot(a - o.x, b - o.z));
   }
 }
@@ -5034,7 +5108,7 @@ const alive = o => o._auto ? !gone.has(o._auto) : objs.includes(o);
 function flush(now) {
   if (allDirtyAt && now > allDirtyAt) settle();
   let fresh = 0; const built = dirty.size > 0;
-  for (const o of dirty) if (alive(o)) fresh += BUILD[o.t](o);
+  for (const pass of [0, 1]) for (const o of dirty) if ((o.t === 'deco') === !!pass && alive(o)) fresh += BUILD[o.t](o);   // primero edificios, luego lo que llevan
   if (built) { needPools = needMasks = true; shadowUntil = now + 2200; dirty.clear(); }
   if ((needMasks || terrainDirty) && (!stroke || now - maskAt > (isTouch ? 110 : 45))) { maskAt = now; if (needMasks) computeMasks(near); near.upload(); needMasks = terrainDirty = false; shadowUntil = Math.max(shadowUntil, now + 300); }
   if (needWide && !live && !stroke && !backlog) { if (digBox) { fillWide(digBox); digBox = null; } computeMasks(wide); wide.upload(); needWide = false; }
@@ -5068,7 +5142,7 @@ function updateView(now, end) {
     if (c.ready && d < Q.near + 22) full.push(c); else far.push(c);
     sig = (Math.imul(sig, 31) + (c.ready ? 1 : 0)) | 0;
   }
-  for (const o of objs) if (!o._parts) { const b = boxOf(o); if (Math.hypot((b[0] + b[2]) / 2 - cam.x, (b[1] + b[3]) / 2 - cam.z) > STRUCT_R) continue; if (performance.now() > end + 2) { backlog++; continue; } BUILD[o.t](o); needMasks = needWide = needPools = true; }
+  for (const o of objs) if (!o._parts && !(o.t === 'deco' && hostOf(o) && !hostOf(o)._parts)) { const b = boxOf(o); if (Math.hypot((b[0] + b[2]) / 2 - cam.x, (b[1] + b[3]) / 2 - cam.z) > STRUCT_R) continue; if (performance.now() > end + 2) { backlog++; continue; } BUILD[o.t](o); needMasks = needWide = needPools = true; }
   if (sig !== viewSig) {
     viewSig = sig; tiles.forEach((list, l) => { const m = LODS[l], M = m.instanceMatrix.array; list.forEach((c, k) => { M.fill(0, k * 16, k * 16 + 16); M[k * 16] = M[k * 16 + 5] = M[k * 16 + 10] = M[k * 16 + 15] = 1; M[k * 16 + 12] = c.ci * CHUNK; M[k * 16 + 14] = c.cj * CHUNK; }); m.count = list.length; m.instanceMatrix.needsUpdate = true; });
     needPools ||= 'view';
@@ -5089,6 +5163,199 @@ function makeWorld(seed) {
   seedPerlin(seed); chunks.clear(); growNature(); fillWide(); buildCliffs(); viewSig = 0; needPools = needWide = true;
 }
 function centerWindow() { fillWindow(Math.round(cam.x / CHUNK) - 2, Math.round(cam.z / CHUNK) - 2); needMasks = terrainDirty = true; }
+
+/* ═══════════ 11b. DECORACIÓN ═══════════
+   { t:'deco', k:pieza, c:color, h:edificio (0 = exterior), lv:planta (−1 = fachada), x, z, y, a }
+   Dentro de un edificio las coordenadas son locales: si lo mueves, sus muebles van con él.        */
+const TINT = ['#c9705a', '#7f9bb0', '#8aa37b', '#d9b26a', '#a98bb5', '#efe2cc', '#e7a3ad', '#4f6f8f', '#5b8f86', '#7a5a4c', '#a8404a', '#453f4d'].map(lin), GOLD = lin('#d8ae5c'), CREAM = lin('#f6ead4'), SOOT = lin('#3c3436');
+const W0 = PAL.wood[0], W1 = PAL.wood[1], W2 = PAL.wood[2], ST = PAL.stone;
+/** on: 's' suelo · 'p' pared.  r: tamaño para tocarla.  solid: radio con el que choca quien pasea.  +z es el frente. */
+const DECO = {
+  mesa: { name: 'Mesa', on: 's', r: .4, solid: .26, make(p, c) { p('box', 0, .44, 0, .74, .06, .5, W1); for (const x of [-.3, .3]) for (const z of [-.18, .18]) p('box', x, .21, z, .06, .42, .06, W2); p('box', 0, .475, 0, .26, .012, .5, c); p('round', .16, .52, .05, .035, .08, .035, CREAM); p('stone', -.14, .51, -.02, .16, .08, .16, GOLD); } },
+  silla: { name: 'Silla', on: 's', r: .28, solid: .13, make(p, c) { p('box', 0, .27, 0, .29, .05, .29, W1); p('box', 0, .305, .01, .24, .03, .24, c); for (const x of [-.12, .12]) { p('box', x, .13, .12, .04, .26, .04, W2); p('box', x, .33, -.13, .04, .66, .04, W2); } p('box', 0, .56, -.13, .28, .13, .03, W1); } },
+  cama: { name: 'Cama', on: 's', r: .6, solid: .34, back: .56, make(p, c) { p('box', 0, .17, 0, .66, .14, 1.06, W1); p('box', 0, .27, .02, .6, .12, 1.0, CREAM); p('box', 0, .30, .18, .64, .12, .68, c); p('box', 0, .355, -.18, .64, .04, .12, CREAM); p('box', 0, .37, -.36, .4, .09, .2, CREAM, { pitch: .2 }); p('box', 0, .34, -.53, .72, .68, .07, W2); p('box', 0, .24, .54, .72, .36, .06, W2); } },
+  alfombra: { name: 'Alfombra', on: 's', r: .5, make(p, c) { p('round', 0, .012, 0, .52, .02, .52, c); p('round', 0, .018, 0, .42, .02, .42, CREAM); p('round', 0, .024, 0, .35, .02, .35, c); p('round', 0, .03, 0, .12, .02, .12, CREAM); } },
+  armario: { name: 'Armario', on: 's', r: .5, solid: .26, back: .19, make(p, c) { p('box', 0, .5, 0, .66, .96, .34, W1); p('box', 0, 1.0, .01, .74, .07, .4, W2); p('box', 0, .04, 0, .7, .08, .38, W2); for (const x of [-.155, .155]) { p('box', x, .52, .175, .27, .78, .03, c); p('stone', x * .28, .52, .205, .04, .04, .04, GOLD); } } },
+  libros: { name: 'Librería', on: 's', r: .5, solid: .22, back: .15, make(p, c, B) { p('box', 0, .53, -.11, .7, 1.06, .04, W2); for (const x of [-.34, .34]) p('box', x, .53, 0, .05, 1.06, .26, W1); for (let s = 0; s < 4; s++) { p('box', 0, .04 + s * .32, 0, .68, .04, .26, W1); if (s < 3) for (let i = 0; i < 9; i++) { if (B.rnd(s * 9 + i, 4) < .15) continue; const h = .16 + .09 * B.rnd(s * 9 + i, 5); p('box', -.28 + i * .068, .06 + s * .32 + h / 2, .0, .052, h, .16, TINT[(i + s * 2 + (B.rnd(i, s) * 3 | 0)) % 6]); } } } },
+  hogar: { name: 'Chimenea', on: 's', r: .55, solid: .32, back: .2, make(p, c, B) { for (const x of [-.32, .32]) for (let i = 0; i < 3; i++) p('box', x, .1 + i * .2, 0, .19, .19, .36, B.pick(ST, i + (x > 0) * 5)); p('box', 0, .66, .02, .92, .1, .44, W2); p('box', 0, .98, -.05, .56, .56, .26, ST[1]); p('box', 0, .3, -.15, .46, .6, .06, SOOT); p('box', 0, .03, .04, .9, .06, .5, ST[3]); for (const a of [-.4, .4]) p('box', 0, .1, .02, .32, .06, .06, W2, { yaw: a }); for (const [x, h] of [[-.07, .13], [.02, .2], [.09, .12]]) p('lamp', x, .1 + h * .6, .02, .08, h, .08, PAL.lamp); p('round', -.28, .76, .08, .045, .1, .045, c); B.lamps.push([...p.at(0, .3), 3, .9]); } },
+  trono: { name: 'Trono', on: 's', r: .5, solid: .26, back: .24, make(p, c) { p('box', 0, .06, 0, .66, .12, .56, ST[2]); p('box', 0, .28, .02, .46, .34, .4, W2); p('box', 0, .47, .03, .4, .06, .36, c); p('box', 0, .74, -.17, .46, .8, .08, W2); p('box', 0, .76, -.12, .34, .6, .03, c); for (const x of [-.23, .23]) { p('box', x, .57, .04, .07, .06, .38, W1); p('stone', x, 1.18, -.17, .1, .12, .1, GOLD); } p('stone', 0, 1.2, -.17, .14, .16, .1, GOLD); } },
+  cofre: { name: 'Cofre', on: 's', r: .32, solid: .18, back: .15, make(p, c) { p('box', 0, .14, 0, .46, .24, .28, W1); p('box', 0, .29, 0, .48, .09, .3, W0); for (const x of [-.16, .16]) p('box', x, .18, 0, .04, .33, .315, PAL.iron); p('box', 0, .23, .15, .07, .09, .03, GOLD); } },
+  barril: { name: 'Barril', on: 's', r: .3, solid: .17, make(p) { p('round', 0, .25, 0, .17, .5, .17, W1); p('round', 0, .25, 0, .19, .26, .19, W0); for (const y of [.1, .4]) p('round', 0, y, 0, .186, .035, .186, PAL.iron); p('round', 0, .505, 0, .15, .02, .15, W2); } },
+  cajas: { name: 'Cajas', on: 's', r: .35, solid: .22, make(p, c) { p('box', -.09, .15, 0, .3, .3, .3, W1); p('box', .2, .1, .08, .2, .2, .2, W0, { yaw: .5 }); p('box', -.08, .39, -.01, .22, .18, .22, W0, { yaw: .3 }); p('box', -.09, .15, .152, .24, .05, .01, W2); p('ivy', .2, .24, .08, .16, .16, .16, PAL.leaf[1], { pitch: -1.2 }); p('stone', .17, .23, .1, .08, .08, .08, c); p('stone', .23, .23, .05, .08, .08, .08, c); } },
+  maceta: { name: 'Maceta', on: 's', r: .28, solid: .13, make(p, c, B) { p('round', 0, .11, 0, .13, .22, .13, PAL.roof[0][1]); p('round', 0, .22, 0, .15, .05, .15, PAL.roof[0][0]); p('crown', 0, .38, 0, .19, .19, .19, PAL.leaf[1]); p('flower', 0, .28, 0, .9, .9, .9, c); } },
+  vela: { name: 'Candelabro', on: 's', r: .25, solid: .1, make(p, c, B) { p('round', 0, .02, 0, .12, .04, .12, PAL.iron); p('round', 0, .4, 0, .018, .8, .018, PAL.iron); p('box', 0, .74, 0, .3, .025, .025, PAL.iron); for (const [x, y] of [[-.14, .8], [0, .87], [.14, .8]]) { p('round', x, y, 0, .022, .1, .022, CREAM); p('lamp', x, y + .08, 0, .035, .07, .035, PAL.lamp); } B.lamps.push([...p.at(0, 0), 2.6, .8]); } },
+  banco: { name: 'Banco', on: 's', r: .42, solid: .2, make(p) { for (const x of [-.32, .32]) { p('box', x, .13, 0, .07, .26, .28, W2); p('box', x, .4, -.13, .06, .3, .05, W2, { pitch: -.12 }); } for (const z of [-.08, .06]) p('box', 0, .28, z, .84, .045, .12, W1); for (const y of [.4, .52]) p('box', 0, y, -.14, .84, .09, .035, W1, { pitch: -.12 }); } },
+  valla: { name: 'Valla', on: 's', r: .5, solid: .2, make(p, c) { for (let i = 0; i < 6; i++) { const x = -.5 + i * .2; p('box', x, .26, 0, .1, .52 + (i % 2) * .05, .035, CREAM); p('prism', x, .52 + (i % 2) * .05 / 2, 0, .1, .06, .035, CREAM); } for (const y of [.17, .38]) p('box', 0, y, -.03, 1.1, .05, .03, CREAM); } },
+  farola: { name: 'Farola', on: 's', r: .4, solid: .1, make(p, c, B) { p('stone', 0, .03, 0, .32, .18, .32, ST[1]); p('box', 0, .7, 0, .08, 1.4, .08, W2); p('box', 0, 1.36, .12, .06, .06, .34, W2); B.lamp(...p.xyz(0, 1.14, .25), .18); } },
+  pozo: { name: 'Pozo', on: 's', r: .6, solid: .45, make(p, c, B) { for (let r = 0; r < 3; r++) for (let i = 0; i < 10; i++) { const a = (i + r % 2 / 2) / 10 * TAU; p('box', Math.sin(a) * .36, .08 + r * .15, Math.cos(a) * .36, .24, .145, .13, B.pick(ST, i + r * 10), { yaw: a }); } p('round', 0, .2, 0, .32, .4, .32, lin('#3f7f8c')); for (const x of [-.4, .4]) p('box', x, .65, 0, .07, 1.0, .07, W2); p('box', 0, .94, 0, .8, .05, .05, W1); p('round', 0, .72, 0, .07, .11, .07, W0); p('box', 0, .85, 0, .012, .2, .012, CREAM); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) p('tile', -.36 + j * .24, 1.17 + (2 - i) * .09 - .02, s * (.09 + i * .13), .25, .04, .24, B.pick(PAL.roof[0], i * 4 + j), { yaw: s > 0 ? 0 : Math.PI, pitch: .6 }); } },
+  fuente: { name: 'Fuente', on: 's', r: .65, solid: .5, make(p, c, B) { p('round', 0, .06, 0, .56, .12, .56, ST[3]); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; p('box', Math.sin(a) * .47, .22, Math.cos(a) * .47, .26, .22, .1, B.pick(ST, i), { yaw: a }); } p('round', 0, .2, 0, .44, .14, .44, lin('#6fb0b4')); p('round', 0, .42, 0, .07, .6, .07, ST[2]); p('round', 0, .66, 0, .24, .06, .24, ST[1]); p('round', 0, .69, 0, .2, .03, .2, lin('#8fc6c6')); p('stone', 0, .82, 0, .14, .24, .14, ST[2]); } },
+  hoguera: { name: 'Hoguera', on: 's', r: .4, solid: .3, make(p, c, B) { for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; p('stone', Math.sin(a) * .28, .04, Math.cos(a) * .28, .16, .13, .13, B.pick(PAL.dark, i), { yaw: a }); } for (const a of [0, 1.05, 2.1]) p('box', 0, .1, 0, .38, .07, .07, W2, { yaw: a, roll: .15 }); for (const [x, z, h] of [[0, 0, .3], [.07, .04, .2], [-.06, .05, .22], [.01, -.07, .18]]) p('lamp', x, .08 + h * .55, z, .1, h, .1, PAL.lamp); B.lamps.push([...p.at(0, 0), 4.5, 1]); if (B.o.lv < 0 && !B.o.h) B.smoke.push(p.xyz(0, .45, 0)); } },
+  heno: { name: 'Heno', on: 's', r: .4, solid: .25, make(p, c, B) { p('box', 0, .17, 0, .6, .34, .36, PAL.roof[2][0]); p('box', .02, .45, 0, .46, .24, .32, PAL.roof[2][2], { yaw: .2 }); for (const x of [-.17, .17]) p('box', x, .17, 0, .025, .35, .37, W2); } },
+  cuadro: { name: 'Cuadro', on: 'p', r: .28, make(p, c, B) { p('box', 0, 0, .02, .46, .36, .035, GOLD); p('box', 0, .04, .04, .38, .2, .012, lin('#bcd7de')); p('box', 0, -.07, .042, .38, .13, .012, PAL.leaf[1]); p('round', .09, .06, .045, .035, .008, .035, lin('#fbe3a0'), { pitch: Math.PI / 2 }); p('prism', -.07, -.03, .05, .15, .08, .008, c); p('box', -.07, -.06, .05, .11, .07, .008, CREAM); } },
+  tapiz: { name: 'Estandarte', on: 'p', r: .36, make(p, c) { p('round', 0, .34, .06, .016, .44, .016, W2, { roll: Math.PI / 2 }); p('box', 0, .04, .05, .34, .6, .015, c); for (const x of [-.113, 0, .113]) p('prism', x, -.255, .05, .114, -.12, .015, c); p('box', 0, .27, .06, .34, .035, .012, GOLD); p('stone', 0, .05, .06, .17, .2, .03, GOLD); p('stone', 0, .05, .066, .1, .12, .035, c); } },
+  farol: { name: 'Farol', on: 'p', r: .26, make(p, c, B) { p('box', 0, .12, .02, .09, .16, .04, PAL.iron); p('box', 0, .17, .1, .03, .03, .2, PAL.iron); B.lamp(...p.xyz(0, -.02, .18), .14); } },
+  escudo: { name: 'Escudo', on: 'p', r: .28, make(p, c) { p('round', 0, 0, .03, .2, .035, .2, PAL.iron, { pitch: Math.PI / 2 }); p('round', 0, 0, .04, .175, .035, .175, c, { pitch: Math.PI / 2 }); p('box', 0, 0, .06, .33, .05, .012, CREAM); p('box', 0, 0, .06, .05, .33, .012, CREAM); p('stone', 0, 0, .06, .1, .1, .06, GOLD); for (const a of [.8, -.8]) p('box', 0, 0, .012, .7, .035, .02, PAL.iron, { roll: a }); } },
+  hiedra: { name: 'Hiedra', on: 'p', r: .4, make(p, c, B) { for (let i = 0; i < 9; i++) { const s = .5 - i * .025; p('ivy', (B.rnd(i, 2) - .5) * .5, -.4 + i * .11, .0, s, s, s, B.pick(PAL.ivy, i), { roll: i * 2 }); } for (let i = 0; i < 4; i++) p('stone', (B.rnd(i, 5) - .5) * .5, -.3 + i * .2, .1, .07, .07, .05, c); } },
+  jardinera: { name: 'Jardinera', on: 'p', r: .32, make(p, c) { p('box', 0, 0, .12, .54, .15, .2, W0); p('box', 0, .07, .12, .58, .03, .24, W1); for (const x of [-.18, 0, .18]) p('flower', x, .04, .13, .7, .8, .7, c); p('ivy', -.12, -.06, .2, .28, .28, .28, PAL.ivy[1]); p('ivy', .16, -.08, .2, .24, .24, .24, PAL.ivy[0], { roll: 2 }); } },
+  estante: { name: 'Estante', on: 'p', r: .32, make(p, c) { p('box', 0, 0, .1, .58, .035, .2, W1); for (const x of [-.2, .2]) p('box', x, -.06, .06, .03, .1, .1, W2); p('round', -.18, .07, .1, .05, .11, .05, c); p('round', -.05, .05, .1, .035, .07, .035, CREAM); for (let i = 0; i < 4; i++) p('box', .08 + i * .05, .1, .09, .04, .16 + i % 2 * .03, .13, TINT[(i * 2 + 1) % 6]); } },
+};
+/* Más piezas. La lista de claves viaja en los enlaces: añadir solo al final. */
+const LEAFY = (p, B, x, y, z, s, n = 1) => { p('crown', x, y, z, s, s, s, B.pick(PAL.leaf, n)); };
+const LEGS = (p, X, Z, h, t = .05, col = W2) => { for (const x of [-X, X]) for (const z of [-Z, Z]) p('box', x, h / 2, z, t, h, t, col); };
+const BOTTLE = (p, x, y, z, c) => { p('round', x, y + .06, z, .03, .12, .03, c); p('round', x, y + .15, z, .012, .07, .012, c); };
+Object.assign(DECO, {
+  sofa: { name: 'Sofá', on: 's', cat: 0, r: .55, solid: .3, back: .22, make(p, c) { p('box', 0, .16, .02, .94, .2, .4, W2); for (const x of [-.21, .21]) p('box', x, .3, .04, .4, .13, .38, c); p('box', 0, .46, -.17, .94, .42, .12, c); for (const x of [-.47, .47]) p('box', x, .32, .02, .12, .34, .44, c); p('box', -.28, .44, -.04, .22, .2, .08, CREAM, { pitch: -.3 }); } },
+  sillon: { name: 'Sillón', on: 's', cat: 0, r: .4, solid: .25, back: .24, make(p, c) { p('box', 0, .14, 0, .48, .18, .44, W2); p('box', 0, .28, .04, .38, .13, .38, c); p('box', 0, .52, -.17, .48, .58, .12, c); for (const x of [-.24, .24]) p('box', x, .3, .02, .11, .3, .44, c); p('box', 0, .6, -.1, .3, .3, .05, CREAM, { pitch: -.1 }); } },
+  taburete: { name: 'Taburete', on: 's', cat: 0, r: .24, solid: .1, make(p, c) { for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; p('box', Math.sin(a) * .09, .13, Math.cos(a) * .09, .035, .27, .035, W2, { yaw: a, pitch: .2 }); } p('round', 0, .27, 0, .15, .05, .15, W1); p('round', 0, .3, 0, .13, .03, .13, c); } },
+  mesita: { name: 'Mesita', on: 's', cat: 0, r: .3, solid: .16, back: .14, make(p, c) { p('box', 0, .2, 0, .32, .34, .26, W1); p('box', 0, .39, 0, .37, .04, .3, W2); for (const y of [.13, .27]) { p('box', 0, y, .135, .26, .11, .02, c); p('stone', 0, y, .155, .035, .035, .035, GOLD); } p('box', .03, .425, 0, .16, .035, .12, TINT[1], { yaw: .4 }); } },
+  comoda: { name: 'Cómoda', on: 's', cat: 0, r: .45, solid: .25, back: .17, make(p, c) { p('box', 0, .3, 0, .74, .54, .32, W1); p('box', 0, .59, 0, .8, .05, .36, W2); for (let i = 0; i < 3; i++) { p('box', 0, .12 + i * .17, .165, .66, .14, .02, c); for (const x of [-.17, .17]) p('stone', x, .12 + i * .17, .185, .04, .04, .04, GOLD); } p('round', -.22, .67, 0, .05, .12, .05, CREAM); p('flower', -.22, .68, 0, .5, .5, .5, TINT[6]); } },
+  escritorio: { name: 'Escritorio', on: 's', cat: 0, r: .5, solid: .28, back: .2, make(p, c) { p('box', 0, .45, 0, .86, .05, .42, W1); p('box', .28, .22, 0, .26, .42, .38, W2); p('box', -.38, .22, 0, .05, .44, .38, W2); for (const y of [.12, .3]) p('box', .28, y, .195, .2, .13, .015, c); p('box', -.1, .478, .03, .24, .012, .18, CREAM, { yaw: .15 }); p('box', -.12, .5, .02, .14, .01, .1, CREAM, { yaw: -.3 }); p('round', .1, .5, -.1, .03, .06, .03, SOOT); p('box', .1, .58, -.1, .01, .16, .03, CREAM, { roll: -.4 }); for (let i = 0; i < 3; i++) p('box', .3, .495 + i * .04, -.06, .19, .036, .14, TINT[i], { yaw: i * .2 }); } },
+  litera: { name: 'Litera', on: 's', cat: 0, r: .6, solid: .34, back: .54, make(p, c) { for (const x of [-.33, .33]) for (const z of [-.5, .5]) p('box', x, .58, z, .06, 1.16, .06, W2); for (const y of [.2, .78]) { p('box', 0, y, 0, .64, .06, 1.0, W1); p('box', 0, y + .07, 0, .58, .09, .96, CREAM); p('box', 0, y + .1, .14, .61, .09, .66, c); p('box', 0, y + .15, -.36, .36, .07, .16, CREAM); } for (let i = 0; i < 4; i++) p('box', .37, .2 + i * .2, .36, .03, .03, .22, W0); } },
+  dosel: { name: 'Cama con dosel', on: 's', cat: 0, r: .75, solid: .44, back: .58, make(p, c) { p('box', 0, .2, 0, .86, .16, 1.1, W1); p('box', 0, .32, 0, .8, .12, 1.04, CREAM); p('box', 0, .36, .18, .85, .11, .7, c); for (const x of [-.2, .2]) p('box', x, .42, -.38, .32, .09, .2, CREAM, { pitch: .2 }); for (const x of [-.42, .42]) for (const z of [-.54, .54]) p('box', x, .62, z, .06, 1.24, .06, W2); p('box', 0, 1.24, 0, .94, .07, 1.18, c); p('box', 0, .74, -.55, .8, .92, .03, c); for (const x of [-.42, .42]) { p('box', x, 1.12, 0, .03, .2, 1.05, c); p('box', x, .85, -.42, .04, .74, .2, c); } } },
+  cuna: { name: 'Cuna', on: 's', cat: 0, r: .4, solid: .22, back: .2, make(p, c) { p('box', 0, .2, 0, .56, .05, .32, W1); p('box', 0, .26, 0, .5, .08, .28, c); p('box', -.17, .32, 0, .12, .06, .2, CREAM); for (const z of [-.17, .17]) { for (let i = 0; i < 7; i++) p('box', -.27 + i * .09, .32, z, .025, .24, .025, CREAM); p('box', 0, .45, z, .6, .035, .04, CREAM); } for (const x of [-.29, .29]) { p('box', x, .32, 0, .04, .32, .36, CREAM); p('box', x, .06, 0, .05, .06, .46, W2); p('box', x, .12, 0, .04, .14, .05, W2); } } },
+  biombo: { name: 'Biombo', on: 's', cat: 0, r: .5, solid: .2, make(p, c) { for (let i = 0; i < 3; i++) { const x = (i - 1) * .33, a = i % 2 ? -.45 : .45; p('box', x, .56, 0, .36, 1.1, .035, W2, { yaw: a }); p('box', x, .56, 0, .29, .98, .05, i % 2 ? CREAM : c, { yaw: a }); } } },
+  espejo: { name: 'Espejo de pie', on: 's', cat: 0, r: .4, solid: .15, back: .15, make(p, c) { p('box', 0, .62, 0, .44, 1.02, .05, GOLD, { pitch: -.1 }); p('box', 0, .62, .02, .35, .92, .03, lin('#c9dde0'), { pitch: -.1 }); for (const x of [-.25, .25]) { p('box', x, .4, 0, .04, .8, .05, W2); p('box', x, .03, 0, .06, .05, .32, W2); } } },
+  relojp: { name: 'Reloj de pie', on: 's', cat: 0, r: .4, solid: .16, back: .13, make(p, c) { p('box', 0, .1, 0, .36, .2, .26, W2); p('box', 0, .55, 0, .27, .72, .2, W1); p('box', 0, 1.02, 0, .36, .32, .25, W2); p('prism', 0, 1.18, 0, .4, .12, .28, W1); p('round', 0, 1.02, .13, .125, .02, .125, CREAM, { pitch: Math.PI / 2 }); p('box', 0, 1.055, .145, .014, .08, .01, SOOT); p('box', .025, 1.02, .145, .06, .014, .01, SOOT); p('box', 0, .56, .1, .17, .56, .015, c); p('round', 0, .42, .115, .05, .012, .05, GOLD, { pitch: Math.PI / 2 }); p('box', 0, .6, .113, .012, .34, .01, GOLD); } },
+  piano: { name: 'Piano', on: 's', cat: 0, r: .55, solid: .3, back: .22, make(p, c) { p('box', 0, .42, -.09, .92, .8, .22, c); p('box', 0, .84, -.07, .98, .05, .28, W2); p('box', 0, .4, .12, .92, .08, .24, W2); p('box', 0, .45, .14, .82, .03, .16, CREAM); for (let i = 0; i < 12; i++) if (i % 7 !== 2 && i % 7 !== 6) p('box', -.37 + i * .067, .475, .11, .026, .025, .09, SOOT); for (const x of [-.42, .42]) p('box', x, .18, .19, .06, .36, .06, W2); p('box', 0, .62, .04, .3, .18, .015, CREAM, { pitch: -.2 }); } },
+  cojines: { name: 'Cojines', on: 's', cat: 0, r: .4, make(p, c) { p('box', -.13, .07, 0, .32, .13, .32, c, { yaw: .3 }); p('box', .18, .06, .08, .28, .12, .28, CREAM, { yaw: -.4 }); p('box', -.08, .19, -.02, .26, .11, .26, TINT[3], { yaw: .9 }); } },
+  alfombral: { name: 'Alfombra larga', on: 's', cat: 0, r: .7, flat: 1, make(p, c) { p('box', 0, .02, 0, .62, .02, 1.4, c); p('box', 0, .026, 0, .5, .02, 1.28, CREAM); p('box', 0, .032, 0, .42, .02, 1.2, c); for (let i = 0; i < 3; i++) p('box', 0, .036, (i - 1) * .38, .2, .02, .2, CREAM, { yaw: Math.PI / 4 }); for (const z of [-.73, .73]) for (let i = 0; i < 8; i++) p('box', -.27 + i * .077, .015, z, .02, .012, .07, CREAM); } },
+  alfombrar: { name: 'Alfombra de rayas', on: 's', cat: 0, r: .55, flat: 1, make(p, c) { for (let i = 0; i < 9; i++) p('box', (i - 4) * .115, .022, 0, .116, .022, .76, i % 2 ? CREAM : c); } },
+  gato: { name: 'Gato', on: 's', cat: 0, r: .25, make(p, c) { p('stone', 0, .1, -.02, .2, .22, .3, c); p('stone', 0, .25, .1, .17, .15, .15, c); for (const x of [-.05, .05]) { p('cone', x, .335, .1, .03, .06, .025, c); p('stone', x * .7, .26, .17, .022, .03, .015, SOOT); p('stone', x, .03, .1, .06, .06, .1, CREAM); } p('stone', 0, .225, .175, .06, .045, .03, CREAM); p('box', .1, .04, -.12, .04, .04, .24, c, { yaw: .8 }); } },
+  perro: { name: 'Perro', on: 's', cat: 0, r: .3, make(p, c) { p('stone', 0, .2, -.02, .2, .22, .4, c); p('stone', 0, .36, .19, .2, .19, .2, c); p('stone', 0, .325, .3, .1, .09, .12, CREAM); p('stone', 0, .35, .36, .04, .035, .03, SOOT); for (const x of [-1, 1]) { p('stone', x * .1, .35, .17, .05, .16, .09, W2); p('stone', x * .05, .39, .285, .024, .03, .02, SOOT); for (const z of [-.14, .11]) p('box', x * .06, .06, z, .05, .14, .05, c); } p('box', 0, .32, -.24, .035, .16, .035, c, { pitch: -.5 }); p('round', 0, .28, .14, .085, .03, .085, TINT[0]); } },
+  // cocina
+  fogon: { name: 'Fogón', on: 's', cat: 1, r: .45, solid: .26, back: .19, make(p, c, B) { p('box', 0, .24, 0, .66, .46, .36, SOOT); p('box', 0, .49, 0, .72, .05, .4, PAL.iron); p('box', -.12, .22, .185, .3, .24, .02, c); p('lamp', -.12, .2, .2, .13, .1, .03, PAL.lamp); p('box', -.12, .37, .2, .26, .025, .03, GOLD); p('round', .22, .95, -.1, .07, .9, .07, PAL.iron); p('round', -.14, .6, 0, .12, .16, .12, c); p('round', -.14, .69, 0, .125, .02, .125, PAL.iron); p('stone', -.14, .71, 0, .04, .04, .04, GOLD); p('round', .15, .53, .08, .1, .03, .1, PAL.iron); B.lamps.push([...p.at(-.1, .3), 2, .5]); } },
+  encimera: { name: 'Encimera', on: 's', cat: 1, r: .45, solid: .26, back: .19, make(p, c) { p('box', 0, .23, 0, .74, .46, .34, c); p('box', 0, .485, 0, .8, .05, .4, W1); for (const x of [-.18, .18]) { p('box', x, .23, .175, .32, .36, .02, CREAM); p('stone', x * .3, .3, .195, .035, .035, .035, GOLD); } p('box', -.18, .52, .02, .24, .02, .17, W2, { yaw: .2 }); p('stone', -.2, .57, .02, .15, .09, .1, GOLD); BOTTLE(p, .2, .51, -.07, TINT[2]); BOTTLE(p, .3, .51, -.03, TINT[0]); } },
+  fregadero: { name: 'Fregadero', on: 's', cat: 1, r: .45, solid: .26, back: .19, make(p, c) { p('box', 0, .22, 0, .7, .44, .34, W1); p('box', 0, .47, 0, .76, .09, .4, ST[2]); p('box', 0, .505, .02, .46, .03, .26, lin('#8fc6c6')); p('round', 0, .6, -.15, .018, .2, .018, GOLD); p('box', 0, .7, -.09, .03, .03, .15, GOLD); p('box', 0, .22, .18, .5, .34, .015, c); for (let i = 0; i < 3; i++) p('round', .29, .55 + i * .02, 0, .08 - i * .008, .015, .08 - i * .008, CREAM); } },
+  alacena: { name: 'Alacena', on: 's', cat: 1, r: .5, solid: .24, back: .16, make(p, c) { p('box', 0, .22, 0, .72, .42, .32, W1); for (const x of [-.17, .17]) p('box', x, .22, .165, .3, .34, .02, c); p('box', 0, .45, 0, .78, .04, .36, W2); p('box', 0, .78, -.13, .7, .66, .04, W1); for (const x of [-.34, .34]) p('box', x, .78, -.05, .04, .66, .2, W1); for (const y of [.76, 1.1]) p('box', 0, y, -.05, .74, .04, .22, W2); for (let i = 0; i < 4; i++) { p('round', -.24 + i * .16, .55, -.09, .07, .015, .07, i % 2 ? c : CREAM, { pitch: Math.PI / 2 - .15 }); p('round', -.24 + i * .16, .84, -.04, .045, .1, .045, TINT[(i * 2 + 1) % 6]); p('round', -.24 + i * .16, .9, -.04, .048, .02, .048, W2); } } },
+  banquete: { name: 'Mesa de banquete', on: 's', cat: 1, r: .8, solid: .42, make(p, c) { p('box', 0, .45, 0, 1.5, .06, .56, W1); for (const x of [-.6, .6]) { p('box', x, .21, 0, .1, .42, .1, W2); p('box', x, .04, 0, .12, .07, .46, W2); } p('box', 0, .485, 0, 1.52, .012, .24, c); for (const x of [-.55, -.18, .2, .56]) for (const z of [-.19, .19]) { p('round', x, .49, z, .07, .015, .07, CREAM); p('round', x + .11, .52, z, .022, .07, .022, GOLD); } p('stone', 0, .55, 0, .26, .15, .17, TINT[0]); p('round', 0, .495, 0, .17, .02, .13, GOLD); for (const x of [-.36, .38]) { p('round', x, .56, 0, .02, .14, .02, CREAM); p('lamp', x, .66, 0, .035, .06, .035, PAL.lamp); } } },
+  redonda: { name: 'Mesa redonda', on: 's', cat: 1, r: .45, solid: .28, make(p, c) { p('round', 0, .43, 0, .36, .05, .36, W1); p('round', 0, .4, 0, .37, .1, .37, c); p('round', 0, .455, 0, .3, .012, .3, CREAM); p('round', 0, .2, 0, .06, .4, .06, W2); p('round', 0, .03, 0, .2, .05, .2, W2); p('round', 0, .52, 0, .05, .12, .05, TINT[1]); p('flower', 0, .52, 0, .6, .6, .6, TINT[6]); for (const a of [0, 2.1, 4.2]) p('round', Math.sin(a) * .2, .48, Math.cos(a) * .2, .035, .05, .035, CREAM); } },
+  fruta: { name: 'Cesta de fruta', on: 's', cat: 1, r: .25, solid: .13, make(p, c, B) { p('round', 0, .08, 0, .17, .16, .17, PAL.roof[2][1]); p('round', 0, .16, 0, .185, .03, .185, W0); for (let i = 0; i < 8; i++) { const a = i * 2.4, r = .03 + .015 * i; p('stone', Math.sin(a) * r, .2 - i * .005, Math.cos(a) * r, .09, .09, .09, [c, TINT[0], TINT[3], TINT[2]][i % 4]); } } },
+  sacos: { name: 'Sacos', on: 's', cat: 1, r: .35, solid: .22, make(p, c) { for (const [x, z, h, a] of [[-.13, 0, .36, .2], [.15, .03, .3, -.4], [.02, .17, .24, 1]]) { p('stone', x, h / 2, z, .28, h, .24, lin('#dcc59a'), { yaw: a }); p('round', x, h * .93, z, .05, .05, .05, c); } } },
+  barra: { name: 'Barra de taberna', on: 's', cat: 1, r: .65, solid: .32, make(p, c, B) { for (let i = 0; i < 8; i++) p('box', -.49 + i * .14, .27, .1, .135, .54, .05, B.pick(PAL.wood, i)); for (const x of [-.52, .52]) p('box', x, .27, -.02, .06, .54, .3, W2); p('box', 0, .57, .02, 1.2, .06, .4, W1); p('round', -.35, .72, 0, .1, .24, .1, W0, { pitch: Math.PI / 2 }); p('box', -.35, .66, .15, .03, .03, .06, GOLD); for (const x of [0, .14]) { p('round', x, .65, .05, .04, .1, .04, GOLD); p('round', x, .705, .05, .042, .02, .042, CREAM); } BOTTLE(p, .32, .6, -.05, c); BOTTLE(p, .42, .6, 0, TINT[2]); } },
+  // luces
+  lampara: { name: 'Lámpara de pie', on: 's', cat: 2, r: .28, solid: .1, make(p, c, B) { p('round', 0, .02, 0, .13, .04, .13, W2); p('round', 0, .45, 0, .02, .86, .02, W2); p('lamp', 0, .93, 0, .14, .14, .14, PAL.lamp); p('round', 0, .86, 0, .19, .025, .19, c); p('cone', 0, 1.02, 0, .2, .3, .2, c); B.lamps.push([...p.at(0, 0), 3, .9]); } },
+  velas: { name: 'Velas', on: 's', cat: 2, r: .22, make(p, c, B) { for (const [x, z, h, r] of [[0, 0, .2, .045], [.1, .03, .12, .04], [-.08, .06, .09, .05], [.02, .11, .06, .035]]) { p('round', x, h / 2, z, r, h, r, c); p('lamp', x, h + .035, z, .032, .06, .032, PAL.lamp); } B.lamps.push([...p.at(0, .05), 2, .6]); } },
+  brasero: { name: 'Brasero', on: 's', cat: 2, r: .32, solid: .18, make(p, c, B) { for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; p('box', Math.sin(a) * .13, .22, Math.cos(a) * .13, .035, .46, .035, PAL.iron, { yaw: a, pitch: -.2 }); } p('round', 0, .45, 0, .2, .12, .2, PAL.iron); p('round', 0, .5, 0, .215, .03, .215, c); for (const [x, z, h] of [[0, 0, .28], [.08, .03, .18], [-.07, .05, .2], [0, -.08, .16]]) p('lamp', x, .5 + h * .4, z, .1, h, .1, PAL.lamp); B.lamps.push([...p.at(0, 0), 4, 1]); } },
+  farolillos: { name: 'Farolillos', on: 's', cat: 2, r: .75, solid: .08, make(p, c, B) { for (const x of [-.7, .7]) p('box', x, .65, 0, .05, 1.3, .05, W2); for (let i = 0; i < 12; i++) { const u = -1 + (i + .5) / 6; p('box', u * .7, 1.02 + u * u * .24, 0, .13, .012, .012, SOOT, { roll: Math.atan(.68 * u) }); } for (let i = 0; i < 5; i++) { const u = (i - 2) / 2.6, y = .94 + u * u * .24; p('stone', u * .7, y + .06, 0, .1, .04, .1, [c, TINT[3], TINT[6], TINT[1], TINT[2]][i]); p('lamp', u * .7, y, 0, .09, .11, .09, PAL.lamp); } B.lamps.push([...p.at(0, 0), 3.6, .9]); } },
+  seta: { name: 'Setas luminosas', on: 's', cat: 2, r: .3, make(p, c, B) { for (const [x, z, h, r] of [[0, 0, .3, .15], [.17, .06, .18, .1], [-.14, .1, .14, .08], [.04, .19, .1, .06]]) { p('round', x, h / 2, z, r * .3, h, r * .3, CREAM); p('lamp', x, h - .005, z, r * 1.3, r * .45, r * 1.3, PAL.lamp); p('cone', x, h + r * .45, z, r, r * .9, r, c); p('stone', x + r * .4, h + r * .4, z + r * .35, r * .3, r * .3, r * .3, CREAM); } B.lamps.push([...p.at(0, .08), 2.2, .6]); } },
+  antorcha: { name: 'Antorcha', on: 'p', cat: 2, r: .28, make(p, c, B) { p('box', 0, -.05, .02, .08, .16, .03, PAL.iron); p('box', 0, -.06, .09, .04, .3, .04, W2, { pitch: .35 }); p('round', 0, .08, .145, .05, .06, .05, PAL.iron); p('lamp', 0, .17, .15, .1, .2, .1, PAL.lamp); p('lamp', .02, .13, .16, .08, .12, .08, PAL.lamp); B.lamps.push([...p.at(0, .2), 3, .9]); } },
+  aplique: { name: 'Aplique de velas', on: 'p', cat: 2, r: .26, make(p, c, B) { p('round', 0, .02, .02, .09, .025, .09, GOLD, { pitch: Math.PI / 2 }); for (const x of [-.1, .1]) { p('box', x / 2, 0, .09, .13, .022, .022, GOLD); p('round', x, .02, .09, .035, .015, .035, GOLD); p('round', x, .07, .09, .02, .1, .02, c); p('lamp', x, .145, .09, .034, .065, .034, PAL.lamp); } B.lamps.push([...p.at(0, .2), 2.4, .7]); } },
+  // pared
+  paisaje: { name: 'Cuadro grande', on: 'p', cat: 3, r: .45, make(p, c) { p('box', 0, 0, .02, .84, .54, .035, W2); p('box', 0, .08, .04, .74, .3, .012, lin('#f0cfa8')); p('box', 0, -.13, .043, .74, .18, .012, lin('#7fa9b0')); p('round', .18, .06, .046, .06, .008, .06, lin('#fbe3a0'), { pitch: Math.PI / 2 }); p('prism', -.2, -.05, .05, .34, .22, .008, c); p('prism', .02, -.05, .054, .26, .14, .008, PAL.leaf[2]); p('box', .1, -.13, .052, .3, .012, .006, CREAM); } },
+  retrato: { name: 'Retrato', on: 'p', cat: 3, r: .28, make(p, c) { p('box', 0, 0, .02, .36, .46, .035, GOLD); p('box', 0, 0, .04, .28, .38, .012, lin('#6b7a70')); p('stone', 0, .04, .05, .12, .15, .03, lin('#f0c9a8')); p('stone', 0, .1, .046, .15, .1, .03, W2); p('stone', 0, -.1, .05, .22, .16, .03, c); } },
+  espejop: { name: 'Espejo redondo', on: 'p', cat: 3, r: .28, make(p, c) { p('round', 0, 0, .02, .22, .035, .22, c, { pitch: Math.PI / 2 }); p('round', 0, 0, .03, .18, .035, .18, lin('#c9dde0'), { pitch: Math.PI / 2 }); p('box', -.05, .05, .049, .02, .14, .004, CREAM, { roll: -.7 }); } },
+  relojw: { name: 'Reloj de pared', on: 'p', cat: 3, r: .28, make(p, c) { p('round', 0, 0, .03, .2, .06, .2, c, { pitch: Math.PI / 2 }); p('round', 0, 0, .045, .17, .05, .17, CREAM, { pitch: Math.PI / 2 }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; p('box', Math.sin(a) * .14, Math.cos(a) * .14, .072, .014, .03, .006, SOOT, { roll: -a }); } p('box', 0, .045, .074, .014, .1, .006, SOOT); p('box', .035, -.012, .074, .08, .014, .006, SOOT, { roll: -.3 }); } },
+  mapa: { name: 'Mapa', on: 'p', cat: 3, r: .36, make(p, c) { p('box', 0, 0, .02, .62, .42, .015, lin('#e8d2a2')); for (const x of [-.32, .32]) p('round', x, 0, .025, .02, .46, .02, W2); p('stone', -.1, .03, .03, .26, .2, .012, PAL.leaf[1]); p('stone', .15, -.07, .03, .16, .12, .012, PAL.leaf[3]); for (let i = 0; i < 5; i++) p('box', -.1 + i * .055, .02 - i * .02, .038, .025, .01, .004, c, { roll: -.4 }); for (const r of [.78, -.78]) p('box', .16, -.08, .039, .07, .014, .004, TINT[0], { roll: r }); } },
+  banderines: { name: 'Banderines', on: 'p', cat: 3, r: .6, make(p, c) { for (let i = 0; i < 9; i++) { const u = (i - 4) / 4.5, y = .1 + u * u * .16 - .1; p('box', u * .58, y, .03, .135, .01, .01, CREAM, { roll: Math.atan(u * .55) }); p('prism', u * .58, y, .035, .1, -.14, .01, [c, CREAM, TINT[3]][i % 3]); } } },
+  corona: { name: 'Corona de flores', on: 'p', cat: 3, r: .3, make(p, c, B) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; p('ivy', Math.sin(a) * .17, Math.cos(a) * .17, .0, .2, .2, .2, B.pick(PAL.leaf, i), { roll: a }); if (i % 2) p('stone', Math.sin(a) * .17, Math.cos(a) * .17, .09, .075, .075, .05, i % 4 > 1 ? CREAM : c); } } },
+  espadas: { name: 'Espadas cruzadas', on: 'p', cat: 3, r: .36, make(p, c) { for (const a of [.75, -.75]) { const f = (u, v) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)], g = (v, sx, sy, sz, col) => { const [x, y] = f(0, v); p('box', x, y, .03 + (a > 0 ? .015 : 0), sx, sy, sz, col, { roll: a }); }; g(.08, .045, .6, .012, lin('#cfd6da')); g(-.24, .16, .03, .03, GOLD); g(-.31, .03, .12, .03, c); } } },
+  trofeo: { name: 'Cabeza de ciervo', on: 'p', cat: 3, r: .36, make(p, c) { p('round', 0, -.06, .02, .16, .035, .19, c, { pitch: Math.PI / 2 }); p('stone', 0, -.03, .1, .14, .2, .2, lin('#a97b55')); p('stone', 0, .03, .2, .12, .13, .2, lin('#b78a62')); p('stone', 0, .0, .3, .06, .06, .05, SOOT); for (const x of [-1, 1]) { p('stone', x * .1, .09, .15, .11, .05, .04, lin('#a97b55')); p('box', x * .1, .19, .14, .022, .22, .022, CREAM, { roll: -x * .5 }); p('box', x * .19, .3, .14, .02, .16, .02, CREAM, { roll: x * .15 }); p('box', x * .1, .25, .14, .018, .11, .018, CREAM, { roll: x * .3 }); p('stone', x * .045, .07, .27, .02, .024, .02, SOOT); } } },
+  utensilios: { name: 'Sartenes colgadas', on: 'p', cat: 3, r: .36, make(p, c) { p('box', 0, .16, .03, .62, .035, .035, W2); for (let i = 0; i < 4; i++) { const x = -.22 + i * .15, r = [.075, .055, .065, .045][i]; p('box', x, .07, .045, .018, .16, .012, PAL.iron); p('round', x, -.04 - r * .3, .045, r, .025, r, i % 2 ? c : PAL.iron, { pitch: Math.PI / 2 }); } } },
+  abanico: { name: 'Cortinas', on: 'p', cat: 3, r: .6, make(p, c) { p('round', 0, .42, .09, .015, 1.0, .015, GOLD, { roll: Math.PI / 2 }); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) p('box', s * (.27 + i * .055), -.03, .08 + (i % 2) * .02, .06, .88, .03, c); for (let i = 0; i < 9; i++) p('box', (i - 4) * .1, .36, .1 + (i % 2) * .012, .102, .13, .02, c); for (const s of [-1, 1]) p('box', s * .355, -.08, .11, .25, .035, .02, GOLD); } },
+  macetas: { name: 'Macetas colgadas', on: 'p', cat: 3, r: .36, make(p, c, B) { [[-.18, .12], [.16, .2], [0, -.16]].forEach(([x, y], i) => { p('round', x, y, .1, .07, .12, .07, PAL.roof[0][i]); p('round', x, y + .02, .1, .08, .02, .08, PAL.iron); p('ivy', x, y - .02, .1, .2, .2, .2, PAL.ivy[i]); p('flower', x, y + .04, .1, .45, .5, .45, [c, CREAM, TINT[3]][i]); }); } },
+  herradura: { name: 'Letrero', on: 'p', cat: 3, r: .36, make(p, c) { p('box', 0, .22, .16, .035, .035, .32, PAL.iron); for (const z of [.08, .26]) p('box', 0, .16, z, .01, .1, .01, PAL.iron); p('box', 0, 0, .17, .04, .24, .3, W1); p('box', 0, 0, .17, .05, .18, .24, c); p('round', 0, .0, .17, .05, .056, .05, GOLD, { roll: Math.PI / 2 }); } },
+  // jardín
+  arcorosas: { name: 'Arco de rosas', on: 's', cat: 4, r: .7, solid: 0, make(p, c, B) { for (const x of [-.48, .48]) for (const z of [-.1, .1]) p('box', x, .6, z, .05, 1.2, .05, CREAM); for (let i = 0; i < 9; i++) { const a = (i + .5) / 9 * Math.PI, x = Math.cos(a) * .48, y = 1.2 + Math.sin(a) * .34; for (const z of [-.1, .1]) p('box', x, y, z, .05, .19, .04, CREAM, { roll: a }); p('ivy', x, y, .06, .34, .34, .34, B.pick(PAL.ivy, i), { roll: a }); p('ivy', x, y, -.06, .34, .34, .34, B.pick(PAL.ivy, i + 1), { yaw: Math.PI, roll: a }); for (const z of [.15, -.15]) p('stone', x * 1.06, y + (i % 2) * .08, z, .1, .1, .08, i % 3 ? c : CREAM); } for (const x of [-.48, .48]) for (let j = 0; j < 4; j++) { p('ivy', x, .2 + j * .28, .08, .3, .3, .3, B.pick(PAL.ivy, j)); p('stone', x + (j % 2 - .5) * .12, .25 + j * .28, .16, .08, .08, .06, c); } } },
+  arriate: { name: 'Arriate de flores', on: 's', cat: 4, r: .55, make(p, c, B) { for (const z of [-.2, .2]) p('box', 0, .06, z, .96, .13, .05, W1); for (const x of [-.48, .48]) p('box', x, .06, 0, .05, .13, .44, W1); p('box', 0, .05, 0, .92, .08, .38, lin('#6d5140')); for (let i = 0; i < 8; i++) p('flower', -.36 + (i >> 1) * .24, .08, i % 2 ? .09 : -.09, .85, .9, .85, [c, CREAM, c, TINT[3]][i % 4]); } },
+  huerto: { name: 'Huerto', on: 's', cat: 4, r: .6, make(p, c, B) { for (let r = 0; r < 3; r++) { p('box', 0, .035, (r - 1) * .28, 1.0, .09, .19, lin('#7a5b45')); for (let i = 0; i < 5; i++) { const x = -.4 + i * .2, z = (r - 1) * .28; if (r === 0) { p('ivy', x, .1, z, .2, .2, .2, PAL.leaf[1], { pitch: -1.3 }); p('stone', x, .1, z, .09, .08, .09, TINT[10]); } else if (r === 1) p('crown', x, .11, z, .09, .08, .09, PAL.leaf[0]); else { p('box', x, .2, z, .015, .28, .015, W0); p('crown', x, .22, z, .07, .1, .07, PAL.leaf[2]); p('stone', x + .04, .2, z + .06, .055, .055, .055, c); } } } } },
+  topiario: { name: 'Seto en espiral', on: 's', cat: 4, r: .35, solid: .2, make(p, c, B) { p('round', 0, .1, 0, .17, .2, .17, c); p('round', 0, .2, 0, .19, .04, .19, c); p('trunk', 0, .2, 0, .03, .3, .03, PAL.bark); for (const [y, s] of [[.46, .24], [.76, .18], [1.0, .12]]) LEAFY(p, B, 0, y, 0, s, y * 10 | 0); } },
+  seto: { name: 'Seto recortado', on: 's', cat: 4, r: .55, solid: .24, make(p, c, B) { for (let i = 0; i < 5; i++) LEAFY(p, B, -.42 + i * .21, .24, 0, .2, i); for (let i = 0; i < 6; i++) p('stone', (B.rnd(i, 1) - .5) * .9, .2 + B.rnd(i, 2) * .22, .2, .06, .06, .05, c); } },
+  girasoles: { name: 'Girasoles', on: 's', cat: 4, r: .35, make(p, c, B) { [[-.18, 0, .8], [.02, .08, 1], [.2, -.03, .7], [0, -.14, .86]].forEach(([x, z, h], i) => { p('round', x, h / 2, z, .015, h, .015, PAL.leaf[2]); p('round', x, h, z + .04, .12, .02, .12, lin('#f2c14e'), { pitch: 1.2 }); p('round', x, h, z + .055, .06, .025, .06, W2, { pitch: 1.2 }); for (const s of [-1, 1]) p('stone', x + s * .07, h * .5, z, .13, .03, .07, PAL.leaf[1], { roll: s * .4 }); }); } },
+  pajarera: { name: 'Casita de pájaros', on: 's', cat: 4, r: .3, solid: .08, make(p, c) { p('box', 0, .5, 0, .05, 1.0, .05, W2); p('box', 0, 1.02, 0, .26, .04, .26, W1); p('box', 0, 1.14, 0, .2, .2, .2, CREAM); p('prism', 0, 1.23, 0, .3, .16, .28, c); p('round', 0, 1.14, .1, .04, .01, .04, SOOT, { pitch: Math.PI / 2 }); p('stone', .09, 1.09, .13, .06, .06, .08, TINT[1]); } },
+  banopajaros: { name: 'Bebedero', on: 's', cat: 4, r: .32, solid: .2, make(p, c) { p('round', 0, .05, 0, .17, .1, .17, ST[3]); p('round', 0, .3, 0, .07, .45, .07, ST[2]); p('round', 0, .55, 0, .26, .08, .26, ST[1]); p('round', 0, .585, 0, .21, .025, .21, lin('#8fc6c6')); p('stone', .2, .64, .05, .07, .08, .1, c); p('stone', .2, .69, .09, .055, .055, .055, c); } },
+  columpio: { name: 'Columpio', on: 's', cat: 4, r: .7, solid: .12, make(p, c) { for (const x of [-.55, .55]) for (const z of [-1, 1]) p('box', x, .62, z * .18, .06, 1.3, .06, W2, { pitch: -z * .28 }); p('box', 0, 1.24, 0, 1.3, .07, .07, W1); for (const x of [-.2, .2]) p('box', x, .78, 0, .015, .9, .015, CREAM); p('box', 0, .33, 0, .48, .04, .2, c); } },
+  carretilla: { name: 'Carretilla', on: 's', cat: 4, r: .5, solid: .25, make(p, c, B) { p('box', 0, .27, 0, .4, .05, .5, W1); for (const x of [-.2, .2]) { p('box', x, .36, 0, .04, .2, .52, W0); p('box', x * .9, .25, -.4, .035, .035, .4, W2); p('box', x * .9, .12, -.18, .04, .25, .04, W2); } for (const z of [-.25, .25]) p('box', 0, .36, z, .4, .2, .04, W0); p('round', 0, .13, .35, .13, .05, .13, PAL.iron, { roll: Math.PI / 2 }); p('box', 0, .4, 0, .34, .06, .44, lin('#6d5140')); for (let i = 0; i < 4; i++) p('flower', (i % 2 - .5) * .18, .42, ((i >> 1) - .5) * .22, .7, .7, .7, i % 2 ? c : CREAM); } },
+  espanta: { name: 'Espantapájaros', on: 's', cat: 4, r: .45, solid: .1, make(p, c) { p('box', 0, .5, 0, .05, 1.0, .05, W2); p('box', 0, .74, 0, .8, .05, .05, W2); p('stone', 0, .66, 0, .32, .42, .2, c); for (const x of [-.24, .24]) p('box', x, .74, 0, .28, .12, .12, c); for (const x of [-.4, .4]) p('box', x, .73, 0, .1, .07, .07, PAL.roof[2][0]); p('stone', 0, .99, 0, .22, .22, .2, lin('#e6cf9c')); p('round', 0, 1.08, 0, .2, .02, .2, W1); p('cone', 0, 1.18, 0, .12, .2, .12, W1); for (const x of [-.045, .045]) p('stone', x, 1.0, .095, .025, .025, .02, SOOT); } },
+  colmena: { name: 'Colmena', on: 's', cat: 4, r: .32, solid: .18, make(p, c) { p('box', 0, .16, 0, .36, .04, .36, W1); LEGS(p, .14, .14, .15, .04); for (let i = 0; i < 5; i++) { const r = [.17, .18, .165, .13, .07][i]; p('round', 0, .22 + i * .075, 0, r, .078, r, PAL.roof[2][i % 2]); } p('round', 0, .24, .17, .035, .03, .035, SOOT, { pitch: Math.PI / 2 }); for (const [x, y, z] of [[.2, .4, .16], [-.16, .5, .18], [.05, .62, .12]]) p('stone', x, y, z, .035, .028, .045, c); } },
+  gnomo: { name: 'Gnomo', on: 's', cat: 4, r: .22, make(p, c) { p('stone', 0, .12, 0, .2, .24, .17, TINT[1]); p('stone', 0, .26, .02, .15, .15, .14, lin('#f0c9a8')); p('stone', 0, .2, .07, .14, .16, .08, CREAM); p('stone', 0, .265, .1, .04, .04, .04, lin('#e8a48c')); p('cone', 0, .42, 0, .09, .26, .09, c); for (const x of [-.05, .05]) p('stone', x, .02, .05, .08, .05, .12, SOOT); } },
+  sombrilla: { name: 'Mesa con sombrilla', on: 's', cat: 4, r: .6, solid: .3, make(p, c) { p('round', 0, .36, 0, .32, .04, .32, CREAM); p('round', 0, .7, 0, .02, 1.4, .02, W1); p('round', 0, .03, 0, .16, .05, .16, ST[3]); p('cone', 0, 1.36, 0, .72, .26, .72, c); p('cone', 0, 1.42, 0, .42, .2, .42, CREAM); p('stone', 0, 1.53, 0, .06, .08, .06, GOLD); for (const x of [-.15, .16]) p('round', x, .42, .08, .03, .08, .03, TINT[3]); } },
+  tienda: { name: 'Tienda de campaña', on: 's', cat: 4, r: .8, solid: .4, make(p, c) { for (const s of [-1, 1]) { p('box', s * .29, .42, 0, .04, 1.02, 1.1, c, { roll: s * .6 }); p('box', s * .295, .42, 0, .044, 1.02, .24, CREAM, { roll: s * .6 }); } p('box', 0, .84, 0, .05, .05, 1.2, W2); p('prism', 0, 0, -.5, 1.05, .8, .03, c); p('box', 0, .03, .1, .8, .05, .9, CREAM); for (const x of [-.65, .65]) for (const z of [-.5, .5]) p('box', x, .05, z, .03, .12, .03, W2, { roll: -x * .5 }); } },
+  puesto: { name: 'Puesto de mercado', on: 's', cat: 4, r: .75, solid: .4, make(p, c) { p('box', 0, .22, .05, 1.1, .44, .4, W1); p('box', 0, .46, .07, 1.18, .05, .48, W2); for (const x of [-.54, .54]) for (const z of [-.2, .28]) p('box', x, .68, z, .05, 1.36, .05, W2); for (let i = 0; i < 8; i++) p('box', -.525 + i * .15, 1.36, .06, .151, .035, .74, i % 2 ? CREAM : c, { pitch: .28 }); for (let k = 0; k < 3; k++) { p('box', (k - 1) * .35, .53, .1, .3, .1, .3, W0); for (let i = 0; i < 6; i++) p('stone', (k - 1) * .35 + (i % 3 - 1) * .085, .6, .05 + (i / 3 | 0) * .1, .09, .09, .09, [TINT[0], TINT[3], PAL.leaf[1]][k]); } } },
+  buzon: { name: 'Buzón', on: 's', cat: 4, r: .3, solid: .1, make(p, c) { p('box', 0, .32, 0, .06, .64, .06, W2); p('box', 0, .7, 0, .2, .16, .32, c); p('round', 0, .78, 0, .1, .32, .1, c, { pitch: Math.PI / 2 }); p('box', 0, .72, .165, .1, .02, .01, SOOT); p('box', .115, .82, -.03, .015, .16, .03, TINT[3]); } },
+  lena: { name: 'Leñera', on: 's', cat: 4, r: .5, solid: .26, back: .16, make(p, c, B) { for (let r = 0; r < 4; r++) for (let i = 0; i < 6 - r % 2; i++) { const x = -.35 + i * .14 + r % 2 * .07, y = .08 + r * .12; p('round', x, y, 0, .066, .34, .066, B.pick(PAL.wood, i + r * 3), { pitch: Math.PI / 2 }); p('round', x, y, 0, .052, .35, .052, lin('#dcb988'), { pitch: Math.PI / 2 }); } for (const x of [-.45, .45]) p('box', x, .32, 0, .05, .64, .3, W2); p('box', 0, .68, 0, 1.06, .05, .46, c, { pitch: .15 }); } },
+  barca: { name: 'Barca', on: 's', cat: 4, r: .7, solid: .32, make(p, c) { p('box', 0, .08, 0, .36, .06, .94, W1); for (const s of [-1, 1]) { p('box', s * .24, .2, 0, .05, .26, .9, c, { roll: -s * .3 }); p('box', s * .125, .22, .56, .05, .26, .37, c, { yaw: -s * .78 }); p('box', s * .14, .35, .57, .06, .035, .4, W2, { yaw: -s * .78 }); p('box', s * .29, .34, 0, .06, .04, .92, W2, { roll: -s * .3 }); } p('box', 0, .2, -.45, .5, .26, .05, c); for (const z of [-.18, .2]) p('box', 0, .24, z, .5, .035, .14, W0); p('box', .1, .32, 0, .03, .03, 1.1, W0, { yaw: .3 }); } },
+  estatuaj: { name: 'Piedras apiladas', on: 's', cat: 4, r: .28, solid: .15, make(p, c, B) { let y = 0; for (let i = 0; i < 5; i++) { const s = .36 - i * .06, h = .15 - i * .015; p('stone', (B.rnd(i, 1) - .5) * .05, y + h / 2, (B.rnd(i, 2) - .5) * .05, s, h * 1.15, s * .85, i === 2 ? c : B.pick(ST, i), { yaw: i * 1.3 }); y += h * .92; } } },
+  // castillo
+  armadura: { name: 'Armadura', on: 's', cat: 5, r: .38, solid: .17, back: .16, make(p, c) { const S = lin('#aab4ba'), T = lin('#8b969e'); p('box', 0, .04, 0, .36, .08, .32, W2); for (const x of [-.075, .075]) { p('round', x, .27, 0, .055, .38, .055, S); p('stone', x, .1, .04, .11, .09, .19, T); p('stone', x, .3, .04, .1, .09, .07, T); } p('stone', 0, .66, 0, .32, .42, .22, S); p('box', 0, .5, .0, .28, .08, .2, c); for (const x of [-.19, .19]) { p('stone', x, .8, 0, .15, .13, .17, T); p('round', x * 1.05, .62, .02, .04, .28, .04, S); p('stone', x * 1.05, .47, .04, .09, .09, .09, T); } p('stone', 0, .97, 0, .19, .22, .2, S); p('box', 0, .98, .09, .13, .022, .03, SOOT); p('stone', 0, 1.13, -.03, .05, .18, .16, c); p('box', .22, .62, .12, .025, 1.1, .025, W2); p('cone', .22, 1.22, .12, .04, .16, .02, S); } },
+  armero: { name: 'Armero', on: 's', cat: 5, r: .5, solid: .24, back: .16, make(p, c) { const S = lin('#c3ccd1'); for (const x of [-.4, .4]) { p('box', x, .4, -.05, .05, .8, .06, W2); p('box', x, .03, 0, .07, .06, .3, W2); } for (const y of [.25, .66]) p('box', 0, y, -.03, .84, .05, .08, W1); for (let i = 0; i < 4; i++) { const x = -.27 + i * .18; if (i % 2) { p('box', x, .55, .04, .03, 1.0, .03, W0); p('cone', x, 1.12, .04, .045, .18, .02, S); } else { p('box', x, .42, .04, .05, .56, .015, S); p('box', x, .72, .04, .16, .03, .03, GOLD); p('box', x, .79, .04, .03, .13, .03, c); } } } },
+  diana: { name: 'Diana de tiro', on: 's', cat: 5, r: .45, solid: .2, make(p, c) { for (const x of [-.2, .2]) p('box', x, .4, -.08, .05, .9, .05, W2, { roll: -x * .6 }); p('box', 0, .4, -.22, .05, .86, .05, W2, { pitch: .35 }); [[.34, CREAM], [.27, c], [.2, CREAM], [.13, c], [.06, GOLD]].forEach(([r, col], i) => p('round', 0, .62, .0 + i * .008, r, .07, r, col, { pitch: Math.PI / 2 - .1 })); p('box', .06, .66, .15, .014, .014, .28, W0); p('box', .06, .66, .27, .05, .05, .05, TINT[1]); } },
+  estatua: { name: 'Estatua', on: 's', cat: 5, r: .4, solid: .24, make(p, c) { const S = ST[2]; p('box', 0, .13, 0, .46, .26, .46, ST[3]); p('box', 0, .28, 0, .38, .06, .38, ST[1]); p('box', 0, .13, .235, .24, .1, .01, c); p('cone', 0, .55, 0, .17, .6, .15, S); p('stone', 0, .84, 0, .26, .3, .18, S); p('stone', 0, 1.08, 0, .16, .19, .17, S); for (const x of [-1, 1]) p('box', x * .13, .8, .07, .06, .26, .06, S, { roll: x * .35, pitch: -.5 }); p('box', 0, .72, .15, .03, .74, .03, ST[1]); p('box', 0, .92, .15, .15, .03, .035, ST[1]); } },
+  columna: { name: 'Columna', on: 's', cat: 5, r: .3, solid: .18, make(p, c) { p('box', 0, .05, 0, .4, .1, .4, ST[3]); p('round', 0, .13, 0, .17, .06, .17, ST[1]); p('round', 0, .62, 0, .13, .94, .13, ST[2]); p('round', 0, 1.08, 0, .16, .05, .16, c); p('box', 0, 1.15, 0, .38, .09, .38, ST[1]); } },
+  mastil: { name: 'Mástil con bandera', on: 's', cat: 5, r: .4, solid: .08, make(p, c) { p('stone', 0, .05, 0, .3, .2, .3, ST[3]); p('round', 0, 1.1, 0, .025, 2.2, .025, W2); p('stone', 0, 2.22, 0, .09, .09, .09, GOLD); for (let i = 0; i < 4; i++) p('box', .09 + i * .15, 1.97 - i * .01, [0, .025, .02, -.01][i], .155, .4 - i * .03, .02, c, { yaw: [-.2, .1, .2, .15][i] }); p('stone', .27, 1.97, .035, .15, .18, .03, GOLD); } },
+  tarima: { name: 'Tarima', on: 's', cat: 5, r: .7, make(p, c, B) { p('box', 0, .04, 0, 1.3, .08, 1.0, W2); p('box', 0, .085, 0, .7, .02, 1.02, c); for (const x of [-.37, .37]) p('box', x, .087, 0, .04, .022, 1.02, GOLD); } },
+  calderoo: { name: 'Caldero mágico', on: 's', cat: 5, r: .38, solid: .22, make(p, c, B) { for (const a of [0, 1.05, 2.1]) p('box', 0, .05, 0, .4, .06, .06, W2, { yaw: a }); for (const [x, z] of [[0, .1], [.09, -.04], [-.09, -.02]]) p('lamp', x, .1, z, .1, .16, .1, PAL.lamp); p('stone', 0, .32, 0, .46, .4, .46, PAL.iron); p('round', 0, .47, 0, .19, .05, .19, PAL.iron); p('round', 0, .49, 0, .16, .03, .16, c); for (const [x, z, s] of [[.05, .04, .08], [-.06, -.02, .06], [0, -.09, .05]]) p('stone', x, .52, z, s, s, s, c); B.lamps.push([...p.at(0, .2), 2.8, .7]); if (!B.o.h) B.smoke.push(p.xyz(0, .6, 0)); } },
+  tesoro: { name: 'Tesoro', on: 's', cat: 5, r: .4, solid: .2, back: .2, make(p, c, B) { p('box', 0, .13, 0, .46, .26, .3, W1); p('box', 0, .34, -.18, .48, .28, .08, W0, { pitch: -.25 }); for (const x of [-.16, .16]) p('box', x, .13, 0, .04, .27, .31, PAL.iron); p('stone', 0, .26, 0, .42, .16, .26, GOLD); for (let i = 0; i < 9; i++) p('round', (B.rnd(i, 1) - .5) * .7, .015, .16 + B.rnd(i, 2) * .18, .035, .012, .035, GOLD); for (const [x, z, k] of [[-.1, .04, 0], [.08, .06, 1], [.02, -.02, 2]]) p('stone', x, .34, z, .07, .07, .07, k ? TINT[k * 2] : c); } },
+  mesaalq: { name: 'Mesa de alquimia', on: 's', cat: 5, r: .5, solid: .28, back: .2, make(p, c, B) { p('box', 0, .45, 0, .86, .06, .42, W2); LEGS(p, .37, .16, .43, .06, W1); BOTTLE(p, -.3, .48, -.06, c); BOTTLE(p, -.2, .48, .03, TINT[2]); BOTTLE(p, -.1, .48, -.09, TINT[4]); p('stone', .06, .56, 0, .14, .14, .14, lin('#a9d3d8')); p('round', .06, .49, 0, .06, .03, .06, GOLD); p('box', .27, .5, .02, .24, .035, .18, CREAM, { yaw: .2 }); p('box', .27, .49, .02, .27, .03, .2, W1, { yaw: .2 }); p('round', .36, .56, -.13, .025, .14, .025, CREAM); p('lamp', .36, .66, -.13, .035, .065, .035, PAL.lamp); B.lamps.push([...p.at(.2, .2), 2, .6]); } },
+  // fiesta
+  regalos: { name: 'Regalos', on: 's', cat: 6, r: .35, solid: .2, make(p, c) { [[-.12, 0, .3, c, CREAM, .2], [.17, .05, .22, CREAM, TINT[0], -.3], [.0, .2, .15, TINT[2], GOLD, .6]].forEach(([x, z, s, a, b, w]) => { p('box', x, s / 2, z, s, s, s, a, { yaw: w }); p('box', x, s / 2, z, s * 1.02, s * 1.02, s * .2, b, { yaw: w }); p('box', x, s / 2, z, s * .2, s * 1.025, s * 1.02, b, { yaw: w }); for (const e of [-1, 1]) p('stone', x + e * s * .14, s * 1.08, z, s * .32, s * .2, s * .16, b, { roll: e * .5 }); }); } },
+  abeto: { name: 'Árbol de Navidad', on: 's', cat: 6, r: .5, solid: .22, make(p, c, B) { p('round', 0, .08, 0, .13, .16, .13, c); p('trunk', 0, .1, 0, .05, .3, .05, PAL.bark); for (let i = 0; i < 4; i++) p('cone', 0, .42 + i * .22, 0, .38 - i * .08, .36, .38 - i * .08, PAL.ivy[i % 3]); for (let i = 0; i < 16; i++) { const y = .32 + i * .05, r = .37 - i * .021, a = i * 2.4; p(i % 3 ? 'stone' : 'lamp', Math.sin(a) * r, y, Math.cos(a) * r, .065, .065, .065, [PAL.lamp, c, GOLD][i % 3]); } p('stone', 0, 1.29, 0, .13, .16, .06, GOLD); B.lamps.push([...p.at(0, .3), 2.8, .7]); } },
+  tarta: { name: 'Tarta', on: 's', cat: 6, r: .3, solid: .16, make(p, c) { p('round', 0, .16, 0, .05, .32, .05, W2); p('round', 0, .33, 0, .23, .025, .23, CREAM); [[.19, .4], [.14, .52], [.09, .63]].forEach(([r, y], i) => { p('round', 0, y, 0, r, .12, r, i % 2 ? c : CREAM); p('round', 0, y + .055, 0, r + .008, .025, r + .008, i % 2 ? CREAM : c); }); p('round', 0, .74, 0, .012, .1, .012, c); p('lamp', 0, .81, 0, .035, .06, .035, PAL.lamp); } },
+  globos: { name: 'Globos', on: 's', cat: 6, r: .35, make(p, c) { p('stone', 0, .04, 0, .12, .1, .12, ST[2]); [[0, 1.05, 0, c], [.17, .9, .05, TINT[3]], [-.16, .92, .04, TINT[1]], [.05, .82, -.14, TINT[6]]].forEach(([x, y, z, k]) => { p('stone', x, y, z, .22, .27, .22, k); p('box', x / 2, y / 2 - .04, z / 2, .007, y - .2, .007, CREAM, { roll: -x * 1.1, pitch: z * 1.1 }); }); } },
+  calabazas: { name: 'Calabazas', on: 's', cat: 6, r: .35, solid: .18, make(p, c, B) { for (const [x, z, s] of [[-.08, 0, .32], [.17, .08, .22], [.0, .21, .15]]) { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; p('stone', x + Math.sin(a) * s * .2, s * .38, z + Math.cos(a) * s * .2, s * .62, s * .78, s * .62, lin('#dd8a42')); } p('box', x, s * .82, z, .035, s * .25, .035, PAL.leaf[2], { roll: .3 }); } for (const x of [-.14, -.02]) p('lamp', x, .16, .15, .045, .05, .03, PAL.lamp); p('lamp', -.08, .08, .155, .14, .035, .03, PAL.lamp); B.lamps.push([...p.at(-.08, .3), 2, .6]); } },
+  nieve: { name: 'Muñeco de nieve', on: 's', cat: 6, r: .35, solid: .2, make(p, c) { const N = lin('#f7f7f5'); p('stone', 0, .2, 0, .46, .42, .46, N); p('stone', 0, .52, 0, .34, .32, .34, N); p('stone', 0, .77, 0, .25, .24, .25, N); p('round', 0, .65, 0, .13, .05, .13, c); p('box', .08, .56, .15, .06, .2, .03, c, { roll: .15 }); for (const x of [-.045, .045]) p('stone', x, .81, .115, .028, .028, .02, SOOT); p('cone', 0, .77, .17, .02, .13, .02, lin('#e08a3c'), { pitch: Math.PI / 2 }); p('round', 0, .88, 0, .14, .02, .14, SOOT); p('round', 0, .96, 0, .09, .15, .09, SOOT); for (const x of [-1, 1]) p('box', x * .25, .58, 0, .24, .02, .02, W2, { roll: x * .5 }); for (const y of [.46, .54]) p('stone', 0, y, .165, .03, .03, .02, SOOT); } },
+  musica: { name: 'Instrumentos', on: 's', cat: 6, r: .4, solid: .18, make(p, c) { p('round', -.13, .13, 0, .16, .24, .16, c); for (const y of [.02, .25]) p('round', -.13, y, 0, .165, .03, .165, W2); p('round', -.13, .265, 0, .145, .01, .145, CREAM); p('stone', .2, .15, 0, .24, .28, .1, W0, { roll: -.15 }); p('stone', .23, .3, 0, .17, .18, .09, W0, { roll: -.15 }); p('round', .21, .23, .05, .035, .01, .035, SOOT, { pitch: Math.PI / 2 }); p('box', .28, .52, 0, .035, .36, .03, W2, { roll: -.15 }); p('box', .31, .71, 0, .06, .08, .03, W2, { roll: -.15 }); } },
+});
+for (const [cat, list] of [[0, 'mesa silla cama alfombra armario libros'], [2, 'hogar vela farola hoguera farol'], [5, 'trono cofre escudo'], [1, 'barril cajas'], [4, 'maceta banco valla pozo fuente heno'], [3, 'cuadro tapiz hiedra jardinera estante']]) for (const k of list.split(' ')) DECO[k].cat = cat;
+DECO.alfombra.flat = 1;
+DECO.tarima.flat = 1; const clearOf = o => solidOf(o) || (DECO[o.k].flat ? rOf(o) * .85 : 0);
+const CATS = ['Muebles', 'Cocina', 'Luces', 'Pared', 'Jardín', 'Castillo', 'Fiesta', 'Pintar paredes', 'Cambiar suelo'];
+const SIZES = [.75, 1, 1.3, 1.65], rOf = o => DECO[o.k].r * SIZES[o.g ?? 1], solidOf = o => (DECO[o.k].solid || 0) * SIZES[o.g ?? 1];
+
+/* Acabados de cada casa o torre: o.wp/o.wc papel y color de pared · o.fp/o.fc suelo y color */
+const WALLS = ['Original', 'Lisa', 'Rayas', 'Zócalo', 'Tablas', 'Ladrillo', 'Azulejos', 'Lunares', 'Rombos'], FLOORS = ['Original', 'Tarima', 'Ajedrez', 'Losas', 'Moqueta', 'Barro', 'Cenefa', 'Espiga'];
+const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+/** walls: [{ L: medio largo, at(u, hacia dentro) → [x, z, giro], doors: [u…], bend: curva }] sobre la cara interior */
+function finishes(B, o, y0, top, walls) {
+  const c = TINT[o.wc || 0], lite = mixc(c, CREAM, .72), wood = mixc(W0, c, .35);
+  if (o.wp) for (const s of walls) for (let l = 0; l < o._levels; l++) {
+    const y = y0 + l * LEVEL, H = (l === o._levels - 1 ? top - .1 : y + LEVEL - .07) - y, holes = l ? [] : s.doors;
+    /** paño de pared [a,b]×[p,q], recortado en las puertas y partido en trozos si la pared es curva */
+    const put = (a, b, p, q, col, out = .006) => { a = Math.max(a, -s.L); b = Math.min(b, s.L); q = Math.min(q, H); if (b - a < .01 || q - p < .01) return;
+      let bits = [[a, b]]; if (p < 1.18) for (const d of holes) bits = bits.flatMap(([m, n]) => { const g = d - .45, h = d + .45; return n <= g || m >= h ? [[m, n]] : [[m, g], [h, n]].filter(v => v[1] - v[0] > .01); });
+      if (p < 1.18 && q > 1.22 && holes.some(d => a < d + .45 && b > d - .45)) put(a, b, 1.2, q, col, out);
+      for (const [m, n] of bits) { const k = s.bend ? Math.ceil((n - m) / .26) : 1; for (let i = 0; i < k; i++) { const u = m + (i + .5) / k * (n - m), [x, z, yaw] = s.at(u, out), lo = p, hi = p < 1.18 && q > 1.22 && holes.some(d => a < d + .45 && b > d - .45) ? 1.2 : q; B.add('box', x, y + (lo + hi) / 2, z, yaw, (n - m) / k + (s.bend ? .012 : 0), hi - lo, .014, col, { key: 7e4 }); } } };
+    const n = Math.max(2, Math.round(2 * s.L / .22)), w = 2 * s.L / n, each = f => { for (let i = 0; i < n; i++) f(-s.L + i * w, i); };
+    if (o.wp === 1) put(-s.L, s.L, 0, H, c);
+    if (o.wp === 2) each((a, i) => put(a, a + w, 0, H, i % 2 ? c : lite));
+    if (o.wp === 3) { put(-s.L, s.L, .5, H, c); each((a, i) => put(a, a + w * .96, 0, .5, B.pick(PAL.wood, i))); put(-s.L, s.L, .48, .54, W2, .016); }
+    if (o.wp === 4) each((a, i) => put(a, a + w * .97, 0, H, mixc(wood, W2, B.rnd(i, 21) * .35)));
+    if (o.wp === 5) { put(-s.L, s.L, 0, H, mixc(c, CREAM, .6)); for (let r = 0; r * .16 < H; r++) for (let a = -s.L - (r % 2) * .17; a < s.L; a += .34) put(a + .01, a + .33, r * .16 + .01, r * .16 + .15, mixc(c, W2, B.rnd(r * 31 + a * 9 | 0, 22) * .3), .012); }
+    if (o.wp === 6) { put(-s.L, s.L, .66, H, lite); for (let r = 0; r < 3; r++) each((a, i) => put(a + .005, a + w - .005, r * .22 + .005, r * .22 + .215, (r + i) % 2 ? c : CREAM)); put(-s.L, s.L, .66, .7, c, .014); }
+    if (o.wp > 6) { put(-s.L, s.L, 0, H, c); for (let r = 0; r * .3 + .2 < H - .06; r++) each((a, i) => { if ((i + r) % 2) return; const u = a + w / 2, Y = r * .3 + .2; if (!l && Y < 1.3 && s.doors.some(d => Math.abs(d - u) < .5)) return; const [x, z, yaw] = s.at(u, .014); B.add(o.wp === 7 ? 'round' : 'box', x, y + Y, z, yaw, o.wp === 7 ? .045 : .09, o.wp === 7 ? .008 : .09, o.wp === 7 ? .045 : .008, lite, o.wp === 7 ? { pitch: Math.PI / 2 } : { roll: Math.PI / 4 }); }); }
+  }
+  if (!o.fp) return; const f = TINT[o.fc || 0], pale = mixc(f, CREAM, .75), round = o.t === 'round', yaw = o.yaw || 0, S = Math.sin(yaw), C = Math.cos(yaw), A = (round ? o.r : o.hx) - o._in + .005, Z = (round ? o.r : o.hz) - o._in + .005;
+  for (let l = 0; l < o._levels; l++) {
+    const y = y0 + l * LEVEL, put = (u, v, sx, sz, col, h = .012, turn = 0) => B.add('box', o.x + u * C + v * S, y + h / 2, o.z - u * S + v * C, yaw + turn, sx, h, sz, col, { key: 71e3 });
+    const base = (k, col, h) => round ? B.add('round', o.x, y + h / 2, o.z, 0, A * k, h, A * k, col) : put(0, 0, 2 * (A - (1 - k) * Math.min(A, Z)), 2 * (Z - (1 - k) * Math.min(A, Z)), col, h);
+    const grid = (g, cb) => { const nu = Math.max(1, Math.round(2 * A / g)), nv = Math.max(1, Math.round(2 * Z / g)), a = 2 * A / nu, b = 2 * Z / nv; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const u = -A + (i + .5) * a, v = -Z + (j + .5) * b; if (round && Math.hypot(Math.abs(u) + a / 2, Math.abs(v) + b / 2) > A + .1) continue; cb(u, v, a, b, i, j); } };
+    if (o.fp === 1) { base(1, mixc(W0, f, .5), .008); const n = Math.ceil(2 * Z / .2), b = 2 * Z / n; for (let j = 0; j < n; j++) { const v = -Z + (j + .5) * b, half = round ? Math.sqrt(Math.max(.01, A * A - (Math.abs(v) + b / 2) ** 2)) : A; if (half > .12) put(0, v, half * 2, b * .95, mixc(mixc(PAL.roof[2][0], f, .45), W1, B.rnd(j + l * 40, 23) * .3)); } }
+    if (o.fp === 2) { base(1, f, .008); grid(.34, (u, v, a, b, i, j) => put(u, v, a, b, (i + j) % 2 ? CREAM : f)); }
+    if (o.fp === 3) { base(1, mixc(f, W2, .5), .006); grid(.42, (u, v, a, b, i, j) => put(u, v, a * .95, b * .95, mixc(B.pick(ST, i * 7 + j), f, .3), .013)); }
+    if (o.fp === 4) base(1, f, .014);
+    if (o.fp === 5) { base(1, CREAM, .006); grid(.26, (u, v, a, b, i, j) => put(u, v, a * .94, b * .94, mixc(B.pick(PAL.roof[0], i * 5 + j), f, .3), .012)); }
+    if (o.fp === 6) { base(1, f, .006); base(.86, CREAM, .009); base(.8, f, .012); base(.4, CREAM, .014); base(.32, f, .016); }
+    if (o.fp === 7) { base(1, mixc(W1, f, .4), .006); grid(.3, (u, v, a, b, i, j) => { for (const e of [-1, 1]) put(u + ((i + j) % 2 ? e * a / 4 : 0), v + ((i + j) % 2 ? 0 : e * b / 4), (i + j) % 2 ? a / 2 - .012 : a - .012, (i + j) % 2 ? b - .012 : b / 2 - .012, mixc(mixc(PAL.roof[2][1], f, .4), W1, B.rnd(i * 13 + j * 3 + e, 24) * .35)); }); }
+  }
+}
+const DECO_KEYS = Object.keys(DECO);
+
+const hostOf = o => o.h ? objs.find(q => q.seed === o.h && STRUCT[q.t] && q.t !== 'wall') : null;
+/** Posición en el mundo de una decoración. */
+function decoAt(o) {
+  const H = hostOf(o); if (!H) return { x: o.x, z: o.z, y: ground(o.x, o.z) + o.y, a: o.a };
+  const w = H.yaw || 0, c = Math.cos(w), s = Math.sin(w), floor = H._floor ? H._floor(Math.max(0, o.lv)) : ground(H.x, H.z);
+  return { x: H.x + o.x * c + o.z * s, z: H.z - o.x * s + o.z * c, y: floor + o.y, a: o.a + w };
+}
+function buildDeco(o) {
+  const B = new Parts(o), H = hostOf(o), D = DECO[o.k], w = decoAt(o), S = Math.sin(w.a), C = Math.cos(w.a);
+  // si el edificio baja o cambia el tejado, lo que quedaba en plantas que ya no existen se oculta (y vuelve si crece)
+  o._hidden = !!H && (o.lv > (H._terrace ? H._levels : H._levels - 1) || (o.lv < 0 && w.y > H._roofY - .1));
+  if (o._hidden) return B.done();
+  const G = SIZES[o.g ?? 1], p = (pool, x, y, z, sx, sy, sz, col, { yaw = 0, ...t } = {}) => B.add(pool, w.x + (x * C + z * S) * G, w.y + y * G, w.z + (z * C - x * S) * G, w.a + yaw, sx * G, sy * G, sz * G, col, { delay: Math.max(0, y) * .12, ...t });
+  p.at = (x, z) => [w.x + (x * C + z * S) * G, w.z + (z * C - x * S) * G]; p.xyz = (x, y, z) => { const q = p.at(x, z); return [q[0], w.y + y * G, q[1]]; };
+  D.make(p, TINT[o.c], B);
+  return B.done();
+}
 
 /* ═══════════ 12. POSTPROCESADO: oclusión ambiental → bloom → color ═══════════ */
 const { EffectComposer, RenderPass, UnrealBloomPass, Pass, FullScreenQuad } = THREE;
@@ -5295,6 +5562,7 @@ const orbit = (dx, dy) => { cam.aYaw -= dx * .0052; cam.aPitch += dy * .0042; };
 const pan = (dx, dy) => { const k = cam.dist * .00115, c = Math.cos(cam.yaw), s = Math.sin(cam.yaw); cam.ax += (-dx * c - dy * s) * k; cam.az += (dx * s - dy * c) * k; };
 const zoom = f => cam.goal = clamp(cam.goal * f, 7, 150);
 function updateCamera(dt, held) {
+  if (walk.on) return updateWalk(dt);
   const n60 = Math.max(.3, dt * 60);
   if (held) for (const [v, a] of [['vYaw', 'aYaw'], ['vPitch', 'aPitch'], ['vx', 'ax'], ['vz', 'az']]) cam[v] = lerp(cam[v], cam[a] / n60, .6);
   cam.yaw += cam.aYaw; cam.pitch += cam.aPitch; cam.x += cam.ax; cam.z += cam.az; cam.aYaw = cam.aPitch = cam.ax = cam.az = 0;
@@ -5318,7 +5586,7 @@ function pick(px, py, objects) {
   ray.setFromCamera(new V2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), camera);
   const { origin: o, direction: d } = ray.ray, p = new V3(), flat = Math.hypot(d.x, d.z) || 1; let hit = null;
   const cand = []; if (objects) { const near = q => { const b = boxOf(q), x = (b[0] + b[2]) / 2 - o.x, z = (b[1] + b[3]) / 2 - o.z; if (Math.abs(x * d.z - z * d.x) / flat < Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + 1.5) cand.push(q); }; objs.forEach(near); for (const c of autos.values()) if (c.ready) c.list.forEach(near); }
-  for (let t = Math.max(.5, (24 - o.y) / d.y), end = t + 320; t < end; t += t < 90 ? .12 : .3) {
+  for (let t = d.y < 0 ? Math.max(.5, (24 - o.y) / d.y) : .5, end = t + 320; t < end; t += t < 90 ? .12 : .3) {
     p.copy(o).addScaledVector(d, t); if (p.y > 9 && !objects) continue;
     const inn = insideIsland(p.x, p.z, -1), g = inn ? Math.max(ground(p.x, p.z), WATER) : -99;
     if (objects && !hit) hit = cand.find(q => hits(q, p, g)) || null;
@@ -5335,6 +5603,7 @@ function hits(o, p, g) {
     case 'round': return d < o.r + .15 && p.y < o._top;
     case 'square': case 'house': return p.y < o._top - .3 && footprint(o, p.x, p.z) < .1;
     case 'tree': return !o._hidden && (p.y > g + 1.2 * o.s ? d < 1.1 * o.s && p.y < g + 3.5 * o.s : d < .3);
+    case 'deco': { if (o._hidden) return false; const w = decoAt(o); return Math.hypot(w.x - p.x, w.z - p.z) < rOf(o) && Math.abs(p.y - w.y) < 1; }
     default: return !o._hidden && d < .55 && p.y < g + .6;
   }
 }
@@ -5353,7 +5622,9 @@ function restore(s) {
   for (const k of new Set([...digs.keys(), ...s.d.keys()])) if (digs.get(k) !== s.d.get(k)) { const x = (Math.floor(k / 1000) - 500) * CHUNK, z = (k % 1000 - 500) * CHUNK, b = [x, z, x + CHUNK, z + CHUNK]; pending = grow(pending, b); digBox = grow(digBox, b); }
   digs = new Map(s.d); ownDigs.clear();
   if (gone.size !== s.g.length) { gone = new Set(s.g); growNature(); viewSig = 0; }
-  fillWindow(Math.round(near.x / CHUNK), Math.round(near.z / CHUNK)); terrainDirty = needPools = true; select(null); settle();
+  fillWindow(Math.round(near.x / CHUNK), Math.round(near.z / CHUNK)); terrainDirty = needPools = true; select(null);
+  for (const o of objs) if (o.t === 'deco' && o.h && dirty.has(hostOf(o))) dirty.add(o);
+  settle(); if (walk.on) rehome();
 }
 function undo() { if (live || history.length < 2) return; history.pop(); restore(history[history.length - 1]); $('undo').disabled = history.length < 2; audio.soft(); save(); }
 /** Lo excavado se guarda como pares [repeticiones, profundidad]. */
@@ -5380,7 +5651,7 @@ const VARIANTS = { tower: [['round', 'Redonda'], ['square', 'Cuadrada'], ['house
 const HINTS = {
   null: isTouch ? 'Arrastra para girar. Pellizca para acercarte.' : 'Arrastra para girar, rueda para acercarte.',
   wall: 'Arrastra por la hierba para trazar un muro.', tower: 'Toca o arrastra para levantar una torre.',
-  path: 'Traza un camino. Si cruza un muro, se abre un arco.', water: 'Arrastra para excavar un estanque.', erase: 'Toca o arrastra sobre lo que quieras quitar.',
+  path: 'Traza un camino. Si cruza un muro, se abre un arco.', water: 'Arrastra para excavar un estanque.', deco: 'Elige una pieza y toca dónde va. Tócala después para cambiarla.', erase: 'Toca o arrastra sobre lo que quieras quitar.',
 };
 let tool = null, variant = { tower: 'round', path: 'stone' }, live = null, stroke = null, selected = null;
 const last = { wall: 1.45, round: 4.4, square: 4.6, house: 2.0, roof: 0 };
@@ -5391,6 +5662,7 @@ function setTool(t) {
   tool = tool === t ? null : t; select(null);
   document.querySelectorAll('#tools button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === tool));
   $('chips').innerHTML = (VARIANTS[tool] || []).map(([v, n]) => `<button data-v="${v}" aria-pressed="${variant[tool] === v}">${n}</button>`).join('');
+  if (tool !== 'deco') piece = null; refreshTray();
   canvas.style.cursor = tool ? 'crosshair' : 'grab'; hint(HINTS[tool]); audio.soft();
 }
 const newCurve = (t, x, z) => ({ t, seed: seed(), pts: [[x, z]], ...(t === 'wall' ? { h: last.wall } : { kind: variant.path }) });
@@ -5462,20 +5734,22 @@ function eraseAt(p) {
     for (const a of pts) if (Math.hypot(a.x - q.x, a.z - q.z) > .8) runs[runs.length - 1].push([+a.x.toFixed(3), +a.z.toFixed(3)]); else if (runs[runs.length - 1].length) runs.push([]);
     for (const r of runs) if (r.length > 2) objs.push({ ...plain(o), closed: undefined, seed: seed(), pts: r, _quiet: true }), dirty.add(objs[objs.length - 1]);
   }
+  for (const q of objs.filter(q => q.t === 'deco' && !q.h && DECO[q.k].on === 'p' && Math.hypot(q.x - p.x, q.z - p.z) < 2 && !objs.some(w => w.t === 'wall' && distToCurve(w, q.x, q.z, 1) < .5))) remove(q);   // lo que colgaba del trozo borrado
   settle();
 }
-function select(o) { selected = o; const h = $('handles'); h.hidden = !o; if (o) $('roof').hidden = $('move').hidden = o.t === 'wall'; ring.visible = !!o; }
+function select(o) { selected = o; swatches(); const h = $('handles'); h.hidden = !o; ring.visible = !!o; if (!o) return; const d = o.t === 'deco'; $('roof').hidden = $('move').hidden = o.t === 'wall'; $('height').hidden = d; $('trash').hidden = !d; $('size').hidden = !d; $('roof').hidden ||= d; $('turn').hidden = !d || DECO[o.k].on === 'p'; $('enter').hidden = d || o.t === 'wall'; }
 
 /* Tiradores flotantes de la construcción seleccionada: altura, mover y tejado */
 const ring = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(97 * 3), 3)), new THREE.LineBasicMaterial({ color: '#fff6e4', transparent: true, opacity: .85, depthTest: false }));
 ring.visible = false; ring.frustumCulled = false; ring.renderOrder = 9; scene.add(ring);
-function anchor(o) { if (o.t !== 'wall') return [o.x, o._top || ground(o.x, o.z) + o.h, o.z]; const c = curveOf(o), p = c.at(c.L / 2); return [p.x, ground(p.x, p.z) + o.h + .5, p.z]; }
+function anchor(o) { if (o.t === 'deco') { const p = decoAt(o); return [p.x, p.y + (DECO[o.k].on === 's' ? .3 + rOf(o) : rOf(o)), p.z]; } if (o.t !== 'wall') return [o.x, o._top || ground(o.x, o.z) + o.h, o.z]; const c = curveOf(o), p = c.at(c.L / 2); return [p.x, ground(p.x, p.z) + o.h + .5, p.z]; }
 function updateHandles() {
   const o = selected; if (!o || !o._parts) return;
-  const v = new V3(...anchor(o)).project(camera), W = innerWidth, x = clamp((v.x + 1) / 2 * W, 88, W - 88), y = clamp((1 - v.y) / 2 * innerHeight - 40, 70, innerHeight - 190);
+  const v = new V3(...anchor(o)).project(camera), W = innerWidth; if (walk.on && (v.z > 1 || o._hidden)) return select(null); const x = clamp((v.x + 1) / 2 * W, 112, W - 112), y = clamp((1 - v.y) / 2 * innerHeight - 40, 70, innerHeight - 190);
   $('handles').style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
   const p = ring.geometry.attributes.position; let n = 0; const put = (a, b) => p.setXYZ(n++, a, Math.max(ground(a, b), WATER) + .06, b);
   if (o.t === 'wall') { const c = curveOf(o); for (let i = 0; i < 48; i++) { const q = c.at(i / 47 * c.L); put(q.x - q.tz * .5, q.z + q.tx * .5); } for (let i = 47; i >= 0; i--) { const q = c.at(i / 47 * c.L); put(q.x + q.tz * .5, q.z - q.tx * .5); } }
+  else if (o.t === 'deco') { const q = decoAt(o), R = rOf(o), wall = DECO[o.k].on === 'p', C = Math.cos(q.a), S = Math.sin(q.a); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, u = Math.cos(a) * R, w = Math.sin(a) * R; if (wall) p.setXYZ(n++, q.x + u * C + S * .06, q.y + w, q.z - u * S + C * .06); else p.setXYZ(n++, q.x + u, q.y + .05, q.z + w); } }
   else for (let i = 0; i < 96; i++) { if (o.t === 'round') put(o.x + Math.sin(i / 96 * TAU) * (o.r + .35), o.z + Math.cos(i / 96 * TAU) * (o.r + .35)); else { const k = i / 24 | 0, f = i % 24 / 12 - 1, A = o.hx + .35, B = o.hz + .35, [u, w] = [[f * A, -B], [A, f * B], [-f * A, B], [-A, -f * B]][k], c = Math.cos(o.yaw), s = Math.sin(o.yaw); put(o.x + u * c + w * s, o.z - u * s + w * c); } }
   ring.geometry.setDrawRange(0, n); p.needsUpdate = true;
 }
@@ -5492,16 +5766,18 @@ function setHeight(o, h) { o.h = clamp(Math.round(h / .12) * .12, ...RANGE[o.t])
 const keys = new Set(), ptrs = new Map(); let mode = null, gesture = null, lastXY = [0, 0], tapSheep = null;
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
+  if (walk.on) { audio.start(); try { canvas.setPointerCapture(e.pointerId); } catch { /* puntero sintético */ } return walkDown(e); }
   audio.start(); try { canvas.setPointerCapture(e.pointerId); } catch { /* puntero sintético */ } ptrs.set(e.pointerId, [e.clientX, e.clientY]); lastXY = [e.clientX, e.clientY]; cam.vYaw = cam.vPitch = cam.vx = cam.vz = 0;
   if (ptrs.size === 2) { if (mode === 'tool') cancelStroke(); mode = 'pinch'; gesture = pinch(); return; }
   if (ptrs.size > 2) return;
   if (e.button === 1 || e.button === 0 && (e.shiftKey || keys.has(' '))) mode = 'pan';
   else if (e.button === 2) mode = 'orbit';
-  else { const p = pick(e.clientX, e.clientY, true); tapSheep = sheep.find(s => Math.hypot(s.x - p.x, s.z - p.z) < .65); mode = tool && (p.inside || p.hit) ? 'tool' : 'orbit'; stroke = null; if (mode === 'tool') beginStroke(e.clientX, e.clientY); else stroke0 = { x: e.clientX, y: e.clientY, p }; }
+  else { const p = pick(e.clientX, e.clientY, true); tapSheep = sheep.find(s => Math.hypot(s.x - p.x, s.z - p.z) < .65); mode = tool && tool !== 'deco' && (p.inside || p.hit) ? 'tool' : 'orbit'; stroke = null; if (mode === 'tool') beginStroke(e.clientX, e.clientY); else stroke0 = { x: e.clientX, y: e.clientY, p }; }
 });
 let stroke0 = null;
 const pinch = () => { const [a, b] = [...ptrs.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, a: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
 canvas.addEventListener('pointermove', e => {
+  if (walk.on) return walkMove(e);
   if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   if (mode === 'pinch') { if (ptrs.size < 2) return; const g = pinch(); let da = g.a - gesture.a; if (da > Math.PI) da -= TAU; if (da < -Math.PI) da += TAU; pan(g.x - gesture.x, g.y - gesture.y); zoom(gesture.d / g.d); cam.yaw += da; gesture = g; return; }
   const dx = e.clientX - lastXY[0], dy = e.clientY - lastXY[1]; lastXY = [e.clientX, e.clientY];
@@ -5509,17 +5785,20 @@ canvas.addEventListener('pointermove', e => {
 });
 let pendingMove = null;                                  // el trazo se procesa una vez por fotograma
 function pointerEnd(e) {
+  if (walk.on) return walkUp(e);
   if (!ptrs.delete(e.pointerId)) return;
   if (mode === 'tool' && !ptrs.size) { if (pendingMove) { moveStroke(...pendingMove); pendingMove = null; } const quiet = stroke && !stroke.moved; endStroke(); if (quiet && tapSheep && tool !== 'erase') petSheep(); }
-  if (mode === 'orbit' && stroke0 && Math.hypot(e.clientX - stroke0.x, e.clientY - stroke0.y) < 7) { const h = stroke0.p.hit; if (tapSheep) petSheep(); else select(h && STRUCT[h.t] ? h : null); }
+  if (mode === 'orbit' && stroke0 && Math.hypot(e.clientX - stroke0.x, e.clientY - stroke0.y) < 7) { const h = stroke0.p.hit; if (tool === 'deco') decoTap(e.clientX, e.clientY); else if (tapSheep) petSheep(); else select(h && STRUCT[h.t] ? h : null); }
   stroke0 = null; if (!ptrs.size) mode = null; else mode = 'wait';
 }
 function petSheep() { tapSheep.hop = 1; tapSheep.goal = null; tapSheep.wait = 1.5; audio.baa(); }
 canvas.addEventListener('pointerup', pointerEnd); canvas.addEventListener('pointercancel', pointerEnd);
-canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -90, 90) * .0016)); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (walk.on) return; zoom(Math.exp(clamp(e.deltaY, -90, 90) * .0016)); }, { passive: false });
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); return undo(); } if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (/^[1-5]$/.test(k)) setTool(['wall', 'tower', 'path', 'water', 'erase'][k - 1]); else if (k === 'escape') { if (tool) setTool(tool); else select(null); } else if (k === 't') nextHour(); else if (k === 'm') toggleSound();
+  if (walk.on && k === 'escape') return tool ? $('dress').click() : endWalk();
+  if (k === 'p') return walk.on ? endWalk() : startWalk();
+  if (/^[1-5]$/.test(k) && !walk.on) setTool(['wall', 'tower', 'path', 'water', 'erase'][k - 1]); else if (k === 'escape') { if (tool) setTool(tool); else select(null); } else if (k === 't') nextHour(); else if (k === 'm') toggleSound();
   else if ((k === 'delete' || k === 'backspace') && selected) { remove(selected); select(null); audio.erase(); settle(); snapshot(); }
   else if (/^(arrow.*|[wasdqe+\- ])$/.test(k)) { if (e.target.tagName === 'BUTTON' && k === ' ') return; keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); }
 });
@@ -5531,7 +5810,7 @@ function showHour() { $('hour').querySelector('svg').innerHTML = ICON_HOUR[hour]
 function nextHour() { setHour((hour + 1) % 3); showHour(); hint(HOURS[hour].name, 1800); audio.start(); audio.chime(); save(); }
 function toggleSound() { audio.start(); audio.mute(!audio.on); $('sound').setAttribute('aria-pressed', audio.on); hint(audio.on ? 'Sonido activado' : 'Sonido apagado', 1500); }
 $('tools').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { audio.start(); setTool(b.dataset.tool); } });
-$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; variant[tool] = b.dataset.v; select(null); $('chips').querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); audio.soft(); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.d) { const k = b.dataset.d; if (piece === k) piece = null; else { piece = k; hint(FACE(k), 2600); } select(null); refreshTray(); return audio.soft(); } if (b.dataset.f) return refinish(b.dataset.f); variant[tool] = b.dataset.v; select(null); $('chips').querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); audio.soft(); });
 $('hour').onclick = nextHour; $('sound').onclick = toggleSound; $('undo').onclick = () => { audio.start(); undo(); };
 $('fresh').onclick = () => { audio.start(); $('ask').hidden = !$('ask').hidden; };
 $('ask').addEventListener('click', e => {
@@ -5542,7 +5821,7 @@ $('ask').addEventListener('click', e => {
 });
 handleDrag('height', (e, f) => { const before = selected.h; setHeight(selected, f.o.h + (f.y - e.clientY) * cam.dist * Math.tan(camera.fov * Math.PI / 360) * 2 / innerHeight * 1.1); if (selected.h !== before) audio.stone(); });
 $('height').addEventListener('keydown', e => { const d = { ArrowUp: .24, ArrowDown: -.24 }[e.key]; if (d && selected) { e.preventDefault(); e.stopPropagation(); setHeight(selected, selected.h + d); audio.stone(); snapshot(); } });
-handleDrag('move', e => { const p = pick(e.clientX, e.clientY + 60, false), o = selected; if (!insideIsland(p.x, p.z, 1.6)) return; pending = grow(pending, boxOf(o)); o.x = p.x; o.z = p.z; touch(o); audio.soft(); });
+handleDrag('move', e => { if (selected.t === 'deco') { const s = atFoot(selected.k, pickSurface(e.clientX, e.clientY + 60)); if (s && s.on === DECO[selected.k].on) { pending = grow(pending, boxOf(selected)); settleDeco(selected, s); touch(selected, false); } return; } const p = pick(e.clientX, e.clientY + 60, false), o = selected; if (!insideIsland(p.x, p.z, 1.6)) return; pending = grow(pending, boxOf(o)); o.x = p.x; o.z = p.z; touch(o); audio.soft(); });
 $('roof').onclick = () => { const o = selected; if (!o) return; o.roof = (o.roof + 1) % 3; last.roof = o.roof; touch(o, false); audio.stone(); snapshot(); };
 
 /* ═══════════ 22. ISLA INICIAL ═══════════ */
@@ -5578,7 +5857,7 @@ if (params.has('nueva') || !load()) demo();
 makeWorld(worldSeed); centerWindow(); cam.y = wide.sample(wide.H, cam.x, cam.z);
 cam.dist = fitDist() * 1.12; cam.goal = fitDist();
 Object.assign(cur, Object.fromEntries(Object.entries(HOURS[hour]).map(([k, v]) => [k, v.isColor ? v.clone() : Array.isArray(v) ? [...v] : v]))); fromState = HOURS[hour];
-showHour(); addEventListener('resize', resize); resize(); needMasks = needWide = true; snapshot();
+showHour(); addEventListener('resize', () => { resize(); if (walk.on) setLens(true); }); resize(); needMasks = needWide = true; snapshot();
 $('home').onclick = () => { audio.start(); audio.soft(); cam.fly = [0, .8]; };
 
 /** Ajuste automático: si el equipo no llega a ~50 fps baja primero la resolución y luego los efectos. */
@@ -5586,7 +5865,7 @@ const perf = { t: 0, n: 0, level: 0, auto: !params.has('fijo') };
 const STEPS = [() => ratio *= .82, () => finalPass.u.uDof.value = 0, () => { ratio *= .82; Q.near = Math.min(Q.near, 34); }, () => setGrass(.65), () => { aoPass.enabled = false; finalPass.u.uAO.value = 0; }, () => ratio *= .8, () => { setGrass(.4); Q.near = 26; }];
 function measure(dt) {
   perf.t += dt; perf.n++; if (perf.t < 1.5) return; const fps = perf.n / perf.t; perf.fps = fps; perf.t = perf.n = 0;
-  if (perf.auto && performance.now() > 5500 && !document.hidden && fps < 50 && perf.level < STEPS.length) { STEPS[perf.level++](); resize(); }
+  if (perf.auto && performance.now() > 5500 && !document.hidden && fps < 50 && perf.level < STEPS.length) { STEPS[perf.level++](); resize(); if (walk.on) setLens(true); }
 }
 let prev = performance.now(), frame = 0;
 function tick(now) {
@@ -5598,7 +5877,7 @@ function tick(now) {
   updateView(now, performance.now() + (frame < 8 ? 60 : isTouch ? 4 : 5));                         // tiempo máximo por fotograma para cargar mundo
   cloudSea.position.x = camera.position.x; cloudSea.position.z = camera.position.z;
   for (const i of islets) i.position.y = i.userData.y + Math.sin(U.uTime.value * .4 + i.position.x) * .5;
-  updateHandles(); audio.tick(); if (frame % 20 === 0) { $('home').hidden = Math.hypot(cam.x, cam.z) < 45; if (frame % 600 === 0 && !live && !stroke) save(); }
+  updateHandles(); audio.tick(); if (frame % 20 === 0) { $('home').hidden = walk.on || Math.hypot(cam.x, cam.z) < 45; if (frame % 600 === 0 && !live && !stroke) save(); }
   const px = innerHeight * ratio / Math.tan(camera.fov * Math.PI / 360) / 2; motes.material.uniforms.uPx.value = smokePts.material.uniforms.uPx.value = px;
   renderer.shadowMap.needsUpdate = now < shadowUntil || frame % 3 === 0;
   composer.render(dt); if (real < .5) measure(real);
@@ -5606,11 +5885,180 @@ function tick(now) {
 renderer.setAnimationLoop(tick);
 hint(isTouch ? 'Dibuja con un dedo. Mueve dos dedos para recorrer la isla.' : 'Dibuja con el ratón. Botón derecho para girar, WASD para recorrer la isla.', 8000);
 
+/* ═══════════ 23b. PASEAR A PIE ═══════════ */
+const EYE = .9, BODY = .13, walk = { on: false, x: 0, z: 0, y: 0, yaw: 0, look: 0, vx: 0, vz: 0, home: null, lv: 0, step: 0, stick: null, eye: null, fov: 62 };
+const inDoor = (o, x, z, slack = 0) => (o._doors || []).some(d => { const dx = x - d.x, dz = z - d.z, out = dx * d.nx + dz * d.nz, side = Math.abs(dx * d.nz - dz * d.nx); return side < DOOR_W / 2 - BODY + slack && out > -o._in - .35 && out < .75; });
+const buildingsNear = (x, z, m) => objs.filter(o => o._doors && Math.hypot(o.x - x, o.z - z) < (o.r || Math.hypot(o.hx, o.hz)) + m);
+const deckAt = (x, z) => { for (const o of objs) if (o._deck && meets(o._curve.box, [x, z, x, z], 1)) { const y = o._deck(x, z); if (y !== null) return y; } return null; };
+/** ¿Se puede pisar aquí? Deja siempre alejarse de un obstáculo para que nadie se quede atascado. */
+function canStand(x, z, from) {
+  if (!insideIsland(x, z, .5)) return false;
+  const away = (cx, cz, r) => { const d = Math.hypot(x - cx, z - cz); return d > r || (from && d > Math.hypot(from.x - cx, from.z - cz)); };
+  if (walk.lv > 0) { const o = walk.home; if (footprint(o, x, z) > (walk.lv >= o._levels ? -.3 : -(o._in + BODY))) return false; }
+  else {
+    for (const o of buildingsNear(x, z, 1)) { const f = footprint(o, x, z); if (f < BODY + .06 && f > -(o._in + BODY) && !inDoor(o, x, z)) return false; }
+    if (!inBuilding(x, z) && ground(x, z) < WATER - .02 && deckAt(x, z) === null) return false;
+    for (const o of objs) if (o.t === 'wall' && meets(curveOf(o).box, [x, z, x, z], .6) && distToCurve(o, x, z, 1) < .22 + BODY && !(o._gates || []).some(g => Math.hypot(g.x - x, g.z - z) < .62)) { if (!from || distToCurve(o, x, z, 1) <= distToCurve(o, from.x, from.z, 1)) return false; }
+    const trunk = o => o.t !== 'tree' || o._hidden || away(o.x, o.z, .17 * o.s + BODY), c = autos.get(ckey(Math.floor(x / CHUNK), Math.floor(z / CHUNK)));
+    if (!objs.every(trunk) || (c && !c.list.every(trunk))) return false;
+  }
+  for (const o of objs) if (o.t === 'deco' && !o._hidden && solidOf(o)) { const p = decoAt(o); if (Math.abs(p.y - walk.y) < .6 && !away(p.x, p.z, solidOf(o) + BODY * .6)) return false; }
+  return true;
+}
+function floorAt(x, z) {
+  for (const o of buildingsNear(x, z, 1.2)) { const f = footprint(o, x, z); if (f < 0) return o._floor(walk.lv); if (f < .8 && inDoor(o, x, z, .3)) return Math.max(ground(x, z), lerp(o._y.y, ground(x, z), smooth(.1, .8, f))); }
+  return Math.max(ground(x, z), deckAt(x, z) ?? -9, WATER - .05);
+}
+function startWalk(home) {
+  let x = cam.x, z = cam.z; walk.lv = 0; walk.home = null; walk.y = -99;
+  if (home && !home._doors) BUILD[home.t](home);
+  if (home) { const d = home._doors[0]; walk.yaw = Math.atan2(d.nx, d.nz); x = d.x - d.nx * (home._in + .3); z = d.z - d.nz * (home._in + .3); walk.home = home; walk.y = home._floor(0); }   // junto a la puerta, mirando hacia dentro
+  else { walk.yaw = cam.yaw; let best = null; for (let i = 0; i < 260 && !best; i++) { const r = Math.sqrt(i) * .45, a = i * 2.4, u = cam.x + Math.cos(a) * r, v = cam.z + Math.sin(a) * r; if (!inBuilding(u, v, .4) && canStand(u, v)) best = [u, v]; } if (!best) return hint('Acerca la vista a un sitio de tierra firme para pasear.'); [x, z] = best; }
+  if (tool) setTool(tool); select(null); Object.assign(walk, { on: true, x, z, look: .02, vx: 0, vz: 0, stick: null, eye: null, back: [cam.dist, cam.pitch] }); walk.y = floorAt(x, z);
+  cam.x = x; cam.z = z; cam.dist = cam.goal = 13; cam.fly = null; setLens(true); document.body.classList.add('walking'); $('walkbar').hidden = false; $('mine').hidden = $('ask').hidden = true;
+  hint(isTouch ? 'Arrastra a la izquierda para andar y a la derecha para mirar.' : 'WASD para andar, arrastra para mirar.', 6000); doors(true);
+}
+/** Tras deshacer, el edificio en el que estás puede ser otro objeto (o ya no estar). */
+function rehome() {
+  const h = walk.home && objs.find(q => q.seed === walk.home.seed && STRUCT[q.t]); if (h && !h._doors) BUILD[h.t](h);
+  walk.home = h || null; walk.lv = h ? Math.min(walk.lv, h._terrace ? h._levels : h._levels - 1) : 0; refreshTray();
+}
+function endWalk() {
+  if (!walk.on) return; if (tool) setTool(tool); select(null); walk.on = false; cam.yaw = walk.yaw; cam.goal = Math.min(30, walk.back[0]); cam.pitch = walk.back[1]; cam.dist = 13; walk.home = null; walk.lv = 0;
+  setLens(false); document.body.classList.remove('walking'); $('walkbar').hidden = true; for (const o of objs) if (o._open >= 0) { o._open = -1; dirty.add(o); } ptrs.clear(); mode = null; save();
+}
+function setLens(w) {
+  camera.fov = w ? (innerWidth < innerHeight ? 74 : walk.fov) : 33; camera.near = w ? .05 : NEAR; camera.far = FAR; camera.updateProjectionMatrix();
+  for (const u of [aoPass.u, finalPass.u]) u.uNF.value.set(camera.near, camera.far); finalPass.u.uDof.value = w ? 0 : perf.level > 1 ? 0 : Q.dof;
+}
+/** Abre la puerta más cercana y cierra las demás. */
+function doors(force) {
+  if (!force && frame % 8) return;
+  for (const o of objs) if (o._doors) { let k = -1; if (Math.hypot(o.x - walk.x, o.z - walk.z) < 7) o._doors.forEach((d, i) => { if (Math.hypot(d.x - walk.x, d.z - walk.z) < 1.35 && !walk.lv) k = i; }); if (k !== (o._open ?? -1)) { o._open = k; dirty.add(o); audio.puff(260, .18, .12, .8); } }
+}
+function updateWalk(dt) {
+  const K = keys, s = walk.stick, near = walk.home; let f = (K.has('w') || K.has('arrowup') ? 1 : 0) - (K.has('s') || K.has('arrowdown') ? 1 : 0), r = (K.has('d') ? 1 : 0) - (K.has('a') ? 1 : 0);
+  if (s) { f = clamp((s.y0 - s.y) / 52, -1, 1); r = clamp((s.x - s.x0) / 52, -1, 1); }
+  walk.yaw += ((K.has('q') || K.has('arrowleft') ? 1 : 0) - (K.has('e') || K.has('arrowright') ? 1 : 0)) * dt * 1.9;
+  const m = Math.max(1, Math.hypot(f, r)), sp = 1.75, S = Math.sin(walk.yaw), C = Math.cos(walk.yaw), k = 1 - Math.exp(-dt * 11); walk.vx = lerp(walk.vx, (-S * f + C * r) / m * sp, k); walk.vz = lerp(walk.vz, (-C * f - S * r) / m * sp, k);
+  const from = { x: walk.x, z: walk.z }, X = walk.x + walk.vx * dt, Z = walk.z + walk.vz * dt;
+  if (canStand(X, Z, from)) { walk.x = X; walk.z = Z; } else if (canStand(X, walk.z, from)) { walk.x = X; walk.vz = 0; } else if (canStand(walk.x, Z, from)) { walk.z = Z; walk.vx = 0; } else walk.vx = walk.vz = 0;
+  if (!walk.lv) walk.home = buildingsNear(walk.x, walk.z, 0).find(o => footprint(o, walk.x, walk.z) < 0) || null;
+  const h = walk.home, y = floorAt(walk.x, walk.z), v = Math.hypot(walk.x - from.x, walk.z - from.z); walk.y = lerp(walk.y, y, 1 - Math.exp(-dt * 13));
+  walk.step += v; if (walk.step > .52) { walk.step = 0; h || deckAt(walk.x, walk.z) !== null ? audio.puff(240, .07, .1, 1.4) : audio.puff(900 + Math.random() * 500, .09, .05, .7); }
+  const lad = h?._ladder && Math.hypot(h._ladder.x - walk.x, h._ladder.z - walk.z) < .75, topLv = h ? (h._terrace ? h._levels : h._levels - 1) : 0; $('up').hidden = !(lad && walk.lv < topLv); $('down').hidden = !(lad && walk.lv > 0);
+  if (h !== near) refreshTray(); doors();
+  const bob = Math.sin(walk.step / .52 * Math.PI) * .018 * Math.min(1, v / dt || 0), cp = Math.cos(walk.look), eye = walk.y + EYE + bob; cam.x = walk.x; cam.z = walk.z; cam.yaw = walk.yaw; U.uCenter.value.set(cam.x, cam.z); cam.y = lerp(cam.y, walk.y, .1);
+  camera.position.set(walk.x, eye, walk.z); camera.lookAt(walk.x - S * cp, eye + Math.sin(walk.look), walk.z - C * cp); camera.updateMatrixWorld();
+}
+function climb(d) { walk.lv += d; const l = walk.home._ladder, dx = walk.home.x - l.x, dz = walk.home.z - l.z, n = Math.hypot(dx, dz) || 1; walk.x = l.x + dx / n * Math.min(.3, n); walk.z = l.z + dz / n * Math.min(.3, n); for (let i = 0; i < 4; i++) audio.puff(300, .06, .12, 1.5, i * .11); }
+$('up').onclick = () => climb(1); $('down').onclick = () => climb(-1); $('walk').onclick = () => { audio.start(); startWalk(); }; $('leave').onclick = endWalk; $('enter').onclick = () => { audio.start(); if (selected?._doors) startWalk(selected); };
+$('dress').onclick = () => { audio.start(); setTool('deco'); $('dress').setAttribute('aria-pressed', tool === 'deco'); };
+
+/* Pulsación paseando: mitad izquierda = palanca, resto = mirar, toque corto = tocar cosas */
+function walkDown(e) {
+  if (e.pointerType === 'touch' && !walk.stick && e.clientX < innerWidth * .42 && e.clientY > innerHeight * .4) { walk.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now() }; const s = $('stick'); s.hidden = false; s.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; s.firstElementChild.style.transform = ''; return; }
+  if (!walk.eye) walk.eye = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0 };
+}
+function walkMove(e) {
+  const s = walk.stick, q = walk.eye;
+  if (s?.id === e.pointerId) { s.x = e.clientX; s.y = e.clientY; const d = Math.hypot(s.x - s.x0, s.y - s.y0) || 1, k = Math.min(1, 46 / d); $('stick').firstElementChild.style.transform = `translate(${(s.x - s.x0) * k}px,${(s.y - s.y0) * k}px)`; }
+  else if (q?.id === e.pointerId) { const k = camera.fov / innerHeight * Math.PI / 180 * 1.25; walk.yaw += (e.clientX - q.x) * k; walk.look = clamp(walk.look + (e.clientY - q.y) * k, -1.25, 1.25); q.far += Math.hypot(e.clientX - q.x, e.clientY - q.y); q.x = e.clientX; q.y = e.clientY; }
+}
+function walkUp(e) {
+  const s = walk.stick, q = walk.eye, up = e.type === 'pointerup';
+  if (s?.id === e.pointerId) { walk.stick = null; $('stick').hidden = true; if (up && Math.hypot(s.x - s.x0, s.y - s.y0) < 6 && performance.now() - s.t < 300) decoTap(s.x, s.y); }
+  else if (q?.id === e.pointerId) { walk.eye = null; if (up && q.far < 8) decoTap(q.x, q.y); }
+}
+
+/* ═══════════ 23c. COLOCAR DECORACIÓN ═══════════ */
+let piece = null, tint = 0;
+/** Primera superficie que toca el rayo: suelo o pared, dentro o fuera. */
+function pickSurface(px, py) {
+  ray.setFromCamera(new V2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), camera); const { origin: o, direction: d } = ray.ray, p = new V3(), home = walk.on ? walk.home : null, fine = walk.on ? .02 : .06;
+  const near = objs.filter(q => (q._doors || q.t === 'wall') && !q._hidden), start = !walk.on && d.y < 0 ? Math.max(.3, (24 - o.y) / d.y) : .1;
+  for (let t = start, end = start + (walk.on ? 26 : 260); t < end; t += walk.on ? Math.max(fine, (t - 5) * .012) : fine) {
+    p.copy(o).addScaledVector(d, t);
+    if (home && footprint(home, p.x, p.z) < 0) {        // dentro de la habitación
+      const y = home._floor(walk.lv), roofless = walk.lv >= home._levels; if (p.y <= y) return { on: 's', x: p.x, y, z: p.z, host: home, lv: walk.lv, t };
+      if (!roofless && p.y > y + LEVEL - .08 && p.y > (walk.lv + 1 >= home._levels ? home._roofY - .12 : 0)) return null;
+      if (!roofless && footprint(home, p.x, p.z) > -home._in && !(walk.lv === 0 && p.y < y + 1.2 && inDoor(home, p.x, p.z, BODY))) return wallHit(home, p, t, -1);
+      continue;
+    }
+    for (const q of near) {
+      if (q._doors) { const f = footprint(q, p.x, p.z), skin = q.t === 'house' ? .04 : .06; if (f < skin && p.y < q._roofY && p.y > q._y.lo && !(q === home) && !(walk.on && p.y < q._y.y + 1.2 && inDoor(q, p.x, p.z, BODY))) return wallHit(q, p, t, 1); if (q._terrace && f < -.1 && Math.abs(p.y - q._floor(q._levels)) < fine * 1.5) return { on: 's', x: p.x, y: q._floor(q._levels), z: p.z, host: q, lv: q._levels, t }; }
+      else if (meets(curveOf(q).box, [p.x, p.z, p.x, p.z], .5)) { const g = ground(p.x, p.z); if (p.y < g + q.h && p.y > g && distToCurve(q, p.x, p.z, 1) < .25 && !(q._gates || []).some(v => Math.hypot(v.x - p.x, v.z - p.z) < .8 && p.y < g + 1.6)) { const c = curveOf(q); let b = null, m = 9; c.P.forEach((v, i) => { const e = Math.hypot(v.x - p.x, v.z - p.z); if (e < m) { m = e; b = i; } }); const w = c.at(b * c.step), s = Math.sign((o.x - w.x) * -w.tz + (o.z - w.z) * w.tx) || 1, nx = -w.tz * s, nz = w.tx * s, k = (p.x - w.x) * w.tx + (p.z - w.z) * w.tz; return { on: 'p', x: w.x + w.tx * k + nx * .25, z: w.z + w.tz * k + nz * .25, y: p.y, nx, nz, host: null, lv: -1, t }; } }
+    }
+    if (p.y < 24 && p.y <= Math.max(ground(p.x, p.z), WATER)) { const g = ground(p.x, p.z); return insideIsland(p.x, p.z, .4) && g > WATER + .05 ? { on: 's', x: p.x, y: g, z: p.z, host: null, lv: -1, t } : null; }
+  }
+  return null;
+}
+function wallHit(o, p, t, side) {                        // side: 1 fachada, −1 interior
+  const w = o.yaw || 0; let nx, nz, x = p.x, z = p.z; const off = side > 0 ? (o.t === 'house' ? .02 : .04) : -o._in + .0;
+  if (o.t === 'round') { const r = Math.hypot(x - o.x, z - o.z) || 1; nx = (x - o.x) / r; nz = (z - o.z) / r; x = o.x + nx * (o.r + off); z = o.z + nz * (o.r + off); }
+  else { let [u, v] = toLocal(o, x, z), a = 0, b = 0; if (Math.abs(u) - o.hx > Math.abs(v) - o.hz) { a = Math.sign(u); u = a * (o.hx + off); } else { b = Math.sign(v); v = b * (o.hz + off); } const c = Math.cos(w), s = Math.sin(w); nx = a * c + b * s; nz = -a * s + b * c; x = o.x + u * c + v * s; z = o.z - u * s + v * c; }
+  return { on: 'p', x, z, y: p.y, nx: nx * side, nz: nz * side, host: o, lv: side > 0 ? -1 : walk.lv, t };
+}
+/** Decoración más cercana que cruza el rayo. */
+function pickDeco(px, py, limit) {
+  ray.setFromCamera(new V2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), camera); const { origin: o, direction: d } = ray.ray; let best = null, bt = limit;
+  for (const q of objs) if (q.t === 'deco' && !q._hidden && q._parts) { const w = decoAt(q), D = DECO[q.k], y = w.y + (D.on === 's' ? Math.min(.45, rOf(q)) * (D.flat ? 0 : 1) : 0), t = (w.x - o.x) * d.x + (y - o.y) * d.y + (w.z - o.z) * d.z; if (t < .1 || t > bt) continue; const m = Math.hypot(o.x + d.x * t - w.x, (o.y + d.y * t - y) * (D.flat ? 4 : 1), o.z + d.z * t - w.z); if (m < Math.max(rOf(q) * .8, walk.on ? 0 : t * .012)) { best = q; bt = t; } }
+  return best;
+}
+/** Un mueble que se toca en una pared se deja en el suelo, al pie de ella. */
+function atFoot(k, s) {
+  if (!s || s.on === 'p' === (DECO[k].on === 'p') || DECO[k].on === 'p') return s;
+  const d = s.lv >= 0 ? .05 : DECO[k].r * .7; return { ...s, on: 's', x: s.x + s.nx * d, z: s.z + s.nz * d, host: s.lv >= 0 ? s.host : null };
+}
+/** Coordenadas con las que se guarda una pieza apoyada en una superficie. */
+function settleDeco(o, s) {
+  const D = DECO[o.k], H = s.host, w = H?.yaw || 0; let { x, z } = s, a = s.on === 'p' ? Math.atan2(s.nx, s.nz) : o.a + (hostOf(o)?.yaw || 0), y = 0;
+  if (s.on === 'p') y = clamp(s.y, s.y, 99); else if (H && s.lv >= 0 && s.lv < H._levels) {
+    const lim = -H._in - (D.back || D.r * .55) * SIZES[o.g ?? 1] - .03; let f = footprint(H, x, z);
+    if (H.t === 'round') { const r = Math.hypot(x - H.x, z - H.z), m = Math.max(.02, H.r + lim); if (r > m) { x = H.x + (x - H.x) / r * m; z = H.z + (z - H.z) / r * m; } if (D.back && r > H.r * .35) a = Math.atan2(H.x - x, H.z - z); }
+    else { let [u, v] = toLocal(H, x, z); const A = Math.max(0, H.hx + lim), Z = Math.max(0, H.hz + lim); if (D.back && f > lim - .4) { if (H.hx - Math.abs(u) < H.hz - Math.abs(v)) { a = w - Math.sign(u) * Math.PI / 2; u = Math.sign(u) * A; } else { a = w + (v > 0 ? Math.PI : 0); v = Math.sign(v) * Z; } } u = clamp(u, -A, A); v = clamp(v, -Z, Z); const c = Math.cos(w), q = Math.sin(w); x = H.x + u * c + v * q; z = H.z - u * q + v * c; }
+  }
+  const r = v => +v.toFixed(3); o.h = H ? H.seed : 0; o.lv = s.lv;
+  if (H) { const [u, v] = toLocal({ x: H.x, z: H.z, yaw: w }, x, z); o.x = r(u); o.z = r(v); o.y = r(s.on === 'p' ? y - H._floor(Math.max(0, s.lv)) : 0); } else { o.x = r(x); o.z = r(z); o.y = r(s.on === 'p' ? y - ground(x, z) : 0); }
+  o.a = r(a - w); return o;
+}
+const FACE = k => ({ s: `«${DECO[k].name}» va en el suelo.`, p: `«${DECO[k].name}» va en una pared.` })[DECO[k].on];
+function decoTap(px, py) {
+  let s = pickSurface(px, py); const q = pickDeco(px, py, (s ? s.t : 30) + .25);
+  if (walk.on && !tool) { if (q) { setTool('deco'); $('dress').setAttribute('aria-pressed', true); select(q); } return; }
+  if (q && !(piece && DECO[q.k].flat && !DECO[piece].flat)) return select(q);
+  if (!piece) return select(null); s = atFoot(piece, s); if (!s) return hint('Ahí no se puede poner nada.', 2500); if (s.on !== DECO[piece].on) return hint(FACE(piece), 3500);
+  const o = { t: 'deco', seed: seed(), k: piece, c: tint, g: 1, h: 0, lv: -1, x: 0, z: 0, y: 0, a: Math.round((cam.yaw - (s.host?.yaw || 0)) / (Math.PI / 4)) * Math.PI / 4 + (s.host?.yaw || 0) };
+  settleDeco(o, s); objs.push(o); touch(o, false); settle(); select(o); audio.stone(); snapshot();
+}
+let cat = 0; const trayAt = [];
+function refreshTray() {
+  const on = tool === 'deco', tabs = $('cats'), box = $('chips'), at = tabs.scrollLeft, home = walk.on && walk.home; tabs.hidden = !on; swatches(); if (!on) return; if (cat > 6 && !home) cat = 0;
+  tabs.innerHTML = (home ? [7, 8, 0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6]).map(i => `<button data-c="${i}" aria-pressed="${cat === i}">${CATS[i]}</button>`).join(''); tabs.scrollLeft = at;
+  if (cat > 6) { const p = cat === 7 ? 'w' : 'f'; box.innerHTML = (cat === 7 ? WALLS : FLOORS).map((n, i) => `<button data-f="${i}" aria-pressed="${(home[p + 'p'] || 0) === i}">${n}</button>`).join(''); }
+  else box.innerHTML = DECO_KEYS.filter(k => DECO[k].cat === cat).map(k => `<button data-d="${k}" aria-pressed="${piece === k}">${DECO[k].name}</button>`).join('');
+  box.scrollLeft = trayAt[cat] || 0;
+}
+$('chips').addEventListener('scroll', () => { if (tool === 'deco') trayAt[cat] = $('chips').scrollLeft; });
+$('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = +b.dataset.c; piece = null; select(null); refreshTray(); audio.soft(); };
+/** Colores: del objeto elegido, de la pieza que vas a poner o de la pared y el suelo de esta casa. */
+function swatches() {
+  const o = selected?.t === 'deco' ? selected : null, home = walk.on && walk.home, room = cat > 6 && home && !o, box = $('dyes'), now = o ? o.c : room ? home[cat === 7 ? 'wc' : 'fc'] || 0 : tint;
+  box.hidden = !(tool === 'deco' && (o || piece || (room && home[cat === 7 ? 'wp' : 'fp']))); if (box.hidden) return;
+  if (!box.firstChild) box.innerHTML = TINT.map((c, i) => `<button data-i="${i}" aria-label="Color ${i + 1}" style="background:#${new THREE.Color(...c).getHexString()}"></button>`).join(''); [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', i === now));
+}
+$('dyes').onclick = e => { const b = e.target.closest('button'), o = selected; if (!b) return; const i = +b.dataset.i;
+  if (o?.t === 'deco') { o.c = tint = i; touch(o, false); snapshot(); } else if (cat > 6 && walk.home) { walk.home[cat === 7 ? 'wc' : 'fc'] = i; touch(walk.home, false); snapshot(); } else tint = i; swatches(); audio.soft(); };
+function refinish(i) { const h = walk.home; if (!h) return; h[cat === 7 ? 'wp' : 'fp'] = +i; touch(h, false); refreshTray(); audio.stone(); snapshot(); }
+$('turn').onclick = () => { const o = selected; if (o?.t !== 'deco') return; o.a = +((o.a + Math.PI / 8) % TAU).toFixed(3); touch(o, false); audio.soft(); snapshot(); };
+$('size').onclick = () => { const o = selected; if (o?.t !== 'deco') return; o.g = (o.g + 1) % 4; touch(o, false); audio.stone(); snapshot(); };
+$('trash').onclick = () => { const o = selected; if (o?.t !== 'deco') return; remove(o); select(null); settle(); audio.erase(); snapshot(); };
+
 /* ═══════════ 24. COPIAS Y COMPARTIR ═══════════
    El enlace lleva la isla entera comprimida detrás de la #, así que no hace falta servidor ni cuenta.
    La copia en archivo guarda exactamente lo mismo que el guardado automático.                        */
 const APP_URL = 'https://ramdom222.github.io/-ltima-Luz/isla-mansa/', IS_APP = !!document.querySelector('link[rel=manifest]');
-const PREV = 'isla-mansa-anterior', KINDS = ['wall', 'path', 'round', 'square', 'house'], cm = v => Math.round(v * 100);
+const PREV = 'isla-mansa-anterior', KINDS = ['wall', 'path', 'round', 'square', 'house', 'deco'], cm = v => Math.round(v * 100);
 
 /* ── Datos ajenos: se comprueban antes de usarlos ── */
 const num = (v, a, b) => { if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('dato no válido'); return clamp(v, a, b); };
@@ -5624,7 +6072,8 @@ function clean(o) {
     return q;
   }
   q.x = num(o.x, -W, W); q.z = num(o.z, -W, W);
-  if (STRUCT[o.t]) { q.h = num(o.h, ...RANGE[o.t]); q.roof = num(o.roof, 0, 2) | 0; if (o.t === 'round') { q.r = num(o.r, .9, 2.9); q.front = num(o.front || 0, -1e4, 1e4); } else { q.yaw = num(o.yaw, -1e4, 1e4); q.hx = num(o.hx, .8, 3.6); q.hz = num(o.hz, .8, 3.6); } return q; }
+  if (o.t === 'deco') { if (!DECO_KEYS.includes(o.k)) throw new Error('pieza desconocida'); return Object.assign(q, { k: o.k, c: num(o.c, 0, TINT.length - 1) | 0, g: num(o.g ?? 1, 0, 3) | 0, h: num(o.h, 0, 4e9) | 0, lv: num(o.lv, -1, 9) | 0, y: num(o.y, -3, 14), a: num(o.a, -1e4, 1e4) }); }
+  if (STRUCT[o.t]) { q.h = num(o.h, ...RANGE[o.t]); q.roof = num(o.roof, 0, 2) | 0; for (const [k, m] of [['wp', WALLS.length], ['wc', TINT.length], ['fp', FLOORS.length], ['fc', TINT.length]]) if (o[k]) q[k] = num(o[k], 0, m - 1) | 0; if (o.t === 'round') { q.r = num(o.r, .9, 2.9); q.front = num(o.front || 0, -1e4, 1e4); } else { q.yaw = num(o.yaw, -1e4, 1e4); q.hx = num(o.hx, .8, 3.6); q.hz = num(o.hz, .8, 3.6); } return q; }
   if (!['tree', 'bush', 'rock', 'bloom'].includes(o.t)) throw new Error('pieza desconocida');
   q.s = num(o.s, .3, 2); q.k = num(o.k, 0, 3) | 0; return q;
 }
@@ -5639,7 +6088,9 @@ function toCompact() {
   const o = objs.filter(q => KINDS.includes(q.t)).map(q => {
     const k = KINDS.indexOf(q.t), head = [k, q.seed];
     if (q.pts) { let x = 0, z = 0; const P = q.pts.flatMap(p => { const a = cm(p[0]), b = cm(p[1]), r = [a - x, b - z]; x = a; z = b; return r; }); return [...head, k ? +(q.kind === 'stone') : cm(q.h), +!!q.closed, ...P]; }
-    return k === 2 ? [...head, cm(q.x), cm(q.z), cm(q.h), q.roof, cm(q.r), cm(q.front || 0)] : [...head, cm(q.x), cm(q.z), cm(q.h), q.roof, cm(q.hx), cm(q.hz), cm(q.yaw)];
+    if (k === 5) return [...head, DECO_KEYS.indexOf(q.k), q.c, q.h, q.lv, cm(q.x), cm(q.z), cm(q.y), cm(q.a), q.g];
+    const fin = q.wp || q.fp ? [q.wp || 0, q.wc || 0, q.fp || 0, q.fc || 0] : [];
+    return k === 2 ? [...head, cm(q.x), cm(q.z), cm(q.h), q.roof, cm(q.r), cm(q.front || 0), ...(fin.length ? [0, ...fin] : [])] : [...head, cm(q.x), cm(q.z), cm(q.h), q.roof, cm(q.hx), cm(q.hz), cm(q.yaw), ...fin];
   });
   const d = [...digs].map(([k, D]) => { const v = []; let run = 0, was = 0; for (let j = 0; j < CN; j += STEP) for (let i = 0; i < CN; i += STEP) { const q = Math.round(D[j * CN + i] * 20); if (q === was) run++; else { v.push(run, was); was = q; run = 1; } } v.push(run, was); return [k, v]; }).filter(([, v]) => v.length > 2);
   return { v: 1, s: worldSeed, h: hour, c: [cm(cam.x), cm(cam.z), cm(cam.yaw % TAU)], n: base.flatMap((b, i) => have.has(b) ? [] : [i]), x: objs.filter(q => !KINDS.includes(q.t) && !known.has(JSON.stringify(plain(q)))).map(plain), o, d, g: [...gone] };
@@ -5650,7 +6101,8 @@ function fromCompact(c) {
   for (const a of c.o) {
     const t = KINDS[a[0]], seed = a[1];
     if (a[0] < 2) { let x = 0, z = 0; const pts = []; for (let i = 4; i + 1 < a.length; i += 2) pts.push([(x += a[i]) / 100, (z += a[i + 1]) / 100]); list.push({ t, seed, pts, ...(a[0] ? { kind: a[2] ? 'stone' : 'dirt' } : { h: a[2] / 100, closed: !!a[3] }) }); }
-    else { const [, , x, z, h, roof, p, q, r] = a, f = v => v / 100; list.push({ t, seed, x: f(x), z: f(z), h: f(h), roof, ...(a[0] === 2 ? { r: f(p), front: f(q) } : { hx: f(p), hz: f(q), yaw: f(r) }) }); }
+    else if (a[0] === 5) { const [, , k, c, h, lv, x, z, y, w, g] = a; list.push({ t, seed, k: DECO_KEYS[k], c, g, h, lv, x: x / 100, z: z / 100, y: y / 100, a: w / 100 }); }
+    else { const [, , x, z, h, roof, p, q, r, ...fin] = a, f = v => v / 100; list.push({ t, seed, x: f(x), z: f(z), h: f(h), roof, ...(a[0] === 2 ? { r: f(p), front: f(q) } : { hx: f(p), hz: f(q), yaw: f(r) }), ...(fin.length ? { wp: fin[0], wc: fin[1], fp: fin[2], fc: fin[3] } : {}) }); }
   }
   const small = new Map(), D = new Map(); if (!Array.isArray(c.d) || c.d.length > 500) throw new Error('relieve no válido');
   for (const [k, v] of c.d) { const A = new Float32Array(CC * CC); let n = 0; for (let i = 0; i < v.length; i += 2) { const r = num(v[i], 0, CC * CC); A.fill(num(v[i + 1], -400, 0) / 20, n, n + r); n += r; } small.set(num(k, 0, 1e6) | 0, A); }
@@ -5679,7 +6131,7 @@ function readCopy(text) {
 }
 /** Pone una isla en pantalla. Todo se ha comprobado antes, así que si algo falla no se toca la actual. */
 function showIsland(s) {
-  if (tool) setTool(tool); cancelStroke(); select(null); dirty.clear(); objs = s.o; digs = s.d; ownDigs.clear(); gone = new Set(s.g); [cam.x, cam.z, cam.yaw] = s.cam; cam.fly = null; cam.vx = cam.vz = cam.vYaw = 0;
+  if (walk.on) endWalk(); if (tool) setTool(tool); cancelStroke(); select(null); dirty.clear(); objs = s.o; digs = s.d; ownDigs.clear(); gone = new Set(s.g); [cam.x, cam.z, cam.yaw] = s.cam; cam.fly = null; cam.vx = cam.vz = cam.vYaw = 0;
   makeWorld(s.seed); centerWindow(); touchAll(); for (const q of sheep) q.placed = false; if (s.hour !== hour) { setHour(s.hour); showHour(); }
   history = [state()]; $('undo').disabled = true;
 }
