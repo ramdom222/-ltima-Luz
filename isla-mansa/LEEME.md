@@ -30,6 +30,16 @@ Tus banderas salen solas en torres, tejados, balcones y muros. Decides si quiere
 - **Decorar:** elige categoría y pieza, y toca dónde va. Toca una pieza puesta para moverla, girarla, cambiar su color o tamaño, o quitarla.
 - **Pintar paredes y cambiar suelo:** estas dos pestañas salen al decorar dentro de un edificio.
 
+## La cámara y los controles
+
+El juego elige solo entre **Ordenador** y **Móvil o tablet**. Puedes cambiarlo en la portada o en **Controles**, dentro del menú, junto con la velocidad de la cámara, el sentido del giro y si arrastrar gira la isla o la recorre.
+
+- **Ordenador:** el botón derecho gira aunque tengas una herramienta en la mano, el botón central (o Espacio y arrastrar) mueve la isla y la rueda acerca hacia el ratón. WASD o las flechas la recorren, y con Mayús van más rápido.
+- **Móvil o tablet:** dos dedos mueven, acercan y giran la isla. Con una herramienta en la mano sale un mando a la izquierda: arrástralo con el pulgar para girar y tócalo para ver desde arriba.
+- Si trazas un muro o un camino y llegas al borde de la pantalla, la vista avanza sola.
+
+Atajos más útiles: 1 a 6 eligen herramienta, C cambia de tipo, G gira un cuarto de vuelta, X mira desde arriba, H va a lo elegido o al centro, el punto y la coma suben y bajan la altura de lo elegido, y Ctrl+Z deshace. **K** enseña la lista completa, y ahí se puede cambiar cada tecla.
+
 ## Estaciones y tiempo
 
 **Tiempo**, dentro del menú, cambia la estación (primavera, verano, otoño, invierno o todas a la vez) y el tiempo: nubes, lluvia, tormenta, arcoíris, nieve, ventisca, niebla o viento. **Que cambie solo** lo va variando mientras juegas. Cada partida recuerda el suyo.

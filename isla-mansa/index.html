@@ -50,8 +50,8 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #menu h3{margin:12px 2px 7px;font-size:13px;color:#8a5a4a}#menu section>div:not(.opts){display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#menu p{margin:7px 2px 0;font-size:13px;font-weight:500}
 #menu [data-pin],#menu [data-tool]{display:grid;justify-items:center;align-content:center;gap:4px;width:auto;height:70px;border-radius:16px;font-size:13px;background:#f0dfc8;box-shadow:none;touch-action:pan-y}#menu [data-tool] .round{width:28px;height:28px;background:none;box-shadow:none}#menu [data-pin] svg{width:25px;height:25px}
 #menu #sound[aria-pressed=false],#menu #music[aria-pressed=false]{background:#f0dfc870;color:#8a7468}#menu #sound[aria-pressed=true],#menu #music[aria-pressed=true]{background:var(--accent);color:#fff}
-#menu.picking section>div>*{opacity:.5}#menu.picking .kept{opacity:1!important;background:var(--accent)!important;color:#fff!important}#menu.picking #look{display:none}
-#menu .opts button{height:44px;padding:0 15px;border-radius:22px;background:#f0dfc8;touch-action:pan-y}#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#menu #levels button{padding:0;font-size:13px;min-width:0}
+#menu.picking section>div>*{opacity:.5}#menu.picking .kept{opacity:1!important;background:var(--accent)!important;color:#fff!important}#menu.picking #look,#menu.picking #controls{display:none}
+#menu .opts button{height:44px;padding:0 15px;border-radius:22px;background:#f0dfc8;touch-action:pan-y}#menu .seg,#titlemode div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#menu .seg+.seg{margin-top:8px}.line2{display:flex;align-items:center;gap:12px;margin:12px 2px 0;font-size:14px}.line2 input{flex:1;min-width:0;height:44px;accent-color:var(--accent);touch-action:pan-y}#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#menu #levels button{padding:0;font-size:13px;min-width:0}
 #menu .opts [aria-pressed=true]{background:var(--accent);color:#fff}#menu #sound{order:-1}#menu.picking #sound:not(.kept),#menu.picking #music:not(.kept){background:#f0dfc8;color:inherit}
 #menu footer{display:flex;gap:8px;margin-top:14px}#menu footer button{flex:1;height:48px;border-radius:24px;background:var(--ink);color:var(--paper);touch-action:pan-y}#menu footer #clear{background:#f0dfc8;color:inherit}
 @media(min-width:700px),(max-height:480px){#menu{left:auto;right:0;top:0;width:min(420px,60vw);max-height:none;border-radius:26px 0 0 26px;padding-top:env(safe-area-inset-top);animation-name:slide}@keyframes slide{from{transform:translateX(40px);opacity:0}}}
@@ -59,6 +59,11 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #slots{position:fixed;inset:0;z-index:5;overflow-y:auto;touch-action:pan-y;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));background:#f0d9c0;display:flex;flex-direction:column;align-items:center;gap:10px}#slots h2{margin:0;font-size:22px}#slots>p{margin:0;text-align:center}
 #slotlist{display:grid;gap:10px;width:min(100%,900px);grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.slot{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;padding:10px;border-radius:18px;background:var(--paper)}.slot.now{outline:3px solid var(--accent)}
 .pic canvas{display:block;margin:4px}
+#orbit{display:none;position:fixed;z-index:1;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 256px);width:72px;height:72px;border-radius:50%;border:2px solid #fff6e9b0;background:#fff6e940;box-shadow:0 4px 14px #5b2f3a2b}#orbit i{display:grid;place-items:center;width:46px;height:46px;margin:auto;border-radius:50%;background:#fff6e9e6}
+.touch.tooling #orbit,.touch.panning #orbit{display:block}.walking #orbit,.title #orbit,.bare #orbit,.shooting #orbit{display:none!important}
+#keys{position:fixed;inset:0;z-index:8;overflow-y:auto;padding:max(18px,env(safe-area-inset-top)) 16px 0;background:#f0d9c0}#keys>*{max-width:980px;margin:0 auto 10px}#keys h2{font-size:24px}#keylist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 26px}#keylist h3{margin:12px 0 4px}#keylist section>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid #5b2f3a22}
+#keylist button{min-width:52px;height:36px;padding:0 12px;border-radius:9px;background:var(--paper);box-shadow:0 2px 0 #5b2f3a55}#keylist .ask{background:var(--accent);color:#fff}#keys .do{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 0 14px;margin-bottom:0;background:#f0d9c0}#keys .do button{flex:1;height:50px;border-radius:25px;background:var(--paper)}#keys .do .main{background:var(--accent);color:#fff}
+#title nav #titlemode{display:grid;gap:6px;color:#fff;text-align:center;text-shadow:0 1px 5px #3a1c28}#title nav #titlemode button{min-height:44px;font-size:14px;color:var(--ink);background:#fff6e9b8}#title nav #titlemode [aria-pressed=true]{background:var(--paper);box-shadow:0 0 0 3px var(--accent)}
 #title{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(64px,calc(env(safe-area-inset-top) + 56px)) 20px max(26px,env(safe-area-inset-bottom));background:linear-gradient(#5a2c3a66,#5a2c3a00 34%,#5a2c3a00 52%,#3f222d8c)}
 #title header{text-align:center;color:var(--paper)}#titlecrest{width:84px;height:97px}#title h1{margin:2px 0 0;font:700 clamp(46px,14vw,84px)/1 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;letter-spacing:-.01em;text-shadow:0 3px 0 #7a3d2c,0 8px 26px #3a1c28b0}
 #title nav{display:grid;gap:10px;width:min(100%,340px)}#title nav button{min-height:54px;border-radius:27px;background:var(--paper);box-shadow:0 5px 18px #3a1c2859;font-size:17px}
@@ -110,6 +115,8 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 @media(max-height:560px) and (orientation:landscape){#photo{left:auto;width:min(46vw,380px);top:0;align-content:center;background:#4a3540a6}#photoset,#phototabs{max-width:100%}}
 @media(max-height:560px) and (orientation:landscape){#title{flex-direction:row;align-items:center;padding-top:16px;padding-bottom:16px;gap:24px;justify-content:space-evenly;background:linear-gradient(90deg,#5a2c3a80,#5a2c3a26)}#title nav{gap:7px;width:min(46vw,320px)}#title nav button{min-height:46px}#go .pic{height:52px}#title h1{font-size:clamp(40px,8vw,64px)}}
 @media(max-height:480px){#tools .round{width:48px;height:48px}#tools button{font-size:0;gap:0}#top{flex-direction:row}.card{top:68px;right:12px;max-height:calc(100vh - 80px);overflow:auto}#bottom{gap:7px}}
+@media(max-height:560px){#orbit{bottom:auto;top:max(84px,calc(50% - 66px))}}
+@media(max-height:680px) and (orientation:portrait){#title{padding-top:max(18px,env(safe-area-inset-top))}#title header canvas{width:58px;height:67px}#title nav{gap:7px}#title nav button{min-height:46px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #top{right:max(12px,env(safe-area-inset-right))}
 #visit:not([hidden])~#install{display:none}
@@ -153,6 +160,7 @@ setTimeout(()=>{const l=document.getElementById('loading'),b=l.querySelector('bu
   <button id="home" class="round" data-pin aria-label="Volver al claro central" hidden><svg viewBox="0 0 24 24"><path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg><span>Al centro</span></button>
 </div>
 <button id="show" class="round" aria-label="Volver a mostrar los botones"><svg viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button id="orbit" aria-label="Girar la vista. Toca para ver desde arriba"><i><svg viewBox="0 0 24 24"><path d="M4 12c0-2.200 3.600-4 8-4s8 1.800 8 4-3.600 4-8 4c-1 0-2-.100-3-.300M9 15.700l2.200-2M9 15.700l2.400 2M12 3.500v2M12 18.500v2"/></svg></i></button>
 <div id="shade" hidden></div>
 <div id="menu" role="dialog" aria-label="Menú" hidden>
   <header><canvas id="menucrest"></canvas><h2 id="menuname"></h2><button id="menuout" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
@@ -161,13 +169,19 @@ setTimeout(()=>{const l=document.getElementById('loading'),b=l.querySelector('bu
   <section><h3>Tu isla</h3><div data-group="walk undo camera hour weather comment home"></div></section>
   <section><h3>Tu partida</h3><div data-group="islands crest share cover"></div></section>
   <section><h3>Sonido</h3><div data-group="sound music"></div></section>
+  <section id="controls"><h3>Controles</h3><div class="opts seg"><button data-m="pc">Ordenador</button><button data-m="touch">Móvil o tablet</button></div>
+    <label class="line2" for="speed">Velocidad de la cámara<input type="range" id="speed" min="-1.3" max="1.3" step="any"></label>
+    <h3 id="dragname"></h3><div class="opts seg" id="dragging"><button data-v="orbit">Girar</button><button data-v="pan">Recorrer</button></div>
+    <div class="opts seg"><button id="flip" aria-pressed="false">Invertir el giro</button><button id="openkeys">Atajos de teclado</button></div><p id="controlshelp"></p></section>
   <section id="look"><h3>Dibujo</h3><div class="opts" id="levels"><button data-l="-1">Automático</button><button data-l="0">Detallado</button><button data-l="2">Equilibrado</button><button data-l="6">Ligero</button></div><p>Si el juego va lento o a tirones, prueba Ligero.</p></section>
   <footer><button id="pick">Elegir botones</button><button id="clear">Esconder botones</button></footer>
 </div>
 <div id="title" hidden>
   <header><canvas id="titlecrest"></canvas><h1>Isla Mansa</h1></header>
-  <nav><button id="go" hidden><span class="pic"></span><span><b>Seguir</b><i id="goname"></i></span></button><button id="begin">Comenzar partida</button><button id="saved">Partidas guardadas</button><button id="titlesound" aria-pressed="true">Música</button></nav>
+  <nav><button id="go" hidden><span class="pic"></span><span><b>Seguir</b><i id="goname"></i></span></button><button id="begin">Comenzar partida</button><button id="saved">Partidas guardadas</button><button id="titlesound" aria-pressed="true">Música</button><div id="titlemode"><span>Controles</span><div><button data-m="pc">Ordenador</button><button data-m="touch">Móvil o tablet</button></div></div></nav>
 </div>
+<div id="keys" role="dialog" aria-label="Atajos de teclado" hidden><h2>Atajos de teclado</h2><p>Pulsa una tecla de la lista para cambiarla.</p><div id="keylist"></div>
+  <p>Siempre funcionan: flechas para moverte, Mayús para ir más rápido, Ctrl+Z para deshacer, Supr para quitar lo elegido y Esc para soltar la herramienta.</p><div class="do"><button id="keysreset">Volver a las de siempre</button><button id="keysout" class="main">Listo</button></div></div>
 <div id="slots" hidden><h2>Tus partidas</h2><p>Se guardan solas en este aparato. Toca un nombre para cambiarlo.</p><div id="slotlist"></div><button id="slotsout">Volver al juego</button></div>
 <div id="maker" hidden>
   <div id="makertop"><canvas id="bigcrest"></canvas><canvas id="bigbanner"></canvas><div><label for="housename">Nombre de tu casa</label><div class="line"><input id="housename" maxlength="24" autocomplete="off"><button id="newname" aria-label="Otro nombre"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.500-5.400M17 3v4h-4"/></svg></button></div><button id="lucky">Escudo al azar</button></div></div>
@@ -6223,23 +6237,28 @@ function showSky() {
 }
 
 /* ═══════════ 16. CÁMARA ORBITAL CON INERCIA ═══════════ */
-const cam = { yaw: .42, pitch: .5, dist: 40, x: 0, z: .8, y: .5, fly: null, vYaw: 0, vPitch: 0, vx: 0, vz: 0, aYaw: 0, aPitch: 0, ax: 0, az: 0, goal: 40 };
+const cam = { yaw: .42, pitch: .5, dist: 40, x: 0, z: .8, y: .5, fly: null, turn: null, at: null, kf: 0, kr: 0, kq: 0, kt: 0, kz: 0, vYaw: 0, vPitch: 0, vx: 0, vz: 0, aYaw: 0, aPitch: 0, ax: 0, az: 0, goal: 40 };
 const fitDist = () => clamp(42 / Math.min(1, innerWidth / innerHeight * 1.3), 42, 58);
-const orbit = (dx, dy) => { cam.aYaw -= dx * .0052; cam.aPitch += dy * .0042; };   // se acumula y se aplica por fotograma
-const pan = (dx, dy) => { const k = cam.dist * .00115, c = Math.cos(cam.yaw), s = Math.sin(cam.yaw); cam.ax += (-dx * c - dy * s) * k; cam.az += (dx * s - dy * c) * k; };
-const zoom = f => cam.goal = clamp(cam.goal * f, 7, 150);
+const orbit = (dx, dy) => { const k = ctl.speed * (ctl.flip ? -1 : 1); cam.aYaw -= dx * .0052 * k; cam.aPitch += dy * .0042 * k; };   // se acumula y se aplica por fotograma
+/** Arrastra el suelo: el punto agarrado se queda bajo el ratón o el dedo. */
+const pan = (dx, dy) => { cam.at = null; const k = 2 * cam.dist * Math.tan(camera.fov * Math.PI / 360) / innerHeight; dy /= Math.max(.4, Math.sin(cam.pitch)); const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw); cam.ax += (-dx * c - dy * s) * k; cam.az += (dx * s - dy * c) * k; };
+/** Acerca o aleja. Con `at`, un punto del suelo, la vista va hacia él en vez de hacia el centro. */
+const zoom = (f, at = null) => { cam.goal = clamp(cam.goal * f, 7, 150); cam.at = at; };
 function updateCamera(dt, held) {
   if (walk.on) return updateWalk(dt); if (title.on) { cam.yaw += dt * .045; cam.pitch = lerp(cam.pitch, .36, 1 - Math.exp(-dt * 2)); }
   const n60 = Math.max(.3, dt * 60);
   if (held) for (const [v, a] of [['vYaw', 'aYaw'], ['vPitch', 'aPitch'], ['vx', 'ax'], ['vz', 'az']]) cam[v] = lerp(cam[v], cam[a] / n60, .6);
   cam.yaw += cam.aYaw; cam.pitch += cam.aPitch; cam.x += cam.ax; cam.z += cam.az; cam.aYaw = cam.aPitch = cam.ax = cam.az = 0;
   if (!held) { const k = Math.exp(-dt * 5.5), n = dt * 60; cam.yaw += cam.vYaw * n; cam.pitch += cam.vPitch * n; cam.x += cam.vx * n; cam.z += cam.vz * n; cam.vYaw *= k; cam.vPitch *= k; cam.vx *= k; cam.vz *= k; }
-  const K = keys, m = dt * cam.dist * .6; if (K.size) { const f = (K.has('w') || K.has('arrowup') ? 1 : 0) - (K.has('s') || K.has('arrowdown') ? 1 : 0), r = (K.has('d') || K.has('arrowright') ? 1 : 0) - (K.has('a') || K.has('arrowleft') ? 1 : 0), c = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
-    cam.x += (r * c - f * s) * m; cam.z += (-r * s - f * c) * m; cam.yaw += ((K.has('q') ? 1 : 0) - (K.has('e') ? 1 : 0)) * dt * 1.5; if (K.has('+')) zoom(1 - dt); if (K.has('-')) zoom(1 + dt); }
-  cam.pitch = clamp(cam.pitch, .12, 1.45); if (cam.fly) { if (held || K.size) cam.fly = null; else { const k = 1 - Math.exp(-dt * 3); cam.x = lerp(cam.x, cam.fly[0], k); cam.z = lerp(cam.z, cam.fly[1], k); if (Math.hypot(cam.x - cam.fly[0], cam.z - cam.fly[1]) < .1) cam.fly = null; } }
+  const K = keys, on = (a, b) => (K.has(a) || K.has(b) ? 1 : 0), ease = 1 - Math.exp(-dt * 11), keysOn = [...K].some(k => k !== 'shift' && k !== ' ');   // teclas: arranca y frena con suavidad
+  for (const [v, to] of [['kf', on('w', 'arrowup') - on('s', 'arrowdown')], ['kr', on('d', 'arrowright') - on('a', 'arrowleft')], ['kq', on('q') - on('e')], ['kt', on('r') - on('v')], ['kz', on('-') - on('+')]]) { cam[v] = lerp(cam[v], to, ease); if (Math.abs(cam[v]) < .002) cam[v] = 0; }
+  { const v = ctl.speed * dt, m = v * cam.dist * (K.has('shift') ? 1.5 : .65) / Math.max(1, Math.hypot(cam.kf, cam.kr)), c = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
+    cam.x += (cam.kr * c - cam.kf * s) * m; cam.z += (-cam.kr * s - cam.kf * c) * m; cam.yaw += cam.kq * v * 1.7; cam.pitch += cam.kt * v * 1.1; if (cam.kz) zoom(1 + cam.kz * v * 1.3); }
+  if (cam.turn) { if (held || cam.kq || cam.kt) cam.turn = null; else { const k = 1 - Math.exp(-dt * 9), [y, p] = cam.turn; cam.yaw = lerp(cam.yaw, y, k); cam.pitch = lerp(cam.pitch, p, k); if (Math.abs(cam.yaw - y) + Math.abs(cam.pitch - p) < .002) cam.turn = null; } }
+  cam.pitch = clamp(cam.pitch, .12, 1.45); if (cam.fly) { if (held || keysOn) cam.fly = null; else { const k = 1 - Math.exp(-dt * 3); cam.x = lerp(cam.x, cam.fly[0], k); cam.z = lerp(cam.z, cam.fly[1], k); if (Math.hypot(cam.x - cam.fly[0], cam.z - cam.fly[1]) < .1) cam.fly = null; } }
   const R = Math.hypot(cam.x, cam.z), E = edgeR(Math.atan2(cam.z, cam.x)) - 2; if (R > E) { cam.x *= E / R; cam.z *= E / R; }
   cam.y = lerp(cam.y, Math.max(WATER, wide.sample(wide.H, cam.x, cam.z)), 1 - Math.exp(-dt * 4)); U.uCenter.value.set(cam.x, cam.z);
-  cam.dist = lerp(cam.dist, cam.goal, 1 - Math.exp(-dt * 9));
+  const was = cam.dist; cam.dist = lerp(cam.dist, cam.goal, 1 - Math.exp(-dt * 9)); if (cam.at) { const k = 1 - cam.dist / was; cam.x += (cam.at[0] - cam.x) * k; cam.z += (cam.at[1] - cam.z) * k; if (Math.abs(cam.dist - cam.goal) < .02) cam.at = null; }
   const y = cam.y + lerp(.5, -1.9, clamp((cam.dist - 10) / 40, 0, 1)), cp = Math.cos(cam.pitch); // al alejarse, la isla queda centrada
   camera.position.set(cam.x + Math.sin(cam.yaw) * cp * cam.dist, y + Math.sin(cam.pitch) * cam.dist, cam.z + Math.cos(cam.yaw) * cp * cam.dist);
   if (insideIsland(camera.position.x, camera.position.z)) camera.position.y = Math.max(camera.position.y, wide.sample(wide.H, camera.position.x, camera.position.z) + 1.3);
@@ -6281,6 +6300,9 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } cat
 /** Índice de partidas: cuál está abierta y el nombre, la fecha y la miniatura de cada una. La ranura 1 usa la clave de siempre. */
 const book = { cur: 0, slots: Array(SLOTS).fill(null) }, slotKey = i => i ? `${SAVE}-${i + 1}` : SAVE;
 { const b = store.get(INDEX); if (b && Array.isArray(b.slots)) { book.slots = book.slots.map((_, i) => b.slots[i] || null); book.cur = clamp(b.cur | 0, 0, SLOTS - 1); } }
+/** Controles elegidos: ordenador o táctil, velocidad, qué hace arrastrar y teclas cambiadas. */
+const CONTROLS = 'isla-mansa-controles', ctl = { mode: isTouch ? 'touch' : 'pc', speed: 1, drag: 'orbit', flip: false, keys: {} };
+{ const c = store.get(CONTROLS); if (c && typeof c === 'object') { if (c.mode === 'pc' || c.mode === 'touch') ctl.mode = c.mode; ctl.speed = clamp(+c.speed || 1, .4, 2.5); if (c.drag === 'pan') ctl.drag = 'pan'; ctl.flip = !!c.flip; if (c.keys && typeof c.keys === 'object') ctl.keys = c.keys; } }
 const plain = o => Object.fromEntries(Object.entries(o).filter(([k]) => k[0] !== '_'));
 let history = [];                                        // cada paso guarda objetos, relieve excavado y naturaleza borrada
 const state = () => ({ o: JSON.stringify(objs.map(plain)), d: new Map(digs), g: [...gone], seed: worldSeed });
@@ -6322,7 +6344,7 @@ const VARIANTS = {
   wall: [['', 'Muro'], ...KINDS_OF.wall], tower: [['round', 'Redonda'], ['square', 'Cuadrada'], ['house', 'Casita'], ...['mill', 'granero', 'noria', 'cabana', 'faro', 'reloj', 'mago', 'cristal', 'ermita'].map(k => [k, KIND[k].name])],
   path: [['stone', 'Piedra'], ['dirt', 'Tierra'], ['losas', 'Losas'], ['ladrillo', 'Ladrillo'], ['tablas', 'Tablas'], ['puente', 'Puente'], ['arcos', 'Puente de piedra'], ['rojo', 'Puente rojo'], ['colgante', 'Puente colgante']] };
 const HINTS = {
-  null: isTouch ? 'Arrastra para girar. Pellizca para acercarte.' : 'Arrastra para girar, rueda para acercarte.',
+  get null() { return ctl.mode === 'touch' ? `Con un dedo ${ctl.drag === 'pan' ? 'recorres' : 'giras'} la isla. Con dos, la mueves, la acercas y la giras.` : `Arrastra para ${ctl.drag === 'pan' ? 'recorrer' : 'girar'}, rueda para acercarte y WASD para moverte.`; },
   wall: 'Arrastra para trazar un muro. Empieza o acaba junto a otro muro o edificio y se unen.', tower: 'Toca o arrastra para levantar una torre.',
   path: 'Traza un camino. Si cruza un muro, se abre un arco.', water: 'Arrastra para excavar un estanque.', deco: 'Elige una pieza y toca dónde va. Tócala después para cambiarla.', erase: 'Toca o arrastra sobre lo que quieras quitar.',
 };
@@ -6333,7 +6355,7 @@ let hintTimer;
 function hint(text, ms = 5200) { const h = $('hint'); h.textContent = text; h.classList.add('on'); clearTimeout(hintTimer); hintTimer = setTimeout(() => h.classList.remove('on'), ms); }
 function setTool(t) {
   if (locked() && t !== tool) return; if (noting) setNoting(false);
-  tool = tool === t ? null : t; select(null);
+  tool = tool === t ? null : t; document.body.classList.toggle('tooling', !!tool); select(null);
   document.querySelectorAll('#tools button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === tool));
   $('chips').innerHTML = (VARIANTS[tool] || []).map(([v, n]) => `<button data-v="${v}" aria-pressed="${variant[tool] === v}">${n}</button>`).join('');
   if (tool !== 'deco') piece = null; refreshTray(); place();
@@ -6443,51 +6465,6 @@ function handleDrag(id, onMove) {
 const RANGE = { wall: [.7, 4.2], round: [2, 9.5], square: [2, 9.5], house: [1.7, 5.4] };
 function setHeight(o, h) { o.h = clamp(Math.round(h / .12) * .12, ...RANGE[o.t]); if (!o.k) last[o.t] = o.h; touch(o, false); }
 
-/* ═══════════ 20. ENTRADA: ratón, táctil y teclado ═══════════ */
-const keys = new Set(), ptrs = new Map(); let mode = null, gesture = null, lastXY = [0, 0], tapSheep = null;
-canvas.addEventListener('contextmenu', e => e.preventDefault());
-canvas.addEventListener('pointerdown', e => {
-  if (walk.on) { audio.start(); try { canvas.setPointerCapture(e.pointerId); } catch { /* puntero sintético */ } return walkDown(e); }
-  audio.start(); try { canvas.setPointerCapture(e.pointerId); } catch { /* puntero sintético */ } ptrs.set(e.pointerId, [e.clientX, e.clientY]); lastXY = [e.clientX, e.clientY]; cam.vYaw = cam.vPitch = cam.vx = cam.vz = 0;
-  if (ptrs.size === 2) { if (mode === 'tool') cancelStroke(); mode = 'pinch'; gesture = pinch(); return; }
-  if (ptrs.size > 2) return;
-  if (e.button === 1 || e.button === 0 && (e.shiftKey || keys.has(' '))) mode = 'pan';
-  else if (e.button === 2) mode = 'orbit';
-  else { const p = pick(e.clientX, e.clientY, true); tapSheep = sheep.find(s => Math.hypot(s.x - p.x, s.z - p.z) < .65); mode = tool && tool !== 'deco' && (p.inside || p.hit) ? 'tool' : 'orbit'; stroke = null; if (mode === 'tool') beginStroke(e.clientX, e.clientY); else stroke0 = { x: e.clientX, y: e.clientY, p }; }
-});
-let stroke0 = null;
-const pinch = () => { const [a, b] = [...ptrs.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, a: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
-canvas.addEventListener('pointermove', e => {
-  if (walk.on) return walkMove(e);
-  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  if (mode === 'pinch') { if (ptrs.size < 2) return; const g = pinch(); let da = g.a - gesture.a; if (da > Math.PI) da -= TAU; if (da < -Math.PI) da += TAU; pan(g.x - gesture.x, g.y - gesture.y); zoom(gesture.d / g.d); cam.yaw += da; gesture = g; return; }
-  const dx = e.clientX - lastXY[0], dy = e.clientY - lastXY[1]; lastXY = [e.clientX, e.clientY];
-  if (mode === 'orbit') orbit(dx, dy); else if (mode === 'pan') pan(dx, dy); else if (mode === 'tool') pendingMove = [e.clientX, e.clientY];
-});
-let pendingMove = null;                                  // el trazo se procesa una vez por fotograma
-function pointerEnd(e) {
-  if (walk.on) return walkUp(e);
-  if (!ptrs.delete(e.pointerId)) return;
-  if (mode === 'tool' && !ptrs.size) { if (pendingMove) { moveStroke(...pendingMove); pendingMove = null; } const quiet = stroke && !stroke.moved; endStroke(); if (quiet && tapSheep && tool !== 'erase') petSheep(); }
-  if (mode === 'orbit' && stroke0 && Math.hypot(e.clientX - stroke0.x, e.clientY - stroke0.y) < 7) { const h = stroke0.p.hit; if (photo.on) focusAt(e.clientX, e.clientY); else if (noting) noteAt(e.clientX, e.clientY); else if (tool === 'deco') decoTap(e.clientX, e.clientY); else if (tapSheep) petSheep(); else select(h && STRUCT[h.t] ? h : null); }
-  stroke0 = null; if (!ptrs.size) mode = null; else mode = 'wait';
-}
-function petSheep() { tapSheep.hop = 1; tapSheep.goal = null; tapSheep.wait = 1.5; audio.baa(); }
-canvas.addEventListener('pointerup', pointerEnd); canvas.addEventListener('pointercancel', pointerEnd);
-canvas.addEventListener('wheel', e => { e.preventDefault(); if (walk.on) return; zoom(Math.exp(clamp(e.deltaY, -90, 90) * .0016)); }, { passive: false });
-addEventListener('keydown', e => {
-  const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && k === 'z' && !title.on && $('maker').hidden) { e.preventDefault(); return undo(); } if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !$('slots').hidden || title.on || !$('maker').hidden) return;
-  if (photo.on && !/^(arrow.*|[wasdqet+\-])$/.test(k)) return;
-  if (walk.on && k === 'escape') return tool ? $('dress').click() : endWalk();
-  if (k === 'f') return openPhoto();
-  if (k === 'p') return walk.on ? endWalk() : startWalk();
-  if (/^[1-5]$/.test(k) && !walk.on) setTool(['wall', 'tower', 'path', 'water', 'erase'][k - 1]); else if (k === 'escape') { if (tool) setTool(tool); else select(null); } else if (k === 't') nextHour(); else if (k === 'm') toggleSound();
-  else if ((k === 'delete' || k === 'backspace') && selected) { remove(selected); select(null); audio.erase(); settle(); snapshot(); }
-  else if (/^(arrow.*|[wasdqe+\- ])$/.test(k)) { if (e.target.tagName === 'BUTTON' && k === ' ') return; keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); }
-});
-addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
-
 /* ═══════════ 21. INTERFAZ ═══════════ */
 const ICON_HOUR = ['<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.800v2.200M3 12h2.200M18.800 12H21M5.600 5.600l1.600 1.600M16.800 16.800l1.600 1.600M5.600 18.400l1.600-1.600M16.800 7.200l1.600-1.600"/>', '<path d="M3 17.500h18M7 17.500a5 5 0 0 1 10 0M12 5.500v3M4.600 10.600l2 1.700M19.400 10.600l-2 1.700M7 20.800h10"/>', '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>'];
 function showHour() { $('hour').querySelector('svg').innerHTML = ICON_HOUR[hour]; $('hour').setAttribute('aria-label', `Hora del día: ${HOURS[hour].name}. Pulsa para cambiar`); }
@@ -6571,7 +6548,7 @@ let prev = performance.now(), frame = 0, shadowAt = 0, shadowDue = true; perf.si
 function tick(now) {
   if (now - prev < (perf.cap ? 30 : 10)) return;         // las pantallas de 120 Hz no necesitan el doble de trabajo
   const real = (now - prev) / 1000, dt = clamp(real, 0, .05); prev = now; frame++;
-  U.uTime.value += dt;
+  U.uTime.value += dt; edgePan(dt);
   if (pendingMove && mode === 'tool') { moveStroke(...pendingMove); pendingMove = null; }
   updateCamera(dt, mode === 'orbit' || mode === 'pan' || mode === 'pinch'); updateHour(dt); updateSky(dt); updateSpin(dt); lensPhoto(); updateSheep(dt, U.uTime.value);
   const fresh = flush(now); if (fresh > 2 && audio.ctx) (live || selected) && live?.t !== 'path' ? audio.stone() : live && audio.soft();
@@ -6581,14 +6558,138 @@ function tick(now) {
   updateHandles(); updateKnots(stroke?.to || (live?.pts?.length < 4 ? stroke?.from : null)); updateNotes(); audio.tick(); if (frame % 20 === 0) { $('home').hidden = walk.on || Math.hypot(cam.x, cam.z) < 45; if (frame % 600 === 0 && !live && !stroke) { if (!idle && !title.on && !walk.on && !book.slots[book.cur]?.img) thumb(); save(); } }
   const px = innerHeight * ratio / Math.tan(camera.fov * Math.PI / 360) / 2; motes.material.uniforms.uPx.value = smokePts.material.uniforms.uPx.value = px;
   if (!$('loading').hidden && frame > 2 && (!backlog || now - perf.since > 6000)) { $('loading').hidden = true; tierKeep(BOOT, null); perf.since = now; if (perf.rescued) setLevel(perf.level); }
-  if (!$('maker').hidden || !$('slots').hidden) return;    // el taller y las partidas tapan la isla: no hace falta dibujarla
+  if (!$('maker').hidden || !$('slots').hidden || !$('keys').hidden) return;    // el taller y las partidas tapan la isla: no hace falta dibujarla
   if (now < shadowUntil) shadowDue = true; if (shadowDue ? now - shadowAt >= Q.gap : now - shadowAt > Q.idle) { renderer.shadowMap.needsUpdate = true; shadowAt = now; shadowDue = false; }
   composer.render(); measure(real);
 }
 // los materiales se preparan antes del primer fotograma, sin congelar la pantalla de carga; si tardan demasiado se empieza igualmente
 { let on = false; const go = () => { if (on) return; on = true; prev = perf.since = performance.now(); renderer.setAnimationLoop(tick); };
   if (renderer.getContext().getExtension('KHR_parallel_shader_compile')) { if (Q.direct) renderer.toneMapping = THREE.CustomToneMapping; else renderer.setRenderTarget(composer.target); renderer.compileAsync(scene, camera).then(go, go); renderer.setRenderTarget(null); setTimeout(go, 15000); } else go(); }
-hint(isTouch ? 'Dibuja con un dedo. Mueve dos dedos para recorrer la isla.' : 'Dibuja con el ratón. Botón derecho para girar, WASD para recorrer la isla.', 8000);
+hint(ctl.mode === 'touch' ? 'Dibuja con un dedo. Mueve dos dedos para recorrer la isla.' : 'Dibuja con el ratón. Botón derecho para girar, WASD para recorrer la isla.', 8000);
+
+/* ═══════════ 20. CONTROLES: ratón, dedos y teclado ═══════════ */
+/** Acciones con tecla. Las de `hold` funcionan mientras se mantienen pulsadas. La tecla se puede cambiar. */
+const ACTIONS = [
+  { id: 'w', name: 'Avanzar', hold: 1 }, { id: 's', name: 'Retroceder', hold: 1 }, { id: 'a', name: 'Ir a la izquierda', hold: 1 }, { id: 'd', name: 'Ir a la derecha', hold: 1 },
+  { id: 'q', name: 'Girar a la izquierda', hold: 1 }, { id: 'e', name: 'Girar a la derecha', hold: 1 }, { id: 'r', name: 'Mirar desde más arriba', hold: 1 }, { id: 'v', name: 'Mirar desde más abajo', hold: 1 },
+  { id: '+', name: 'Acercar', hold: 1 }, { id: '-', name: 'Alejar', hold: 1 },
+  { id: 'g', name: 'Girar un cuarto de vuelta', build: 1, run: () => cam.turn = [(cam.turn?.[0] ?? cam.yaw) + Math.PI / 2, cam.pitch] },
+  { id: 'x', name: 'Ver desde arriba y volver', build: 1, run: () => topView() }, { id: 'h', name: 'Ir a lo elegido o al centro', build: 1, run: () => goTo() },
+  ...[['wall', 'Muro'], ['tower', 'Edificio'], ['path', 'Camino'], ['water', 'Agua'], ['deco', 'Decorar'], ['erase', 'Borrar']].map(([t, name], i) => ({ id: String(i + 1), name, build: 1, run: () => setTool(t) })),
+  { id: 'c', name: 'Siguiente tipo', build: 1, run: () => nextKind() }, { id: '.', name: 'Subir la altura', build: 1, run: () => raise(.24) }, { id: ',', name: 'Bajar la altura', build: 1, run: () => raise(-.24) },
+  { id: 'p', name: 'Pasear y volver', run: () => walk.on ? endWalk() : startWalk() }, { id: 'f', name: 'Hacer una foto', run: () => openPhoto() }, { id: 't', name: 'Cambiar la hora', run: () => nextHour() }, { id: 'm', name: 'Sonido', run: () => toggleSound() },
+  { id: 'b', name: 'Esconder o mostrar los botones', build: 1, run: () => bare(!document.body.classList.contains('bare')) }, { id: 'n', name: 'Abrir el menú', build: 1, run: () => openMenu() }, { id: 'k', name: 'Ver los atajos', build: 1, run: () => openKeys() },
+];
+const keyOf = a => ctl.keys[a.id] || a.id, KEY_NAMES = { ' ': 'Espacio', pageup: 'Re Pág', pagedown: 'Av Pág', home: 'Inicio', end: 'Fin', insert: 'Insert', enter: 'Intro', tab: 'Tab' }, keyName = k => KEY_NAMES[k] || k.toUpperCase();
+const keepControls = () => store.set(CONTROLS, ctl);
+
+let lowPitch = .5;
+function topView() { const now = cam.turn?.[1] ?? cam.pitch, up = now < 1.3; if (up) lowPitch = now; cam.turn = [cam.turn?.[0] ?? cam.yaw, up ? 1.42 : lowPitch]; }
+function goTo() { const o = selected; cam.fly = o ? (o.pts ? (c => { const p = c.at(c.L / 2); return [p.x, p.z]; })(curveOf(o)) : [o.x, o.z]) : [0, .8]; if (o && cam.goal > 26) zoom(26 / cam.goal); }
+function nextKind() { const l = [...$('chips').children]; if (!tool || tool === 'deco' || !l.length) return hint('Elige antes Muro, Edificio o Camino.', 2500); const b = l[(l.findIndex(q => q.getAttribute('aria-pressed') === 'true') + 1) % l.length]; b.click(); b.scrollIntoView({ inline: 'center', block: 'nearest' }); hint(b.textContent, 1500); }
+function raise(d) { const o = selected; if (!o || !STRUCT[o.t]) return hint('Toca antes un muro o un edificio.', 2500); const h = o.h; setHeight(o, h + d); if (o.h !== h) { audio.stone(); settle(); snapshot(); } }
+
+const downs = new Map(), keys = new Set(), ptrs = new Map(); let mode = null, gesture = null, lastXY = [0, 0], tapSheep = null, stroke0 = null;
+let pendingMove = null;                                  // el trazo se procesa una vez por fotograma
+const groundAt = (x, y) => { const p = pick(x, y, false); return p.inside ? [p.x, p.z] : null; };
+/** Dos dedos: mover y acercar siempre; girar solo cuando el giro es claro, para que no se tuerza al pellizcar. */
+const pinch = () => { const [a, b] = [...ptrs.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, a: Math.atan2(b[1] - a[1], b[0] - a[0]), twist: 0, turning: false }; };
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => {
+  audio.start(); try { canvas.setPointerCapture(e.pointerId); } catch { /* puntero sintético */ } if (walk.on) return walkDown(e);
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]); lastXY = [e.clientX, e.clientY]; cam.vYaw = cam.vPitch = cam.vx = cam.vz = 0;
+  if (ptrs.size === 2) { if (mode === 'tool') cancelStroke(); mode = 'pinch'; stroke0 = pendingMove = null; gesture = pinch(); return; }
+  if (ptrs.size > 2) return;
+  const main = photo.on ? 'orbit' : ctl.drag, other = main === 'orbit' ? 'pan' : 'orbit';
+  if (e.button === 1 || e.button === 0 && (e.shiftKey || keys.has(' '))) mode = other;
+  else if (e.button === 2) mode = main;
+  else { const p = pick(e.clientX, e.clientY, true); tapSheep = sheep.find(s => Math.hypot(s.x - p.x, s.z - p.z) < .65); mode = tool && tool !== 'deco' && (p.inside || p.hit) ? 'tool' : main; stroke = null; if (mode === 'tool') beginStroke(e.clientX, e.clientY); else stroke0 = { x: e.clientX, y: e.clientY, p }; }
+  if (mode !== 'tool' && e.pointerType === 'mouse') canvas.style.cursor = mode === 'pan' ? 'move' : 'grabbing';
+});
+canvas.addEventListener('pointermove', e => {
+  if (walk.on) return walkMove(e);
+  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (mode === 'pinch') {
+    if (ptrs.size < 2) return; const g = pinch(); let da = g.a - gesture.a; if (da > Math.PI) da -= TAU; if (da < -Math.PI) da += TAU;
+    g.twist = gesture.twist + da; g.turning = gesture.turning || Math.abs(g.twist) > .14; pan(g.x - gesture.x, g.y - gesture.y); zoom(gesture.d / g.d, groundAt(g.x, g.y)); if (g.turning) cam.yaw += da; gesture = g; return;
+  }
+  const dx = e.clientX - lastXY[0], dy = e.clientY - lastXY[1]; lastXY = [e.clientX, e.clientY];
+  if (mode === 'orbit') orbit(dx, dy); else if (mode === 'pan') pan(dx, dy); else if (mode === 'tool') pendingMove = [e.clientX, e.clientY];
+});
+function pointerEnd(e) {
+  if (walk.on) return walkUp(e);
+  if (!ptrs.delete(e.pointerId)) return;
+  if (mode === 'tool' && !ptrs.size) { if (pendingMove) { moveStroke(...pendingMove); pendingMove = null; } const quiet = stroke && !stroke.moved; endStroke(); if (quiet && tapSheep && tool !== 'erase') petSheep(); }
+  if (stroke0 && Math.hypot(e.clientX - stroke0.x, e.clientY - stroke0.y) < 7) { const h = stroke0.p.hit; if (photo.on) focusAt(e.clientX, e.clientY); else if (noting) noteAt(e.clientX, e.clientY); else if (tool === 'deco') decoTap(e.clientX, e.clientY); else if (tapSheep) petSheep(); else select(h && STRUCT[h.t] ? h : null); }
+  stroke0 = null; mode = ptrs.size ? 'wait' : null; canvas.style.cursor = tool ? 'crosshair' : 'grab';
+}
+function petSheep() { tapSheep.hop = 1; tapSheep.goal = null; tapSheep.wait = 1.5; audio.baa(); }
+canvas.addEventListener('pointerup', pointerEnd); canvas.addEventListener('pointercancel', pointerEnd);
+canvas.addEventListener('wheel', e => {                  // rueda: acercarse hacia el ratón. Con Mayús, girar. Pellizcar en el panel táctil también acerca
+  e.preventDefault(); if (walk.on) return; const u = e.deltaMode ? 24 : 1; if (e.shiftKey) return orbit((e.deltaX || e.deltaY) * u * .35, 0);
+  const f = Math.exp(clamp(e.deltaY * u, -90, 90) * (e.ctrlKey ? .009 : .0018)); zoom(f, f < 1 && !photo.on ? groundAt(e.clientX, e.clientY) : null);
+}, { passive: false });
+/** Al trazar cerca del borde, la vista avanza sola para poder seguir. */
+function edgePan(dt) {
+  if (mode !== 'tool' || !stroke?.moved || !tool || tool === 'tower') return; const M = 44, [x, y] = lastXY, r = Math.max(0, x - innerWidth + M) - Math.max(0, M - x), d = Math.max(0, y - innerHeight + M) - Math.max(0, M - y); if (!r && !d) return;
+  const D = v => clamp(v, -M, M), v = cam.dist * dt * .45 / M, c = Math.cos(cam.yaw), s = Math.sin(cam.yaw); cam.x += (D(r) * c + D(d) * s) * v; cam.z += (-D(r) * s + D(d) * c) * v; pendingMove = [x, y];
+}
+
+/* Mando de cámara: en táctil, con una herramienta en la mano, un dedo gira y sube la vista sin soltarla. Un toque corto mira desde arriba */
+{
+  const el = $('orbit'); let id = null, x = 0, y = 0, far = 0; const dot = (a, b) => el.firstElementChild.style.transform = `translate(${clamp(a, -13, 13)}px,${clamp(b, -13, 13)}px)`;
+  let sx = 0, sy = 0;
+  el.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null) return; audio.start(); el.setPointerCapture(e.pointerId); id = e.pointerId; x = sx = e.clientX; y = sy = e.clientY; far = 0; cam.vYaw = cam.vPitch = 0; });
+  el.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const dx = e.clientX - x, dy = e.clientY - y; far += Math.hypot(dx, dy); x = e.clientX; y = e.clientY; if (far > 6) { cam.turn = null; orbit(dx * 1.5, dy * 1.5); dot((x - sx) * .3, (y - sy) * .3); } });
+  const end = e => { if (e.pointerId !== id) return; id = null; dot(0, 0); if (far <= 6 && e.type === 'pointerup') { topView(); audio.soft(); } }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+
+const busy = () => !$('slots').hidden || title.on || !$('maker').hidden || !$('keys').hidden || !$('result').hidden;
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(); if (asking) return askedKey(e, k);
+  if (k === 'escape' && !$('keys').hidden) return closeKeys(); if (k === 'escape' && !$('menu').hidden) return closeMenu();
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' || busy()) return;
+  if (e.ctrlKey || e.metaKey) { if (k === 'z') { e.preventDefault(); undo(); } return; } if (e.altKey) return;
+  if (k === 'shift') return keys.add(k); if (k.startsWith('arrow')) { if (e.target.type === 'range') return; e.preventDefault(); return keys.add(k); }
+  if (k === 'escape') { if (photo.on) return; if (walk.on) return tool ? $('dress').click() : endWalk(); return tool ? setTool(tool) : select(null); }
+  if ((k === 'delete' || k === 'backspace') && !photo.on) { if (selected) { remove(selected); select(null); audio.erase(); settle(); snapshot(); } return; }
+  const a = ACTIONS.find(q => keyOf(q) === k); if (a?.hold) { downs.set(e.code, a.id); return keys.add(a.id); }
+  if (!a) { if (k === ' ' && e.target.tagName !== 'BUTTON') keys.add(k); return; }
+  if (e.repeat && !/^[.,]$/.test(a.id) || photo.on || walk.on && a.build || e.target.tagName === 'BUTTON' && /^( |enter)$/.test(k)) return; e.preventDefault(); a.run();
+});
+addEventListener('keyup', e => { keys.delete(e.key.toLowerCase()); keys.delete(downs.get(e.code)); downs.delete(e.code); }); addEventListener('blur', () => { keys.clear(); downs.clear(); });
+addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(); });   // tras un clic, Espacio e Intro vuelven a ser del juego
+
+/* ── Elegir los controles ── */
+function drawControls() {
+  const pc = ctl.mode === 'pc'; document.body.classList.toggle('touch', !pc); document.body.classList.toggle('panning', ctl.drag === 'pan');
+  for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === ctl.mode); for (const b of $('dragging').children) b.setAttribute('aria-pressed', b.dataset.v === ctl.drag);
+  $('speed').value = Math.log2(ctl.speed); $('flip').setAttribute('aria-pressed', ctl.flip); $('dragname').textContent = pc ? 'Arrastrar sin herramienta y con el botón derecho' : 'Un dedo sin herramienta'; $('openkeys').hidden = !pc;
+  $('controlshelp').textContent = pc ? 'La rueda acerca hacia el ratón y con Mayús gira. Con el botón central o Espacio haces el otro movimiento.' : 'Dos dedos mueven, acercan y giran la isla. Al construir sale un mando para girar con el pulgar: tócalo para ver desde arriba.';
+}
+const setControls = c => { Object.assign(ctl, c); keepControls(); drawControls(); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; setControls({ mode: b.dataset.m }); audio.start(); audio.soft(); if ($('menu').hidden) hint(HINTS.null); });
+$('dragging').onclick = e => { const b = e.target.closest('button'); if (b) { setControls({ drag: b.dataset.v }); audio.soft(); } };
+$('speed').oninput = e => setControls({ speed: 2 ** +e.target.value }); $('flip').onclick = () => { setControls({ flip: !ctl.flip }); audio.soft(); };
+
+/* ── Lista de atajos: se pulsa una tecla de la lista y luego la nueva ── */
+let asking = null;
+function drawKeys() {
+  const L = $('keylist'); L.textContent = ''; for (const [title, list] of [['Cámara', ACTIONS.slice(0, 13)], ['Construir', ACTIONS.slice(13, 22)], ['Lo demás', ACTIONS.slice(22)]]) {
+    const s = document.createElement('section'), h = document.createElement('h3'); h.textContent = title; s.append(h);
+    for (const a of list) { const r = document.createElement('div'), n = document.createElement('span'), b = document.createElement('button'); n.textContent = a.name; b.textContent = asking === a ? 'Pulsa una tecla' : keyName(keyOf(a)); b.setAttribute('aria-label', `${a.name}: ${b.textContent}. Cambiar`); b.classList.toggle('ask', asking === a); b.onclick = () => { asking = asking === a ? null : a; drawKeys(); }; r.append(n, b); s.append(r); }
+    L.append(s);
+  }
+}
+function askedKey(e, k) {
+  e.preventDefault(); if (/^(shift|control|alt|altgraph|meta|dead|capslock)$/.test(k)) return; const a = asking; asking = null;
+  if (k !== 'escape') { if (/^(arrow|f\d|delete|backspace)/.test(k) || k === ' ') { hint('Esa tecla ya tiene un uso fijo. Elige otra.', 3000); asking = a; } else { const b = ACTIONS.find(q => q !== a && keyOf(q) === k), old = keyOf(a); if (b) ctl.keys[b.id] = old; ctl.keys[a.id] = k; keepControls(); audio.soft(); } }
+  drawKeys();
+}
+function openKeys() { closeMenu(); keys.clear(); asking = null; drawKeys(); $('keys').hidden = false; $('keys').scrollTop = 0; }
+function closeKeys() { asking = null; $('keys').hidden = true; }
+$('openkeys').onclick = openKeys; $('keysout').onclick = closeKeys; $('keysreset').onclick = () => { ctl.keys = {}; asking = null; keepControls(); drawKeys(); audio.soft(); };
+drawControls();
 
 /* ═══════════ 23b. PASEAR A PIE ═══════════ */
 const EYE = .9, BODY = .13, walk = { on: false, x: 0, z: 0, y: 0, yaw: 0, look: 0, turn: 0, tilt: 0, vx: 0, vz: 0, home: null, lv: 0, step: 0, stick: null, eye: null, fov: 62 };
@@ -6621,7 +6722,7 @@ function startWalk(home) {
   else { walk.yaw = cam.yaw; let best = null; for (let i = 0; i < 260 && !best; i++) { const r = Math.sqrt(i) * .45, a = i * 2.4, u = cam.x + Math.cos(a) * r, v = cam.z + Math.sin(a) * r; if (!inBuilding(u, v, .4) && canStand(u, v)) best = [u, v]; } if (!best) return hint('Acerca la vista a un sitio de tierra firme para pasear.'); [x, z] = best; }
   if (tool) setTool(tool); select(null); Object.assign(walk, { on: true, x, z, look: .02, turn: 0, tilt: 0, vx: 0, vz: 0, stick: null, eye: null, back: [cam.dist, cam.pitch] }); walk.y = floorAt(x, z);
   cam.x = x; cam.z = z; cam.dist = cam.goal = 13; cam.fly = null; setLens(true); needPools = true; document.body.classList.add('walking'); $('walkbar').hidden = false; closeMenu();
-  hint(isTouch ? 'Arrastra a la izquierda para andar y a la derecha para mirar.' : 'WASD para andar, arrastra para mirar.', 6000); doors(true);
+  hint(ctl.mode === 'touch' ? 'Arrastra a la izquierda para andar y a la derecha para mirar.' : 'WASD para andar, arrastra para mirar.', 6000); doors(true);
 }
 /** Tras deshacer, el edificio en el que estás puede ser otro objeto (o ya no estar). */
 function rehome() {
@@ -7163,7 +7264,7 @@ function place() {
   for (const b of SIDE) (kept(b) ? $('top') : groupOf(b)).append(b); for (const b of BAR) (kept(b) ? $('tools') : $('menubar')).append(b);
   for (const b of [...SIDE, ...BAR]) b.classList.toggle('kept', picking && pins.has(pinId(b)));
   $('menu').classList.toggle('picking', picking); $('pick').textContent = picking ? 'Listo' : 'Elegir botones'; $('menuhelp').hidden = !picking; $('clear').hidden = picking;
-  for (const s of $('menu').querySelectorAll('section')) if (s.id !== 'look') s.hidden = (s.contains($('menubar')) && (walk.on || locked())) || ![...s.lastElementChild.children].some(b => !b.hidden && getComputedStyle(b).display !== 'none');   // sin apartados vacíos
+  for (const s of $('menu').querySelectorAll('section')) if (s.id !== 'look' && s.id !== 'controls') s.hidden = (s.contains($('menubar')) && (walk.on || locked())) || ![...s.lastElementChild.children].some(b => !b.hidden && getComputedStyle(b).display !== 'none');   // sin apartados vacíos
 }
 function drawLevels() { const l = perf.auto ? -1 : perf.level > 4 ? LOWEST : perf.level && 2; for (const b of $('levels').children) b.setAttribute('aria-pressed', +b.dataset.l === l); }
 $('levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; const l = +b.dataset.l; perf.auto = l < 0; setLevel(l < 0 ? perf.base : l); drawLevels(); audio.soft(); };
