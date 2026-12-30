@@ -39,3 +39,4 @@ label{display:grid;gap:4px}input[type=range]{width:100%;height:32px;accent-color
 @media(max-width:480px){.arriba{gap:14px}.dato span{display:none}.dato.salvo span,.dato:nth-child(2) span{display:inline;font-size:16px}.dato{gap:5px}.dato b{font-size:26px}nav button{flex:1 1 40%;padding:8px 10px}#sub{bottom:30%}}
 @media(prefers-reduced-motion:reduce){#aviso,#sub{transition:none}}
 @media(orientation:portrait){#menu{background:linear-gradient(0deg,#050706 12%,#050706b0 45%,#05070600 72%)}}
+ol{margin:0;padding-left:1.3em;display:grid;gap:8px}.boton{display:grid;place-items:center;min-height:48px;background:#2c3732;color:var(--hueso);font:600 22px "Barlow Condensed","Arial Narrow",sans-serif;text-decoration:none;border-radius:3px}dialog button{overflow-wrap:anywhere}

@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#050706"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="estilo.css">
+<script>/* Chrome puede ofrecer la instalación antes de que cargue el juego: se guarda aquí para no perderla */
+window.pideInstalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.pideInstalar=e})</script>
 </head>
 <body>
 <canvas id="escena"></canvas>
@@ -61,6 +63,9 @@
   <label>Calidad gráfica<select id="ajCal"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
   <label class="chk"><input type="checkbox" id="ajSuave">Sustos suaves, con menos ruido y sin sacudidas</label>
   <p id="ajNota" role="status"></p><button class="pri" data-cierra>Listo</button></dialog>
+<dialog id="dInstalar" aria-labelledby="tIns"><h2 id="tIns">Instalar la app</h2>
+  <p id="insTxt"></p><ol id="insPasos"></ol>
+  <a id="insChrome" class="boton" hidden>Abrir en Chrome</a><button id="insCopia">Copiar el enlace</button><button class="pri" data-cierra>Cerrar</button></dialog>
 <script type="module" src="src/juego.js"></script>
 </body>
 </html>
