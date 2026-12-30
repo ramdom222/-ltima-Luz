@@ -36,30 +36,42 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #cats button{flex:none;height:40px;padding:0 12px;border-radius:20px;font-size:14px;background:#4a354099;color:var(--paper)}#cats [aria-pressed=true]{background:var(--accent)}
 #dyes{gap:2px}#dyes button{flex:none;width:40px;height:40px;border-radius:50%;border:5px solid transparent;background-clip:padding-box!important;box-sizing:border-box}#dyes [aria-pressed=true]{border-color:var(--paper);border-width:3px}
 #walkbar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}#walkbar button{pointer-events:auto;height:48px;padding:0 18px;border-radius:24px;background:var(--paper);box-shadow:0 4px 14px #5b2f3a38;font-size:15px}#walkbar [aria-pressed=true],#up,#down{background:var(--accent);color:#fff}
-.walking #tools,.walking #share,.walking #fresh,.walking #home,.walking #walk{display:none}
+.walking #tools,.walking #menubar,.walking #share,.walking #islands,.walking #home,.walking #walk,.walking #camera,.walking #pick,.walking #clear{display:none}
 #stick{position:fixed;left:-56px;top:-56px;width:112px;height:112px;border-radius:50%;border:2px solid #fff6e9a0;background:#fff6e92b;pointer-events:none}#stick i{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#fff6e9d9}
 #hint{max-width:min(90vw,440px);text-align:center;font-size:15px;color:#fff;text-shadow:0 1px 6px #4a2338d0,0 0 3px #4a233890;opacity:0;transition:opacity .5s;text-wrap:balance}
 #hint.on{opacity:1}
 #top{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;flex-direction:column;gap:10px}
 #top .round{width:46px;height:46px;background:#fff6e9d9}
 #top svg{width:23px;height:23px}
-#top button:disabled{opacity:.45;cursor:default}
+#top button:disabled,#menu button:disabled{opacity:.45;cursor:default}#top span{display:none}
+#menu{width:min(300px,calc(100vw - 80px))}#menuside,#menubar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#menuside:empty,#menubar:empty{display:none}
+#menu [data-pin],#menu [data-tool]{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;width:auto;height:70px;border-radius:16px;font-size:13px;background:#f0dfc8;box-shadow:none}#menu [data-tool] .round{width:28px;height:28px;background:none;box-shadow:none}#menu .picking{opacity:1}
+#menu.picking [data-pin],#menu.picking [data-tool]{opacity:.55}#menu.picking .kept{opacity:1;background:var(--accent);color:#fff}
+#show{display:none;position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;opacity:.55}.bare #show{display:grid}.bare #top,.bare #tools,.bare #hint{display:none}
+#slots{position:fixed;inset:0;z-index:5;overflow-y:auto;touch-action:pan-y;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));background:#f0d9c0;display:flex;flex-direction:column;align-items:center;gap:10px}#slots h2{margin:0;font-size:22px}#slots>p{margin:0;text-align:center}
+#slotlist{display:grid;gap:10px;width:min(100%,900px);grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.slot{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;padding:10px;border-radius:18px;background:var(--paper)}.slot.now{outline:3px solid var(--accent)}
+.slot.empty{grid-template-columns:1fr auto}.empty .pic{display:none}.empty .acts{grid-column:auto}.saving #tools,.saving #pins,.saving #top,.saving #visit,.saving #install{display:none}.saving #bottom{z-index:6}.saving #hint.on{padding:12px 18px;border-radius:18px;background:var(--ink)}
+.pic{height:72px;border-radius:12px;background:#e6d2b6 center/cover}.info{min-width:0;display:grid;align-content:center;gap:2px;font-size:13px}.info input{width:100%;height:40px;border:0;padding:0;font:inherit;font-size:17px;background:none;color:inherit;-webkit-user-select:text;user-select:text}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.acts b{padding:0 8px;color:var(--accent)}#slots button{height:44px;padding:0 16px;border-radius:22px;background:#f0dfc8;touch-action:pan-y}#slots .main,#slots #slotsout{background:var(--accent);color:#fff}#slotsout{flex:none}
 #sound[aria-pressed=false] .wave{display:none}#sound[aria-pressed=true] .off{display:none}
 #handles{position:fixed;left:0;top:0;display:flex;gap:8px;align-items:center;will-change:transform}
 #handles .round{width:46px;height:46px}#handles #height{width:56px;height:56px;background:var(--accent);color:#fff;cursor:ns-resize}#move{cursor:move}
 .card{position:fixed;right:68px;top:max(12px,env(safe-area-inset-top));padding:14px;border-radius:20px;background:var(--paper);box-shadow:0 8px 26px #5b2f3a45;display:grid;gap:8px;width:230px}
-.card p{margin:0 4px 4px}.card button{height:44px;border-radius:22px;background:#f0dfc8}.card .main,#ask button:first-of-type{background:var(--accent);color:#fff}
+.card p{margin:0 4px 4px}.card button{height:44px;border-radius:22px;background:#f0dfc8}.card .main{background:var(--accent);color:#fff}
 #link{height:44px;border:0;border-radius:12px;padding:0 12px;font-size:16px;background:#f0dfc8;color:inherit;-webkit-user-select:text;user-select:text}
 #visit{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));max-width:min(300px,calc(100vw - 84px));padding:14px;border-radius:20px;background:var(--paper);box-shadow:0 8px 26px #5b2f3a45}
-#visit p{margin:0 2px 10px}#visit div{display:flex;flex-wrap:wrap;gap:8px}#visit button{height:44px;padding:0 16px;border-radius:22px;background:#f0dfc8}#visit #keep{background:var(--accent);color:#fff}
-.shooting #tools,.shooting #chips,.shooting #cats,.shooting #dyes,.shooting #walkbar,.shooting #visit,.shooting #install,.shooting #top button:not(#hour){display:none!important}
+#visit p{margin:0 2px 10px}#visit div{display:flex;flex-wrap:wrap;gap:8px}#visit button{height:44px;padding:0 16px;border-radius:22px;background:#f0dfc8}#visit #keep,#visit #give-back{background:var(--accent);color:#fff}#visit.slim{padding:6px 6px 6px 14px;display:flex;align-items:center;gap:10px;border-radius:26px}#visit.slim p{margin:0}
+.locked #tools,.locked #menubar,.locked #undo,.locked #dress{display:none}.noting #scene{cursor:crosshair}
+.card .small{font-size:12px;font-weight:500}#note,#give{z-index:2}#note textarea,#note input{width:100%;border:0;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#f0dfc8;color:inherit;resize:none;-webkit-user-select:text;user-select:text}#noteby{font-size:13px;opacity:.75}#notetext{overflow-wrap:anywhere;max-height:40vh;overflow:auto;font-size:16px}
+#pins button{position:fixed;left:-17px;top:-42px;width:34px;height:34px;border-radius:17px 17px 17px 4px;background:var(--paper);color:var(--accent);border:2px solid var(--accent);font-size:15px;box-shadow:0 3px 8px #5b2f3a55}#pins button::after{content:"";position:absolute;inset:-7px}.shooting #pins,.bare #pins,.shooting #note{display:none}
+.shooting #tools,.shooting #chips,.shooting #cats,.shooting #dyes,.shooting #walkbar,.shooting #visit,.shooting #install,.shooting #top{display:none!important}
 .shooting #bottom{bottom:auto;top:16px}
 #photo{position:fixed;left:0;right:0;bottom:0;padding:10px 0 max(14px,env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;background:linear-gradient(#4a354000,#4a3540a6 40%)}
 #photoset,#phototabs,#frames{display:flex;gap:6px;align-items:center;max-width:100vw;overflow-x:auto;scrollbar-width:none;padding:0 14px;min-height:44px}
 #photo button,#result button{flex:none;height:44px;padding:0 15px;border-radius:22px;background:#fff6e9e6}#photoset button,#phototabs button,#frames button{touch-action:pan-x}
 #photo [aria-pressed=true]{background:var(--accent);color:#fff}#result [aria-pressed=true]{background:var(--ink);color:var(--paper)}#phototabs button{background:none;color:#fff;height:40px;padding:0 10px}#phototabs [aria-pressed=true]{background:var(--accent)}
 #photoset input{width:min(56vw,340px);height:44px;margin:0;accent-color:var(--accent);touch-action:none}
-#photogo{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}#photogo #photoout{justify-self:start}#photo #shoot{width:68px;height:68px;padding:0;border-radius:50%;background:#fff;border:5px solid var(--accent);box-shadow:0 0 0 4px #fff}#shoot:active{transform:scale(.92)}
+#photogo{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}#photogo #photoout{justify-self:start}#photogo #photohour{justify-self:end}#photo #shoot{width:68px;height:68px;padding:0;border-radius:50%;background:#fff;border:5px solid var(--accent);box-shadow:0 0 0 4px #fff}#shoot:active{transform:scale(.92)}
 #crop{position:fixed;pointer-events:none;border:2px solid #fff;box-shadow:0 0 0 200vmax #2f222a8c}
 #focus{position:fixed;left:-30px;top:-30px;width:60px;height:60px;border:2px solid #fff;border-radius:14px;opacity:0;pointer-events:none}#focus.on{animation:seen 1.1s}@keyframes seen{0%,60%{opacity:1}to{opacity:0}}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.on{animation:flash .45s}@keyframes flash{from{opacity:.95}to{opacity:0}}
@@ -70,7 +82,7 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 [hidden]{display:none!important}
 #fail{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:17px;background:#f3c6a5}
 @media(max-width:410px){#tools{gap:6px}#tools .round{width:52px;height:52px}#handles{gap:6px}}
-@media(max-height:560px) and (orientation:landscape){#photo{left:auto;width:min(46vw,380px);top:0;align-content:center;background:#4a3540a6}#photoset,#phototabs{max-width:100%}.shooting #top{right:auto;left:12px}}
+@media(max-height:560px) and (orientation:landscape){#photo{left:auto;width:min(46vw,380px);top:0;align-content:center;background:#4a3540a6}#photoset,#phototabs{max-width:100%}}
 @media(max-height:480px){#tools .round{width:48px;height:48px}#tools button{font-size:0;gap:0}#top{flex-direction:row}.card{top:68px;right:12px;max-height:calc(100vh - 80px);overflow:auto}#bottom{gap:7px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #top{right:max(12px,env(safe-area-inset-right))}
@@ -91,28 +103,30 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   <button id="trash" class="round" aria-label="Quitar"><svg viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5"/></svg></button>
 </div>
 <div id="top">
-  <button id="hour" class="round"><svg viewBox="0 0 24 24"></svg></button>
-  <button id="walk" class="round" aria-label="Pasear por la isla"><svg viewBox="0 0 24 24"><circle cx="13" cy="4.500" r="1.800"/><path d="M12.500 9 9 11v3.500M12.500 9l1.500 5-3 2.500L9.500 21M12.500 9l2 2.500 3 .800M14 14l2 3 .500 4"/></svg></button>
-  <button id="camera" class="round" aria-label="Hacer una foto"><svg viewBox="0 0 24 24"><path d="M3.500 8.500a2 2 0 0 1 2-2H8l1.500-2.300h5L16 6.500h2.500a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.800" r="3.600"/></svg></button>
-  <button id="undo" class="round" aria-label="Deshacer" disabled><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/></svg></button>
-  <button id="sound" class="round" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
-  <button id="home" class="round" aria-label="Volver al claro central" hidden><svg viewBox="0 0 24 24"><path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button>
-  <button id="share" class="round" aria-label="Compartir y copias de tu isla"><svg viewBox="0 0 24 24"><path d="M12 15V3.500M7.800 7.500 12 3.500l4.200 4M6.500 11H5v9.500h14V11h-1.500"/></svg></button>
-  <button id="fresh" class="round" aria-label="Isla nueva"><svg viewBox="0 0 24 24"><path d="M3.500 11.500c2-2.500 5-3.500 8.500-3.500s6.500 1 8.500 3.500c-2 1-3 4-5 5.500-1.500 1.200-2 3-3.500 4-1.500-1-2-2.800-3.500-4-2-1.500-3-4.500-5-5.500zM12 8V3M9.800 5.200h4.400"/></svg></button>
+  <button id="more" class="round" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button id="undo" class="round" data-pin aria-label="Deshacer" disabled><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/></svg><span>Deshacer</span></button>
+  <button id="walk" class="round" data-pin aria-label="Pasear por la isla"><svg viewBox="0 0 24 24"><circle cx="13" cy="4.500" r="1.800"/><path d="M12.500 9 9 11v3.500M12.500 9l1.500 5-3 2.500L9.500 21M12.500 9l2 2.500 3 .800M14 14l2 3 .500 4"/></svg><span>Pasear</span></button>
+  <button id="camera" class="round" data-pin aria-label="Hacer una foto"><svg viewBox="0 0 24 24"><path d="M3.500 8.500a2 2 0 0 1 2-2H8l1.500-2.300h5L16 6.500h2.500a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.800" r="3.600"/></svg><span>Foto</span></button>
+  <button id="hour" class="round" data-pin><svg viewBox="0 0 24 24"></svg><span>Hora</span></button>
+  <button id="islands" class="round" data-pin aria-label="Partidas guardadas"><svg viewBox="0 0 24 24"><path d="M4 6.500h6l2 2.500h8v10H4zM8 14h8"/></svg><span>Partidas</span></button>
+  <button id="share" class="round" data-pin aria-label="Compartir y copias de tu isla"><svg viewBox="0 0 24 24"><path d="M12 15V3.500M7.800 7.500 12 3.500l4.200 4M6.500 11H5v9.500h14V11h-1.500"/></svg><span>Compartir</span></button>
+  <button id="comment" class="round" data-pin aria-label="Dejar un comentario"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8.500L7 20v-4H4zM8 9.500h8M8 12.500h5"/></svg><span>Comentar</span></button>
+  <button id="sound" class="round" data-pin aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5M21 9.500l-5 5"/></svg><span>Sonido</span></button>
+  <button id="home" class="round" data-pin aria-label="Volver al claro central" hidden><svg viewBox="0 0 24 24"><path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg><span>Al centro</span></button>
 </div>
-<div id="mine" class="card" hidden>
-  <p>Tu isla</p>
-  <button id="send" class="main">Compartir con un enlace</button>
-  <button id="copy">Guardar una copia</button>
-  <button id="open">Abrir una copia</button>
-  <button id="prev" hidden>Recuperar la anterior</button>
-  <button id="shut">Cerrar</button>
-  <input id="file" type="file" accept=".json,application/json" hidden>
+<button id="show" class="round" aria-label="Volver a mostrar los botones"><svg viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<div id="menu" class="card" hidden>
+  <p id="menuhelp" hidden>Marca los botones que quieres ver siempre. Los demás se quedan en este menú.</p>
+  <div id="menuside"></div><div id="menubar"></div>
+  <button id="pick">Elegir botones</button><button id="clear">Esconder todos los botones</button><button id="menuout">Cerrar</button>
 </div>
-<div id="linkbox" class="card" hidden><p>Copia este enlace</p><input id="link" readonly aria-label="Enlace de tu isla"></div>
-<div id="visit" hidden><p>Estás visitando una isla compartida</p><div><button id="keep">Quedármela</button><button id="back">Volver a la mía</button></div></div>
+<div id="slots" hidden><h2>Tus partidas</h2><p>Se guardan solas en este dispositivo. Toca un nombre para cambiarlo.</p><div id="slotlist"></div><button id="slotsout">Volver al juego</button></div>
 <button id="install" hidden>Instalar en el móvil</button>
-<div id="ask" class="card" hidden><p>¿Empezar otra isla?</p><button data-do="empty">Isla nueva y vacía</button><button data-do="demo">Isla de ejemplo</button><button data-do="no">Seguir aquí</button></div>
+<div id="linkbox" class="card" hidden><p>Copia este enlace</p><input id="link" readonly aria-label="Enlace de tu isla"></div>
+<div id="visit" hidden><p id="visittext"></p><div><button id="give-back">Devolver</button><button id="keep">Quedármela</button><button id="back">Volver a la mía</button></div></div>
+<div id="give" class="card" hidden><p>¿Qué podrá hacer quien reciba tu isla?</p><button data-p="1">Solo verla</button><button data-p="2">Verla y comentar</button><button data-p="3">Editarla</button><p class="small">Recibe un enlace con la isla dentro. Lo que haga no cambia la tuya: te lo devuelve con otro enlace.</p><button>Cancelar</button></div>
+<div id="pins"></div>
+<div id="note" class="card" hidden><p id="noteby"></p><p id="notetext"></p><textarea id="notein" maxlength="280" rows="3" placeholder="Escribe tu comentario" aria-label="Comentario"></textarea><input id="notename" maxlength="20" placeholder="Tu nombre" aria-label="Tu nombre"><button id="noteok" class="main">Dejar comentario</button><button id="notedel">Borrar</button><button id="noteout">Cerrar</button></div>
 <div id="bottom">
   <div id="hint" role="status"></div>
   <div id="dyes" hidden></div>
@@ -135,7 +149,7 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 <div id="photo" hidden>
   <div id="photoset"></div>
   <div id="phototabs"></div>
-  <div id="photogo"><button id="photoout">Salir</button><button id="shoot" aria-label="Hacer la foto"></button></div>
+  <div id="photogo"><button id="photoout">Salir</button><button id="shoot" aria-label="Hacer la foto"></button><button id="photohour">Hora</button></div>
 </div>
 <div id="result" hidden>
   <img id="shot" alt="Tu foto">
@@ -5650,7 +5664,11 @@ function hits(o, p, g) {
 }
 
 /* ═══════════ 18. ESTADO, DESHACER Y GUARDADO ═══════════ */
-const SAVE = 'isla-mansa-v2', OLD_SAVE = 'isla-mansa-v1';
+const SAVE = 'isla-mansa-v2', OLD_SAVE = 'isla-mansa-v1', INDEX = 'isla-mansa-ranuras', SLOTS = 8;
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch { return false; } }, drop(k) { try { localStorage.removeItem(k); } catch { /* sin almacenamiento */ } } };
+/** Índice de partidas: cuál está abierta y el nombre, la fecha y la miniatura de cada una. La ranura 1 usa la clave de siempre. */
+const book = { cur: 0, slots: Array(SLOTS).fill(null) }, slotKey = i => i ? `${SAVE}-${i + 1}` : SAVE;
+{ const b = store.get(INDEX); if (b && Array.isArray(b.slots)) { book.slots = book.slots.map((_, i) => b.slots[i] || null); book.cur = clamp(b.cur | 0, 0, SLOTS - 1); } }
 const plain = o => Object.fromEntries(Object.entries(o).filter(([k]) => k[0] !== '_'));
 let history = [];                                        // cada paso guarda objetos, relieve excavado y naturaleza borrada
 const state = () => ({ o: JSON.stringify(objs.map(plain)), d: new Map(digs), g: [...gone], seed: worldSeed });
@@ -5667,23 +5685,22 @@ function restore(s) {
   for (const o of objs) if (o.t === 'deco' && o.h && dirty.has(hostOf(o))) dirty.add(o);
   settle(); if (walk.on) rehome();
 }
-function undo() { if (live || history.length < 2) return; history.pop(); restore(history[history.length - 1]); $('undo').disabled = history.length < 2; audio.soft(); save(); }
+function undo() { if (locked() || live || history.length < 2) return; history.pop(); restore(history[history.length - 1]); $('undo').disabled = history.length < 2; audio.soft(); save(); }
 /** Lo excavado se guarda como pares [repeticiones, profundidad]. */
 function pack(D) { const out = []; let run = 0, v = 0; for (let k = 0; k < D.length; k++) { const q = Math.round(D[k] * 40); if (q === v) run++; else { out.push(run, v); v = q; run = 1; } } out.push(run, v); return out; }
 function unpack(a, n) { const D = new Float32Array(n); for (let i = 0, k = 0; i < a.length; i += 2) { D.fill(a[i + 1] / 40, k, k + a[i]); k += a[i]; } return D; }
-let visiting = false;                                    // viendo la isla de otra persona: no se guarda encima de la tuya
-const serialize = () => JSON.stringify({ o: objs.map(plain), d: [...digs].map(([k, D]) => [k, pack(D)]), g: [...gone], seed: worldSeed, hour, cam: [cam.x, cam.z, cam.yaw].map(v => +v.toFixed(2)) });
-function save() { if (visiting) return; try { localStorage.setItem(SAVE, serialize()); } catch { /* sin almacenamiento: se juega igual */ } }
+let notes = [], visiting = false;                                    // viendo la isla de otra persona: no se guarda encima de la tuya
+const serialize = () => JSON.stringify({ o: objs.map(plain), d: [...digs].map(([k, D]) => [k, pack(D)]), g: [...gone], seed: worldSeed, hour, cam: [cam.x, cam.z, cam.yaw].map(v => +v.toFixed(2)), ...(notes.length ? { m: notes } : {}) });
+function save() { if (visiting) return true; const s = book.slots[book.cur] ||= { name: `Isla ${book.cur + 1}` }; s.at = Date.now(); s.n = objs.filter(o => STRUCT[o.t]).length; s.d = objs.filter(o => o.t === 'deco').length; return store.set(slotKey(book.cur), serialize()) && store.set(INDEX, book); }
 function load() {
-  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   try {
-    const s = read(SAVE);
-    if (s?.o) { digs = new Map(s.d.map(([k, a]) => [k, unpack(a, CN * CN)])); gone = new Set(s.g); objs = s.o; hour = HOURS[s.hour] ? s.hour : 1; worldSeed = s.seed; [cam.x, cam.z, cam.yaw] = s.cam; return true; }
-    const v = read(OLD_SAVE); if (!v?.o?.length) return false;   // partida de la isla pequeña: se coloca tal cual en el claro central
+    const s = store.get(slotKey(book.cur));
+    if (s?.o) { digs = new Map(s.d.map(([k, a]) => [k, unpack(a, CN * CN)])); gone = new Set(s.g); objs = s.o; hour = HOURS[s.hour] ? s.hour : 1; worldSeed = s.seed; [cam.x, cam.z, cam.yaw] = s.cam; notes = s.m || []; return true; }
+    const v = !book.cur && store.get(OLD_SAVE); if (!v?.o?.length) return false;   // partida de la isla pequeña: se coloca tal cual en el claro central
     const D = unpack(v.h, 257 * 257);
     for (let j = 0; j < 257; j++) for (let i = 0; i < 257; i++) { const q = -D[j * 257 + i]; if (!q) continue; const gi = i - 128, gj = j - 128, ci = Math.floor(gi / CN), cj = Math.floor(gj / CN), k = ckey(ci, cj); if (!digs.has(k)) digs.set(k, new Float32Array(CN * CN)); digs.get(k)[(gj - cj * CN) * CN + gi - ci * CN] = q; }
     objs = v.o; hour = HOURS[v.hour] ? v.hour : 1; return true;
-  } catch { digs = new Map(); gone = new Set(); objs = []; return false; }
+  } catch (e) { console.warn(e); digs = new Map(); gone = new Set(); objs = []; return false; }
 }
 
 /* ═══════════ 19. HERRAMIENTAS ═══════════ */
@@ -5700,10 +5717,11 @@ const seed = () => Math.random() * 1e6 | 0;
 let hintTimer;
 function hint(text, ms = 5200) { const h = $('hint'); h.textContent = text; h.classList.add('on'); clearTimeout(hintTimer); hintTimer = setTimeout(() => h.classList.remove('on'), ms); }
 function setTool(t) {
+  if (locked() && t !== tool) return; if (noting) setNoting(false);
   tool = tool === t ? null : t; select(null);
   document.querySelectorAll('#tools button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === tool));
   $('chips').innerHTML = (VARIANTS[tool] || []).map(([v, n]) => `<button data-v="${v}" aria-pressed="${variant[tool] === v}">${n}</button>`).join('');
-  if (tool !== 'deco') piece = null; refreshTray();
+  if (tool !== 'deco') piece = null; refreshTray(); place();
   canvas.style.cursor = tool ? 'crosshair' : 'grab'; hint(HINTS[tool]); audio.soft();
 }
 const newCurve = (t, x, z) => ({ t, seed: seed(), pts: [[x, z]], ...(t === 'wall' ? { h: last.wall } : { kind: variant.path }) });
@@ -5778,7 +5796,7 @@ function eraseAt(p) {
   for (const q of objs.filter(q => q.t === 'deco' && !q.h && DECO[q.k].on === 'p' && Math.hypot(q.x - p.x, q.z - p.z) < 2 && !objs.some(w => w.t === 'wall' && distToCurve(w, q.x, q.z, 1) < .5))) remove(q);   // lo que colgaba del trozo borrado
   settle();
 }
-function select(o) { selected = o; swatches(); const h = $('handles'); h.hidden = !o; ring.visible = !!o; if (!o) return; const d = o.t === 'deco'; $('roof').hidden = $('move').hidden = o.t === 'wall'; $('height').hidden = d; $('trash').hidden = !d; $('size').hidden = !d; $('roof').hidden ||= d; $('turn').hidden = !d || DECO[o.k].on === 'p'; $('enter').hidden = d || o.t === 'wall'; }
+function select(o) { if (locked()) o = null; selected = o; swatches(); const h = $('handles'); h.hidden = !o; ring.visible = !!o; if (!o) return; const d = o.t === 'deco'; $('roof').hidden = $('move').hidden = o.t === 'wall'; $('height').hidden = d; $('trash').hidden = !d; $('size').hidden = !d; $('roof').hidden ||= d; $('turn').hidden = !d || DECO[o.k].on === 'p'; $('enter').hidden = d || o.t === 'wall'; }
 
 /* Tiradores flotantes de la construcción seleccionada: altura, mover y tejado */
 const ring = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(97 * 3), 3)), new THREE.LineBasicMaterial({ color: '#fff6e4', transparent: true, opacity: .85, depthTest: false }));
@@ -5829,7 +5847,7 @@ function pointerEnd(e) {
   if (walk.on) return walkUp(e);
   if (!ptrs.delete(e.pointerId)) return;
   if (mode === 'tool' && !ptrs.size) { if (pendingMove) { moveStroke(...pendingMove); pendingMove = null; } const quiet = stroke && !stroke.moved; endStroke(); if (quiet && tapSheep && tool !== 'erase') petSheep(); }
-  if (mode === 'orbit' && stroke0 && Math.hypot(e.clientX - stroke0.x, e.clientY - stroke0.y) < 7) { const h = stroke0.p.hit; if (photo.on) focusAt(e.clientX, e.clientY); else if (tool === 'deco') decoTap(e.clientX, e.clientY); else if (tapSheep) petSheep(); else select(h && STRUCT[h.t] ? h : null); }
+  if (mode === 'orbit' && stroke0 && Math.hypot(e.clientX - stroke0.x, e.clientY - stroke0.y) < 7) { const h = stroke0.p.hit; if (photo.on) focusAt(e.clientX, e.clientY); else if (noting) noteAt(e.clientX, e.clientY); else if (tool === 'deco') decoTap(e.clientX, e.clientY); else if (tapSheep) petSheep(); else select(h && STRUCT[h.t] ? h : null); }
   stroke0 = null; if (!ptrs.size) mode = null; else mode = 'wait';
 }
 function petSheep() { tapSheep.hop = 1; tapSheep.goal = null; tapSheep.wait = 1.5; audio.baa(); }
@@ -5837,6 +5855,7 @@ canvas.addEventListener('pointerup', pointerEnd); canvas.addEventListener('point
 canvas.addEventListener('wheel', e => { e.preventDefault(); if (walk.on) return; zoom(Math.exp(clamp(e.deltaY, -90, 90) * .0016)); }, { passive: false });
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); return undo(); } if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !$('slots').hidden) return;
   if (photo.on && !/^(arrow.*|[wasdqet+\-])$/.test(k)) return;
   if (walk.on && k === 'escape') return tool ? $('dress').click() : endWalk();
   if (k === 'f') return openPhoto();
@@ -5855,13 +5874,6 @@ function toggleSound() { audio.start(); audio.mute(!audio.on); $('sound').setAtt
 $('tools').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { audio.start(); setTool(b.dataset.tool); } });
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.d) { const k = b.dataset.d; if (piece === k) piece = null; else { piece = k; hint(FACE(k), 2600); } select(null); refreshTray(); return audio.soft(); } if (b.dataset.f) return refinish(b.dataset.f); variant[tool] = b.dataset.v; select(null); $('chips').querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); audio.soft(); });
 $('hour').onclick = nextHour; $('sound').onclick = toggleSound; $('undo').onclick = () => { audio.start(); undo(); };
-$('fresh').onclick = () => { audio.start(); $('ask').hidden = !$('ask').hidden; };
-$('ask').addEventListener('click', e => {
-  const k = e.target.dataset.do; if (!k) return; $('ask').hidden = true; if (k === 'no') return;
-  if (visiting) endVisit(); else save(); stash();
-  select(null); digs = new Map(); ownDigs.clear(); gone = new Set(); cam.x = 0; cam.z = .8; cam.fly = null; if (k === 'empty') objs = nature(); else demo(); makeWorld(k === 'empty' ? seed() : 7); centerWindow(); for (const s of sheep) s.placed = false; touchAll(); snapshot(); audio.chime();
-  if (k === 'empty' && tool !== 'wall') setTool('wall');
-});
 handleDrag('height', (e, f) => { const before = selected.h; setHeight(selected, f.o.h + (f.y - e.clientY) * cam.dist * Math.tan(camera.fov * Math.PI / 360) * 2 / innerHeight * 1.1); if (selected.h !== before) audio.stone(); });
 $('height').addEventListener('keydown', e => { const d = { ArrowUp: .24, ArrowDown: -.24 }[e.key]; if (d && selected) { e.preventDefault(); e.stopPropagation(); setHeight(selected, selected.h + d); audio.stone(); snapshot(); } });
 handleDrag('move', e => { if (selected.t === 'deco') { const s = atFoot(selected.k, pickSurface(e.clientX, e.clientY + 60)); if (s && s.on === DECO[selected.k].on) { pending = grow(pending, boxOf(selected)); settleDeco(selected, s); touch(selected, false); } return; } const p = pick(e.clientX, e.clientY + 60, false), o = selected; if (!insideIsland(p.x, p.z, 1.6)) return; pending = grow(pending, boxOf(o)); o.x = p.x; o.z = p.z; touch(o); audio.soft(); });
@@ -5920,7 +5932,7 @@ function tick(now) {
   updateView(now, performance.now() + (frame < 8 ? 60 : isTouch ? 4 : 5));                         // tiempo máximo por fotograma para cargar mundo
   cloudSea.position.x = camera.position.x; cloudSea.position.z = camera.position.z;
   for (const i of islets) i.position.y = i.userData.y + Math.sin(U.uTime.value * .4 + i.position.x) * .5;
-  updateHandles(); audio.tick(); if (frame % 20 === 0) { $('home').hidden = walk.on || Math.hypot(cam.x, cam.z) < 45; if (frame % 600 === 0 && !live && !stroke) save(); }
+  updateHandles(); updateNotes(); audio.tick(); if (frame % 20 === 0) { $('home').hidden = walk.on || Math.hypot(cam.x, cam.z) < 45; if (frame % 600 === 0 && !live && !stroke) save(); }
   const px = innerHeight * ratio / Math.tan(camera.fov * Math.PI / 360) / 2; motes.material.uniforms.uPx.value = smokePts.material.uniforms.uPx.value = px;
   renderer.shadowMap.needsUpdate = now < shadowUntil || frame % 3 === 0;
   composer.render(dt); if (real < .5) measure(real);
@@ -5958,7 +5970,7 @@ function startWalk(home) {
   if (home) { const d = home._doors[0]; walk.yaw = Math.atan2(d.nx, d.nz); x = d.x - d.nx * (home._in + .3); z = d.z - d.nz * (home._in + .3); walk.home = home; walk.y = home._floor(0); }   // junto a la puerta, mirando hacia dentro
   else { walk.yaw = cam.yaw; let best = null; for (let i = 0; i < 260 && !best; i++) { const r = Math.sqrt(i) * .45, a = i * 2.4, u = cam.x + Math.cos(a) * r, v = cam.z + Math.sin(a) * r; if (!inBuilding(u, v, .4) && canStand(u, v)) best = [u, v]; } if (!best) return hint('Acerca la vista a un sitio de tierra firme para pasear.'); [x, z] = best; }
   if (tool) setTool(tool); select(null); Object.assign(walk, { on: true, x, z, look: .02, turn: 0, tilt: 0, vx: 0, vz: 0, stick: null, eye: null, back: [cam.dist, cam.pitch] }); walk.y = floorAt(x, z);
-  cam.x = x; cam.z = z; cam.dist = cam.goal = 13; cam.fly = null; setLens(true); document.body.classList.add('walking'); $('walkbar').hidden = false; $('mine').hidden = $('ask').hidden = true;
+  cam.x = x; cam.z = z; cam.dist = cam.goal = 13; cam.fly = null; setLens(true); document.body.classList.add('walking'); $('walkbar').hidden = false; $('menu').hidden = true;
   hint(isTouch ? 'Arrastra a la izquierda para andar y a la derecha para mirar.' : 'WASD para andar, arrastra para mirar.', 6000); doors(true);
 }
 /** Tras deshacer, el edificio en el que estás puede ser otro objeto (o ya no estar). */
@@ -6068,7 +6080,7 @@ function settleDeco(o, s) {
 }
 const FACE = k => ({ s: `«${DECO[k].name}» va en el suelo.`, p: `«${DECO[k].name}» va en una pared.` })[DECO[k].on];
 function decoTap(px, py) {
-  if (photo.on) return focusAt(px, py);
+  if (photo.on) return focusAt(px, py); if (noting) return noteAt(px, py); if (locked()) return;
   let s = pickSurface(px, py); const q = pickDeco(px, py, (s ? s.t : 30) + .25);
   if (walk.on && !tool) { if (q) { setTool('deco'); $('dress').setAttribute('aria-pressed', true); select(q); } return; }
   if (q && !(piece && DECO[q.k].flat && !DECO[piece].flat)) return select(q);
@@ -6103,7 +6115,7 @@ $('trash').onclick = () => { const o = selected; if (o?.t !== 'deco') return; re
    El enlace lleva la isla entera comprimida detrás de la #, así que no hace falta servidor ni cuenta.
    La copia en archivo guarda exactamente lo mismo que el guardado automático.                        */
 const APP_URL = 'https://ramdom222.github.io/-ltima-Luz/isla-mansa/', IS_APP = !!document.querySelector('link[rel=manifest]');
-const PREV = 'isla-mansa-anterior', KINDS = ['wall', 'path', 'round', 'square', 'house', 'deco'], cm = v => Math.round(v * 100);
+const KINDS = ['wall', 'path', 'round', 'square', 'house', 'deco'], cm = v => Math.round(v * 100);
 
 /* ── Datos ajenos: se comprueban antes de usarlos ── */
 const num = (v, a, b) => { if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('dato no válido'); return clamp(v, a, b); };
@@ -6167,54 +6179,133 @@ async function unsqueeze(code) {
   return new Blob(out).text();
 }
 
-/* ── Copia completa: el mismo formato que el guardado automático ── */
-const fullCopy = () => JSON.stringify({ juego: 'isla-mansa', ...JSON.parse(serialize()) });
-function readCopy(text) {
-  const s = JSON.parse(text); if (!Array.isArray(s?.d) || s.d.length > 500) throw new Error('no es una copia de Isla Mansa');
+/* ── Partidas guardadas ── */
+/** Comprueba una partida guardada antes de abrirla. */
+function readSlot(i) {
+  const s = store.get(slotKey(i)); if (!Array.isArray(s?.d) || s.d.length > 500) throw new Error('partida no válida');
   const d = new Map(s.d.map(([k, a]) => { let n = 0; for (let i = 0; i < a.length; i += 2) { n += num(a[i], 0, CN * CN); num(a[i + 1], -400, 400); } if (n > CN * CN) throw new Error('relieve no válido'); return [num(k, 0, 1e6) | 0, unpack(a, CN * CN)]; }));
-  return { o: cleanAll(s.o), d, g: cleanGone(s.g), seed: num(s.seed, 0, 4e9) | 0, hour: num(s.hour, 0, 2) | 0, cam: cleanCam(s.cam) };
+  return { o: cleanAll(s.o), d, g: cleanGone(s.g), seed: num(s.seed, 0, 4e9) | 0, hour: num(s.hour, 0, 2) | 0, cam: cleanCam(s.cam), m: cleanNotes(s.m) };
 }
 /** Pone una isla en pantalla. Todo se ha comprobado antes, así que si algo falla no se toca la actual. */
 function showIsland(s) {
   if (walk.on) endWalk(); if (tool) setTool(tool); cancelStroke(); select(null); dirty.clear(); objs = s.o; digs = s.d; ownDigs.clear(); gone = new Set(s.g); [cam.x, cam.z, cam.yaw] = s.cam; cam.fly = null; cam.vx = cam.vz = cam.vYaw = 0;
   makeWorld(s.seed); centerWindow(); touchAll(); for (const q of sheep) q.placed = false; if (s.hour !== hour) { setHour(s.hour); showHour(); }
-  history = [state()]; $('undo').disabled = true;
+  history = [state()]; $('undo').disabled = true; notes = s.m || []; drawNotes(); showRole();
 }
-/** Antes de sustituir tu isla se aparta una copia, por si te arrepientes. */
-function stash() { try { const s = localStorage.getItem(SAVE); if (s) localStorage.setItem(PREV, s); return true; } catch { return false; } }
-const own = () => { try { return localStorage.getItem(SAVE); } catch { return null; } };
+const freeSlot = () => book.slots.findIndex((s, i) => !s && !store.get(slotKey(i)));
+/** Miniatura de lo que se ve ahora. */
+function thumb() {
+  if (visiting || !book.slots[book.cur]) return; const c = document.createElement('canvas'), W = canvas.width, H = canvas.height, k = Math.min(W / 4, H / 3); c.width = 160; c.height = 120;
+  ring.visible = false; composer.render(0); c.getContext('2d').drawImage(canvas, (W - 4 * k) / 2, (H - 3 * k) / 2, 4 * k, 3 * k, 0, 0, 160, 120); ring.visible = !!selected; book.slots[book.cur].img = c.toDataURL('image/jpeg', .72);
+}
+function openSlot(i) {
+  try { const s = readSlot(i); if (visiting) endVisit(); else { thumb(); save(); } book.cur = i; showIsland(s); save(); audio.chime(); showSlots(false); hint(`Has abierto «${book.slots[i].name}».`, 3000); }
+  catch (e) { console.warn(e); hint('Esa partida no se puede abrir.', 5000); }
+}
+function newIsland(i, kind) {
+  if (visiting) endVisit(); else { thumb(); save(); } book.cur = i; book.slots[i] = null; digs = new Map(); gone = new Set(); if (kind === 'demo') demo(); else objs = nature();
+  showIsland({ o: objs, d: digs, g: [], seed: kind === 'demo' ? 7 : seed(), hour, cam: [0, .8, .42] }); if (!save()) hint('El móvil no tiene espacio para guardar esta partida.', 7000); audio.chime(); showSlots(false); if (kind !== 'demo') setTool('wall');
+}
+function eraseSlot(i) { store.drop(slotKey(i)); if (!i) store.drop(OLD_SAVE); book.slots[i] = null; store.set(INDEX, book); audio.erase(); drawSlots(); }
+let picked = -1;                                         // ranura vacía en la que se está eligiendo isla
+function drawSlots() {
+  const L = $('slotlist'), el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; }, button = (x, c, f) => { const b = el('button', c, x); b.onclick = f; return b; }; L.textContent = '';
+  book.slots.forEach((s, i) => {
+    const row = el('div', 'slot'), pic = el('div', 'pic'), info = el('div', 'info'), acts = el('div', 'acts'), open = i === book.cur && !visiting; if (open) row.classList.add('now'); if (!s) row.classList.add('empty');
+    if (s) {
+      if (s.img) pic.style.backgroundImage = `url(${s.img})`; const name = el('input'); name.value = s.name; name.maxLength = 24; name.setAttribute('aria-label', `Nombre de la partida ${i + 1}`); name.onchange = () => { s.name = name.value.trim() || `Isla ${i + 1}`; name.value = s.name; store.set(INDEX, book); };
+      info.append(name, el('span', '', `${new Date(s.at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}, ${s.n} ${s.n === 1 ? 'construcción' : 'construcciones'}, ${s.d} ${s.d === 1 ? 'adorno' : 'adornos'}`));
+      if (s.role) info.append(el('span', '', `Isla${s.by ? ` de ${s.by}` : ' de otra persona'}, puedes ${s.role === 3 ? 'editarla' : 'comentarla'}`)); if (open) acts.append(el('b', '', 'Abierta')); else { const del = button('Borrar', '', () => { if (del.dataset.sure) return eraseSlot(i); del.dataset.sure = 1; del.textContent = '¿Seguro?'; }); acts.append(button('Abrir', 'main', () => openSlot(i)), del); }
+      const copy = freeSlot(); if (copy >= 0 && !visiting) acts.append(button('Duplicar', '', () => { if (open) { thumb(); save(); } const raw = store.get(slotKey(i)); if (raw && store.set(slotKey(copy), raw)) { book.slots[copy] = { ...s, id: undefined, name: `${s.name} (copia)`.slice(0, 24), at: Date.now() }; store.set(INDEX, book); audio.chime(); drawSlots(); } else { store.drop(slotKey(copy)); hint('El móvil no tiene espacio para otra partida.', 6000); } }));
+    } else if (picked === i) { info.append(el('span', '', '¿Cómo empiezas?')); acts.append(button('Isla vacía', 'main', () => newIsland(i, 'empty')), button('Isla de ejemplo', '', () => newIsland(i, 'demo'))); }
+    else { info.append(el('span', '', `Ranura ${i + 1}, vacía`)); acts.append(visiting ? button('Guardar aquí', 'main', () => keepIn(i)) : button('Nueva isla', '', () => { picked = i; drawSlots(); })); }
+    row.append(pic, info, acts); L.append(row);
+  });
+}
+function openSlots() { audio.start(); if (walk.on) endWalk(); if (tool) setTool(tool); select(null); picked = -1; thumb(); save(); drawSlots(); showSlots(true); }
+function showSlots(on) { $('slots').hidden = !on; document.body.classList.toggle('saving', on); if (on) $('slots').scrollTop = 0; }
+$('islands').onclick = openSlots; $('slotsout').onclick = () => showSlots(false);
+{ // la copia de seguridad de versiones anteriores pasa a ser una partida más
+  const old = store.get('isla-mansa-anterior'), i = freeSlot() === 0 ? 1 : freeSlot(); if (old?.o && i > 0 && store.set(slotKey(i), old)) { book.slots[i] = { name: 'Isla anterior', at: Date.now(), n: old.o.filter(o => STRUCT[o.t]).length, d: old.o.filter(o => o.t === 'deco').length }; if (store.set(INDEX, book)) store.drop('isla-mansa-anterior'); }
+}
 
+/* ── Enlaces con permiso: 1 ver · 2 comentar · 3 editar ── */
+let guest = null;                                        // isla ajena o devuelta que se mira sin guardar: { p, id, name, by, back }
+const code = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), v => 'abcdefghijkmnpqrstuvwxyz23456789'[v & 31]).join(''), text = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+const myName = () => text(store.get('isla-mansa-nombre'), 20), mineWith = id => book.slots.findIndex(s => s && !s.role && s.id && s.id === id), role = () => visiting ? guest?.p || 0 : book.slots[book.cur]?.role || 0;
+/** En una isla que solo se puede ver o comentar, las herramientas se retiran. */
+const locked = () => role() === 1 || role() === 2;
+function cleanShare(q) { if (!q) return null; const p = num(q.p, 1, 3) | 0, id = String(q.i); if (!/^[a-z0-9]{4,16}$/.test(id)) throw new Error('enlace no válido'); return { p, id, name: text(q.n, 24) || 'Isla compartida', by: text(q.b, 20), back: !!q.r }; }
 async function openShared() {
   const m = location.hash.match(/^#i=([\w-]+)$/); if (!m) return;
-  try { const s = fromCompact(JSON.parse(await unsqueeze(m[1]))); if (!visiting) save(); const mine = own(); visiting = true; showIsland(s); $('visit').hidden = false; $('back').textContent = mine ? 'Volver a la mía' : 'Empezar la mía'; $('mine').hidden = $('ask').hidden = true; }
-  catch (e) { console.warn(e); leaveHash(); hint('Ese enlace no se puede abrir: puede que haya llegado cortado.', 7000); }
+  try {
+    const raw = JSON.parse(await unsqueeze(m[1])), s = fromCompact(raw), q = cleanShare(raw.q), key = m[1].length + m[1].slice(-14); s.m = cleanNotes(raw.m); showSlots(false); $('menu').hidden = $('give').hidden = true;
+    if (!visiting) save();
+    if (q && q.p > 1 && !q.back && mineWith(q.id) < 0) {   // para comentar o editar se guarda como partida aparte, y así nada se pierde al salir
+      const old = book.slots.findIndex(x => x?.role && x.key === key); if (old >= 0) { visiting = false; guest = null; leaveHash(); return openSlot(old); }
+      const i = freeSlot(); if (i >= 0) { visiting = false; guest = null; leaveHash(); book.cur = i; book.slots[i] = { name: q.name, id: q.id, by: q.by, role: q.p, key }; showIsland(s); save(); audio.chime(); return hint(q.p === 3 ? 'Puedes cambiar esta isla. Al acabar, pulsa Devolver.' : 'Toca Comentar para dejar notas. Al acabar, pulsa Devolver.', 8000); }
+    }
+    visiting = true; guest = q; showIsland(s); if (q && q.p > 1 && !q.back && mineWith(q.id) < 0) hint('No te quedan ranuras libres: si sales sin devolverla, se pierde lo que hagas.', 9000);
+  } catch (e) { console.warn(e); leaveHash(); hint('Ese enlace no se puede abrir: puede que haya llegado cortado.', 7000); }
 }
 const leaveHash = () => { try { window.history.replaceState(null, '', location.pathname + location.search); } catch { /* visor sin historial */ } };
-function endVisit() { visiting = false; $('visit').hidden = true; leaveHash(); }
-$('keep').onclick = () => { audio.start(); const had = stash(); endVisit(); save(); audio.chime(); hint(had && own() ? 'Ahora es tuya. La que tenías está en «Recuperar la anterior».' : 'Ahora es tuya.', 6000); };
-$('back').onclick = () => { audio.start(); const s = own(); endVisit(); if (s) showIsland(readCopy(s)); else { demo(); gone = new Set(); digs = new Map(digs); showIsland({ o: objs, d: digs, g: [], seed: 7, hour: 1, cam: [0, .8, .42] }); save(); } audio.soft(); };
+function endVisit() { visiting = false; guest = null; leaveHash(); showRole(); }
+function keepIn(i) { const name = guest ? `${guest.name}${guest.back ? ' (cambios)' : ''}`.slice(0, 24) : 'Isla compartida'; endVisit(); book.cur = i; book.slots[i] = { name }; showSlots(false); hint(save() ? `Guardada en tus partidas como «${name}».` : 'El móvil no tiene espacio para guardarla.', 6000); audio.chime(); showRole(); }
+$('keep').onclick = () => {
+  audio.start(); const own = guest?.back && guest.p === 2 ? mineWith(guest.id) : -1;
+  if (own >= 0) { const fresh = notes; openSlot(own); if (book.cur !== own || visiting) return; const have = new Set(notes.map(n => n.id)), add = fresh.filter(n => !have.has(n.id)); notes = notes.concat(add).slice(0, MAX_NOTES); save(); drawNotes(); return hint(add.length ? 'Comentarios añadidos a tu isla. Toca cada globo para leerlo.' : 'Ya tenías todos esos comentarios.', 6000); }
+  const i = freeSlot(); if (i >= 0) return keepIn(i); openSlots(); hint('No te quedan ranuras. Borra una partida para guardar esta.', 6000);
+};
+$('back').onclick = () => { audio.start(); let s = null; try { s = readSlot(book.cur); } catch (e) { console.warn(e); } if (s) { endVisit(); showIsland(s); } else { const i = store.get(slotKey(book.cur)) ? freeSlot() : book.cur; if (i < 0) return openSlots(); newIsland(i, 'demo'); } audio.soft(); };
 addEventListener('hashchange', openShared);
 
-async function shareIsland() {
-  if (!window.CompressionStream) return hint('Este navegador es antiguo y no puede crear el enlace. Guarda una copia en su lugar.', 7000);
-  if (!visiting) save();
-  const url = (IS_APP ? location.origin + location.pathname.replace(/index\.html$/, '') : APP_URL) + '#i=' + await squeeze(JSON.stringify(toCompact()));
-  if (IS_APP && navigator.share) { try { await navigator.share({ title: 'Isla Mansa', text: 'Mira la isla que he construido:', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+/** Aviso de arriba a la izquierda y herramientas disponibles según el permiso. */
+function showRole() {
+  const r = role(), s = visiting ? guest : book.slots[book.cur], from = s?.by ? ` de ${s.by}` : '', own = guest?.back ? mineWith(guest.id) : -1, n = notes.length; document.body.classList.toggle('locked', locked()); if (locked()) { if (tool) setTool(tool); select(null); }
+  const slotRole = !visiting && r; $('visit').hidden = !visiting && !r; $('visit').classList.toggle('slim', !!slotRole);
+  $('visittext').textContent = slotRole ? `«${s.name}»${from}` : !guest ? 'Estás visitando una isla compartida' : guest.back ? (guest.p === 2 ? `Te devuelven «${guest.name}» con ${n} ${n === 1 ? 'comentario' : 'comentarios'}` : `Te devuelven «${guest.name}» con cambios`) : mineWith(guest.id) >= 0 ? 'Así verán tu isla' : `Estás viendo «${guest.name}»${from}`;
+  const back = r > 1 && !guest?.back && !(guest && mineWith(guest.id) >= 0); $('give-back').hidden = !back; $('keep').hidden = !visiting || (guest && !guest.back); $('keep').textContent = own >= 0 && guest.p === 2 ? 'Añadirlos a mi isla' : guest?.back ? 'Guardar como otra partida' : 'Quedármela'; $('back').hidden = !visiting;
+}
+/** Crea el enlace y abre el menú de compartir del móvil. */
+async function sendIsland(p, back) {
+  if (!window.CompressionStream) return hint('Este navegador es antiguo y no puede crear el enlace.', 7000);
+  const s = visiting ? guest : book.slots[book.cur] || {}; if (!visiting) { if (!s.id) s.id = code(); save(); }
+  const pack = toCompact(); pack.q = { p, i: s.id || code(), n: s.name, b: myName(), r: +back }; if (notes.length) pack.m = notes.map(n => [n.id, cm(n.x), cm(n.y), cm(n.z), n.by, n.text]);
+  const url = (IS_APP ? location.origin + location.pathname.replace(/index\.html$/, '') : APP_URL) + '#i=' + await squeeze(JSON.stringify(pack)), say = back ? (p === 2 ? 'Te devuelvo tu isla con comentarios:' : 'Te devuelvo tu isla con cambios:') : ['', 'Mira la isla que he construido:', 'Mira mi isla y déjame comentarios:', 'Te comparto mi isla para que la edites:'][p];
+  if (IS_APP && navigator.share) { try { await navigator.share({ title: 'Isla Mansa', text: say, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); hint('Enlace copiado. Pégalo en el chat de quien quieras.', 6000); }
   catch { $('link').value = url; $('linkbox').hidden = false; $('link').select(); }
 }
-$('share').onclick = () => { audio.start(); if (!visiting) { let s = null; try { s = localStorage.getItem(PREV); } catch { /* sin almacenamiento */ } $('prev').hidden = !s; } else $('prev').hidden = true; $('mine').hidden = !$('mine').hidden; $('ask').hidden = true; $('linkbox').hidden = true; };
-$('send').onclick = () => { $('mine').hidden = true; shareIsland().catch(e => { console.warn(e); hint('No se ha podido crear el enlace.', 5000); }); };
-$('copy').hidden = !IS_APP;
-$('copy').onclick = () => { const a = document.createElement('a'), d = new Date(), p = n => String(n).padStart(2, '0'); a.href = URL.createObjectURL(new Blob([fullCopy()], { type: 'application/json' })); a.download = `isla-mansa-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); $('mine').hidden = true; hint('Copia guardada en tus descargas.', 5000); };
-$('open').onclick = () => $('file').click();
-$('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('mine').hidden = true;
-  try { if (f.size > 2e7) throw new Error('demasiado grande'); const s = readCopy(await f.text()); if (visiting) endVisit(); else save(); stash(); showIsland(s); save(); audio.chime(); hint('Copia abierta. La isla que tenías está en «Recuperar la anterior».', 6000); }
-  catch (err) { console.warn(err); hint('Ese archivo no es una copia de Isla Mansa.', 6000); } };
-$('prev').onclick = () => { try { const s = readCopy(localStorage.getItem(PREV)); save(); stash(); showIsland(s); save(); audio.chime(); hint('Isla anterior recuperada.', 4000); } catch (e) { console.warn(e); hint('No se ha podido recuperar.', 4000); } $('mine').hidden = true; };
-$('mine').addEventListener('click', e => { if (e.target.id === 'shut') $('mine').hidden = true; });
-$('fresh').addEventListener('click', () => $('mine').hidden = true);
+const send = (p, back) => sendIsland(p, back).catch(e => { console.warn(e); hint('No se ha podido crear el enlace.', 5000); });
+$('share').onclick = () => { audio.start(); if (role() && !(visiting && !guest)) return hint('Esta isla es de otra persona. Usa Devolver para enviarle lo que hayas hecho.', 5000); $('give').hidden = false; };
+$('give').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('give').hidden = true; if (b.dataset.p) send(+b.dataset.p, false); };
+$('give-back').onclick = () => { audio.start(); send(role(), true); };
 openShared();
+
+/* ═══════════ 24b. COMENTARIOS SOBRE LA ISLA ═══════════ */
+const MAX_NOTES = 80; let noting = false, spot = null, reading = null;
+const cleanNotes = list => { if (list === undefined) return []; if (!Array.isArray(list) || list.length > 500) throw new Error('comentarios no válidos'); return list.slice(0, MAX_NOTES).map(n => { const [id, x, y, z, by, t] = Array.isArray(n) ? [n[0], n[1] / 100, n[2] / 100, n[3] / 100, n[4], n[5]] : [n.id, n.x, n.y, n.z, n.by, n.text]; return { id: text(id, 16), x: num(x, -240, 240), y: num(y, -9, 30), z: num(z, -240, 240), by: text(by, 20), text: text(t, 280) }; }).filter(n => n.text); };
+function setNoting(on) { noting = on; document.body.classList.toggle('noting', on); if (on) { if (tool) setTool(tool); select(null); hint('Toca el sitio que quieras comentar.', 5000); } }
+function noteAt(px, py) {
+  const s = pickSurface(px, py), h = s ? null : pick(px, py, true); setNoting(false); if (!s && !h?.inside) return hint('Ahí no se puede dejar un comentario.', 3000);
+  spot = s ? { x: s.x, y: s.y + (s.on === 's' ? .5 : 0), z: s.z } : { x: h.x, y: ground(h.x, h.z) + .5, z: h.z }; openNote(null);
+}
+function openNote(n) {
+  reading = n; $('noteby').textContent = n ? n.by || 'Sin nombre' : 'Nuevo comentario'; $('notetext').textContent = n ? n.text : ''; $('notetext').hidden = !n; $('notein').hidden = $('notename').hidden = $('noteok').hidden = !!n; $('notedel').hidden = !n || (visiting && !!guest?.back) || role() === 1 || (role() > 1 && n.by !== myName()); $('note').hidden = false;
+  if (!n) { $('notein').value = ''; $('notename').value = myName(); $('notein').focus(); }
+}
+$('noteok').onclick = () => { const t = text($('notein').value, 280), by = text($('notename').value, 20); if (!t) return $('notein').focus(); if (notes.length >= MAX_NOTES) return hint('Esta isla ya no admite más comentarios.', 4000); store.set('isla-mansa-nombre', JSON.stringify(by)); notes.push({ id: code(), ...spot, by, text: t }); $('note').hidden = true; drawNotes(); save(); audio.chime(); };
+$('notedel').onclick = () => { notes = notes.filter(n => n !== reading); $('note').hidden = true; drawNotes(); save(); audio.erase(); };
+$('noteout').onclick = () => $('note').hidden = true;
+$('comment').onclick = () => { audio.start(); if (role() === 1) return hint('Esta isla solo se puede ver.', 3000); setNoting(!noting); };
+function drawNotes() {
+  $('note').hidden = true; $('pins').textContent = ''; for (const n of notes) { const b = document.createElement('button'); b.setAttribute('aria-label', `Comentario${n.by ? ` de ${n.by}` : ''}`); b.textContent = (n.by || '…').slice(0, 1).toUpperCase(); b.onclick = () => openNote(n); $('pins').append(b); }
+}
+const pinAt = new V3();
+function updateNotes() {
+  if (!notes.length) return; const kids = $('pins').children;
+  notes.forEach((n, i) => { pinAt.set(n.x, n.y, n.z); const far = pinAt.distanceTo(camera.position); pinAt.project(camera); const show = pinAt.z < 1 && Math.abs(pinAt.x) < 1 && Math.abs(pinAt.y) < 1 && far < (walk.on ? 25 : 170); kids[i].style.display = show ? '' : 'none'; if (show) kids[i].style.transform = `translate(${(pinAt.x + 1) / 2 * innerWidth}px,${(1 - pinAt.y) / 2 * innerHeight}px)`; });
+}
 
 /* ═══════════ 25. MODO FOTO ═══════════ */
 /** Filtros: m = tinte, s = saturación, c = contraste, f = negros lavados, g = grano, v = viñeta, look: 1 acuarela · 2 lápiz · 3 píxel · 4 cuento */
@@ -6229,7 +6320,7 @@ const DIALS = { Zoom: ['zoom', .6, 4, 1], Desenfoque: ['blur', 0, 3, 1], Luz: ['
 const photo = { on: false, tab: 'Filtro', filter: 'Natural', format: 'Pantalla', frame: 'Sin marco', zoom: 1, blur: 1, light: 1, tilt: 0, focus: 0, base: 33, rect: [0, 0, 1, 1], lift: 0, shot: null, blob: null };
 
 function openPhoto() {
-  if (photo.on) return; if (tool) setTool(tool); select(null); cam.fly = null; for (const id of ['mine', 'ask', 'linkbox']) $(id).hidden = true;
+  if (photo.on) return; if (tool) setTool(tool); select(null); cam.fly = null; $('menu').hidden = $('linkbox').hidden = $('note').hidden = $('give').hidden = true; if (noting) setNoting(false);
   Object.assign(photo, { on: true, zoom: 1, blur: 1, light: 1, tilt: 0, focus: 0, base: camera.fov, dof: finalPass.u.uDof.value }); finalPass.u.uTaps.value = 28;
   document.body.classList.add('shooting'); $('photo').hidden = false; drawPhotoBar(); setFilter(photo.filter); hint('Encuadra y toca lo que quieras enfocar.', 4000);
 }
@@ -6319,9 +6410,32 @@ $('sendphoto').hidden = !(IS_APP && navigator.canShare?.({ files: [new File(['']
 $('sendphoto').onclick = async () => { if (!photo.blob) return; try { await navigator.share({ files: [photoFile()], title: 'Isla Mansa' }); } catch (e) { if (e.name !== 'AbortError') $('photonote').textContent = 'No se ha podido compartir. Guárdala y envíala desde tu galería.'; } };
 $('savephoto').onclick = () => { if (!photo.blob) return; const f = photoFile(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); $('photonote').textContent = 'Foto guardada en tus descargas.'; };
 $('again').onclick = () => { $('photonote').textContent = ''; dropShot(); };
-$('shoot').onclick = shoot; $('camera').onclick = $('snap').onclick = () => { audio.start(); openPhoto(); }; $('photoout').onclick = closePhoto;
+$('shoot').onclick = shoot; $('camera').onclick = $('snap').onclick = () => { audio.start(); openPhoto(); }; $('photoout').onclick = closePhoto; $('photohour').onclick = nextHour;
 addEventListener('resize', layoutPhoto);
 addEventListener('keydown', e => { if (!photo.on || e.target.tagName === 'INPUT') return; if (e.key === 'Escape') $('result').hidden ? closePhoto() : $('again').click(); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') shoot(); });
+
+/* ═══════════ 26. MENÚ Y BOTONES A ELEGIR ═══════════ */
+/** Cada botón vive en la pantalla o en el menú, según lo que elija quien juega. */
+const PINS = 'isla-mansa-botones', SIDE = [...$('top').querySelectorAll('[data-pin]')], BAR = [...$('tools').children], pinId = b => b.id || b.dataset.tool;
+const pins = new Set(store.get(PINS) || ['walk', 'undo', 'home', ...BAR.map(pinId)]); let picking = false;
+function place() {
+  const put = (list, home, box) => { for (const b of list) (!picking && (pins.has(pinId(b)) || (b.dataset.tool && b.dataset.tool === tool)) ? home : box).append(b); };
+  put(SIDE, $('top'), $('menuside')); put(BAR, $('tools'), $('menubar')); $('menu').classList.toggle('picking', picking); $('pick').textContent = picking ? 'Listo' : 'Elegir botones';
+  for (const b of [...SIDE, ...BAR]) b.classList.toggle('kept', picking && pins.has(pinId(b))); $('menuhelp').hidden = !picking; $('clear').hidden = $('menuout').hidden = picking;
+}
+function closeMenu() { $('menu').hidden = true; if (picking) { picking = false; place(); } }
+$('more').onclick = () => { audio.start(); if (!$('menu').hidden) return closeMenu(); $('linkbox').hidden = $('give').hidden = $('note').hidden = true; $('menu').hidden = false; audio.soft(); };
+$('pick').onclick = () => { picking = !picking; place(); audio.soft(); };
+$('menu').addEventListener('click', e => {               // al elegir, el toque pone o quita el botón en vez de usarlo
+  const b = e.target.closest('[data-pin],[data-tool]'); if (!b) return;
+  if (picking) { e.stopPropagation(); e.preventDefault(); const k = pinId(b); pins.has(k) ? pins.delete(k) : pins.add(k); store.set(PINS, [...pins]); place(); return audio.soft(); }
+  if (b.dataset.tool) { closeMenu(); audio.start(); setTool(b.dataset.tool); } else if (!['hour', 'sound', 'undo'].includes(b.id)) closeMenu();
+}, true);
+$('menuout').onclick = closeMenu;
+const bare = on => { document.body.classList.toggle('bare', on); closeMenu(); }; $('clear').onclick = () => { if (tool) setTool(tool); select(null); bare(true); }; $('show').onclick = () => { bare(false); audio.soft(); };
+canvas.addEventListener('pointerdown', closeMenu); place();
+try { notes = cleanNotes(notes); } catch (e) { console.warn(e); notes = []; }
+drawNotes(); showRole();
 
 }
 </script>
