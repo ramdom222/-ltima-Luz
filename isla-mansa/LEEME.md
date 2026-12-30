@@ -36,6 +36,7 @@ El juego elige solo entre **Ordenador** y **Móvil o tablet**. Puedes cambiarlo 
 
 - **Ordenador:** el botón derecho gira aunque tengas una herramienta en la mano, el botón central (o Espacio y arrastrar) mueve la isla y la rueda acerca hacia el ratón. WASD o las flechas la recorren, y con Mayús van más rápido.
 - **Móvil o tablet:** dos dedos mueven, acercan y giran la isla. Con una herramienta en la mano sale un mando a la izquierda: arrástralo con el pulgar para girar y tócalo para ver desde arriba.
+- **Decorar:** en ordenador ves la pieza en su sitio antes de ponerla. Clic la pone y el botón derecho la suelta. Paseando, la rueda la gira y con Mayús cambia el tamaño. Desde arriba, Z la gira y J cambia el tamaño. Para mover una pieza ya puesta, arrástrala. Con el dedo, tócala primero y luego arrástrala. Las cosas pequeñas, como la fruta o las velas, se pueden dejar encima de mesas y muebles, y van con ellos si los mueves.
 - **Punteros:** en ordenador el ratón cambia de dibujo con cada herramienta. En **Ajustes, Pantalla** puedes volver al normal, y en **Ajustes, Controles** quitar lo de mirar moviendo el ratón.
 - Si trazas un muro o un camino y llegas al borde de la pantalla, la vista avanza sola.
 

@@ -1814,6 +1814,9 @@ input[type='range'] {
 #scene[data-pointer='deco'] {
   cursor: var(--p-deco, crosshair);
 }
+#scene[data-pointer='coger'] {
+  cursor: var(--p-dedo, pointer);
+}
 #scene[data-pointer='erase'] {
   cursor: var(--p-erase, crosshair);
 }
@@ -1838,6 +1841,10 @@ input[type='range'] {
   background: var(--paper);
   pointer-events: none;
   transition: transform 0.15s;
+}
+/* con una pieza en la mano se despeja la vista; al soltarla vuelven las listas */
+.looking.carrying :is(#chips, #cats, #dyes) {
+  display: none;
 }
 .looking #aim {
   display: block;
@@ -2296,7 +2303,7 @@ setTimeout(() => {
           </div>
           <button class="big" id="reload">Buscar una versión nueva</button>
           <button class="big" id="setreset">Volver a los ajustes de siempre</button>
-          <p>Isla Mansa, versión 17. Diciembre de 2026.</p>
+          <p>Isla Mansa, versión 18. Diciembre de 2026.</p>
         </section>
       </div>
     </div>
@@ -11777,6 +11784,7 @@ function buildDeco(o) {
   const C = Math.cos(w.a);
   // si el edificio baja o cambia el tejado, lo que quedaba en plantas que ya no existen se oculta (y vuelve si crece)
   o._hidden = !!H && (o.lv > (H._terrace ? H._levels : H._levels - 1) || (o.lv < 0 && w.y > H._roofY - 0.1));
+  o._hidden ||= !!o._held; // la está moviendo el jugador
   if (o._hidden) return B.done();
   B.inside = !!H && o.lv >= 0 && !(H._terrace && o.lv >= H._levels);
   const G = SIZES[o.g ?? 1];
@@ -15355,7 +15363,7 @@ function setTool(t) {
   $('chips').innerHTML = (VARIANTS[tool] || [])
     .map(([v, n]) => `<button data-v="${v}" aria-pressed="${variant[tool] === v}">${n}</button>`)
     .join('');
-  if (tool !== 'deco') piece = null;
+  if (piece || carry.held) dropPiece();
   refreshTray();
   place();
   canvas.dataset.pointer = tool || '';
@@ -15702,7 +15710,7 @@ function updateHandles() {
   ring.geometry.setDrawRange(0, n);
   p.needsUpdate = true;
 }
-function handleDrag(id, onMove) {
+function handleDrag(id, onMove, onTap) {
   const el = $(id);
   let from = null;
   el.addEventListener('pointerdown', e => {
@@ -15713,16 +15721,17 @@ function handleDrag(id, onMove) {
   });
   el.addEventListener('pointermove', e => {
     if (from && selected) {
-      onMove(e, from);
-      from.changed = true;
+      if (onMove(e, from) !== false) from.changed = true;
     }
   });
-  const end = () => {
+  const end = e => {
+    const quiet = from && !from.changed && e.type === 'pointerup';
     if (from?.changed) {
       settle();
       snapshot();
     }
     from = null;
+    if (quiet && selected) onTap?.(e);
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
@@ -15772,10 +15781,11 @@ $('chips').addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.d) {
     const k = b.dataset.d;
-    if (piece === k) piece = null;
-    else {
+    const same = piece === k;
+    dropPiece();
+    if (!same) {
       piece = k;
-      hint(FACE(k), 2600);
+      hint(gaze.mouse ? carryHelp() : `${FACE(k)} Tócala después y arrástrala para moverla.`, gaze.mouse ? 9000 : 4000);
     }
     select(null);
     refreshTray();
@@ -15828,27 +15838,31 @@ $('height').addEventListener('keydown', e => {
     snapshot();
   }
 });
-handleDrag('move', (e, f) => {
-  if (selected.t === 'deco') {
-    const s = atFoot(selected.k, pickSurface(e.clientX, e.clientY + 60));
-    if (s && s.on === DECO[selected.k].on) {
-      pending = grow(pending, boxOf(selected));
-      settleDeco(selected, s);
-      touch(selected, false);
+handleDrag(
+  'move',
+  (e, f) => {
+    if (selected.t === 'deco') {
+      if (!f.changed && Math.hypot(e.clientX - f.x, e.clientY - f.y) < 6) return false;
+      f.load ||= loadOf(selected);
+      return moveDeco(selected, e.clientX, e.clientY + 60, f.load);
     }
-    return;
-  }
-  const p = pick(e.clientX, e.clientY + 60, false);
-  const o = selected;
-  if (!insideIsland(p.x, p.z, 1.6)) return;
-  f.held ||= heldBy(o);
-  pending = grow(pending, boxOf(o));
-  o.x = p.x;
-  o.z = p.z;
-  pullWalls(f.held, o.x - f.o.x, o.z - f.o.z);
-  touch(o);
-  audio.soft();
-});
+    const p = pick(e.clientX, e.clientY + 60, false);
+    const o = selected;
+    if (!insideIsland(p.x, p.z, 1.6)) return;
+    f.held ||= heldBy(o);
+    pending = grow(pending, boxOf(o));
+    o.x = p.x;
+    o.z = p.z;
+    pullWalls(f.held, o.x - f.o.x, o.z - f.o.z);
+    touch(o);
+    audio.soft();
+  },
+  e => {
+    if (selected.t !== 'deco') return;
+    if (e.pointerType === 'mouse') takePiece(selected);
+    else hint('Arrastra la pieza con el dedo para llevarla a otro sitio.', 3500);
+  },
+);
 $('roof').onclick = () => {
   const o = selected;
   if (!o) return;
@@ -16129,6 +16143,7 @@ function tick(now) {
   // tiempo para cargar mundo: si el equipo va lento, más en cada fotograma
   updateView(now, performance.now() + (!$('loading').hidden ? 70 : clamp(real * 300, 4, 80)));
   drift();
+  updateCarry();
   updateHandles();
   updateKnots(stroke?.to || (live?.pts?.length < 4 ? stroke?.from : null));
   updateNotes();
@@ -16225,6 +16240,8 @@ const ACTIONS = [
     ['erase', 'Borrar'],
   ].map(([t, name], i) => ({ id: String(i + 1), name, build: 1, run: () => setTool(t) })),
   { id: 'c', name: 'Siguiente tipo', build: 1, run: () => nextKind() },
+  { id: 'z', name: 'Girar la pieza de decorar', run: () => turnPiece() },
+  { id: 'j', name: 'Cambiar el tamaño de la pieza', run: () => resizePiece() },
   { id: '.', name: 'Subir la altura', build: 1, run: () => raise(0.24) },
   { id: ',', name: 'Bajar la altura', build: 1, run: () => raise(-0.24) },
   { id: 'p', name: 'Pasear y volver', run: () => (walk.on ? endWalk() : startWalk()) },
@@ -16294,6 +16311,7 @@ const ptrs = new Map();
 let mode = null;
 let gesture = null;
 let lastXY = [0, 0];
+let from0 = [0, 0];
 let tapSheep = null;
 let stroke0 = null;
 let pendingMove = null; // el trazo se procesa una vez por fotograma
@@ -16323,10 +16341,11 @@ canvas.addEventListener('pointerdown', e => {
   }
   if (walk.on) return walkDown(e);
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  lastXY = [e.clientX, e.clientY];
+  from0 = lastXY = [e.clientX, e.clientY];
   cam.vYaw = cam.vPitch = cam.vx = cam.vz = 0;
   if (ptrs.size === 2) {
     if (mode === 'tool') cancelStroke();
+    if (drag.o) releaseDeco({ pointerId: drag.id });
     mode = 'pinch';
     stroke0 = pendingMove = null;
     gesture = pinch();
@@ -16340,14 +16359,16 @@ canvas.addEventListener('pointerdown', e => {
   else {
     const p = pick(e.clientX, e.clientY, true);
     tapSheep = sheep.find(s => Math.hypot(s.x - p.x, s.z - p.z) < 0.65);
-    mode = tool && tool !== 'deco' && (p.inside || p.hit) ? 'tool' : main;
+    const deco = grabDeco(e);
+    mode = deco ? 'deco' : tool && tool !== 'deco' && (p.inside || p.hit) ? 'tool' : main;
     stroke = null;
     if (mode === 'tool') beginStroke(e.clientX, e.clientY);
-    else stroke0 = { x: e.clientX, y: e.clientY, p };
+    else if (mode !== 'deco') stroke0 = { x: e.clientX, y: e.clientY, p };
   }
   if (mode !== 'tool' && e.pointerType === 'mouse') canvas.dataset.pointer = mode === 'pan' ? 'mover' : 'cerrada';
 });
 canvas.addEventListener('pointermove', e => {
+  carry.at = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null;
   if (walk.on) return walkMove(e);
   if (!ptrs.has(e.pointerId)) return;
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
@@ -16368,13 +16389,16 @@ canvas.addEventListener('pointermove', e => {
   const dx = e.clientX - lastXY[0];
   const dy = e.clientY - lastXY[1];
   lastXY = [e.clientX, e.clientY];
-  if (mode === 'orbit') orbit(dx, dy);
+  if (mode === 'deco') dragDeco(e);
+  else if (mode === 'orbit') orbit(dx, dy);
   else if (mode === 'pan') pan(dx, dy);
   else if (mode === 'tool') pendingMove = [e.clientX, e.clientY];
 });
 function pointerEnd(e) {
   if (walk.on) return walkUp(e);
   if (!ptrs.delete(e.pointerId)) return;
+  const still = Math.hypot(e.clientX - from0[0], e.clientY - from0[1]) < 6;
+  if (mode === 'deco') releaseDeco(e);
   if (mode === 'tool' && !ptrs.size) {
     if (pendingMove) {
       moveStroke(...pendingMove);
@@ -16393,6 +16417,7 @@ function pointerEnd(e) {
     else select(h && STRUCT[h.t] ? h : null);
   }
   stroke0 = null;
+  if (e.button === 2 && piece && still) dropPiece();
   mode = ptrs.size ? 'wait' : null;
   canvas.dataset.pointer = tool || '';
 }
@@ -16409,7 +16434,7 @@ canvas.addEventListener(
   e => {
     // rueda: acercarse hacia el ratón. Con Mayús, girar. Pellizcar en el panel táctil también acerca
     e.preventDefault();
-    if (walk.on) return;
+    if (walk.on) return wheelPiece(e);
     const u = e.deltaMode ? 24 : 1;
     if (e.shiftKey) return orbit((e.deltaX || e.deltaY) * u * 0.35, 0);
     const f = Math.exp(clamp(e.deltaY * u, -90, 90) * (e.ctrlKey ? 0.009 : 0.0018));
@@ -16507,6 +16532,7 @@ addEventListener('keydown', e => {
   if (k === 'escape') {
     if (photo.on) return;
     if (looking() || performance.now() - gaze.left < 250) return; // este Esc ya ha servido para soltar el ratón
+    if (piece) return dropPiece();
     if (walk.on) return tool ? $('dress').click() : endWalk();
     return tool ? setTool(tool) : select(null);
   }
@@ -16515,8 +16541,11 @@ addEventListener('keydown', e => {
     return e.repeat || toggleLook();
   }
   if ((k === 'delete' || k === 'backspace') && !photo.on) {
-    if (selected) {
-      remove(selected);
+    const o = carry.held || selected;
+    if (carry.held) dropPiece();
+    if (o) {
+      if (o.t === 'deco') dropLoad(o);
+      remove(o);
       select(null);
       audio.erase();
       settle();
@@ -17005,6 +17034,7 @@ const wantLook = () =>
   mouseLook() &&
   !gaze.free &&
   !selected &&
+  !drag.o &&
   !(tool === 'deco' && !piece) &&
   !photo.on &&
   !noting &&
@@ -17031,7 +17061,10 @@ document.addEventListener('pointerlockchange', () => {
 });
 for (const type of ['pointerdown', 'pointermove'])
   addEventListener(type, e => (gaze.mouse = e.pointerType === 'mouse'), { capture: true, passive: true });
-canvas.addEventListener('pointerleave', () => (gaze.side = 0));
+canvas.addEventListener('pointerleave', () => {
+  gaze.side = 0;
+  carry.at = null;
+});
 addEventListener('click', e => {
   if (e.target.closest?.('#chips, #walkbar')) gaze.free = false;
   startLook();
@@ -17049,22 +17082,22 @@ function watchLook(dt) {
     return;
   }
   if (!wantLook()) return document.exitPointerLock();
-  if (frame % 6 === 0) $('aim').classList.toggle('near', !locked() && !!pickDeco(innerWidth / 2, innerHeight / 2, 6));
+  if (frame % 6 === 0)
+    $('aim').classList.toggle('near', !locked() && !!(piece ? carry.over : pickDeco(innerWidth / 2, innerHeight / 2, 6)));
 }
 /** Clic mientras se mira: pone la pieza elegida o toca lo que hay en el centro. */
 function tapAhead() {
-  const before = objs.length;
   const dressing = !!tool;
   decoTap(innerWidth / 2, innerHeight / 2);
-  if (objs.length > before) select(null); // recién puesta: se puede seguir poniendo sin soltar el ratón
   if (selected && !dressing) gaze.peek = true;
+  else if (gaze.peek && tool && !piece && !selected) {
+    gaze.peek = false; // solo se había parado a mover un adorno
+    $('dress').click();
+  }
 }
 /** Clic con el puntero a la vista. Si no toca ningún adorno, se vuelve a mirar. */
 function tapFree(x, y) {
-  const before = objs.length;
-  const seeing = wantLook();
   decoTap(x, y);
-  if (seeing && objs.length > before) select(null);
   if (!mouseLook() || selected) return;
   if (gaze.peek && tool) $('dress').click();
   gaze.free = gaze.peek = false;
@@ -17073,10 +17106,12 @@ function tapFree(x, y) {
 
 /* Pulsación paseando: mitad izquierda = palanca, resto = mirar, toque corto = tocar cosas */
 function walkDown(e) {
+  if (e.button === 2 && piece) return dropPiece();
   if (looking()) {
     gaze.tap = e.button === 0;
     return;
   }
+  if (grabDeco(e)) return;
   if (
     e.pointerType === 'touch' &&
     !walk.stick &&
@@ -17093,6 +17128,7 @@ function walkDown(e) {
   if (!walk.eye) walk.eye = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0 };
 }
 function walkMove(e) {
+  if (drag.o) return dragDeco(e);
   if (looking() || (e.pointerType === 'mouse' && wantLook())) {
     const k = 0.0024 * prefs.look;
     if (!looking()) {
@@ -17122,6 +17158,7 @@ function walkMove(e) {
   }
 }
 function walkUp(e) {
+  if (drag.o) return releaseDeco(e);
   if (looking()) {
     if (gaze.tap && e.type === 'pointerup') tapAhead();
     gaze.tap = false;
@@ -17247,7 +17284,7 @@ function wallHit(o, p, t, side) {
   return { on: 'p', x, z, y: p.y, nx: nx * side, nz: nz * side, host: o, lv: side > 0 ? -1 : walk.lv, t };
 }
 /** Decoración más cercana que cruza el rayo. */
-function pickDeco(px, py, limit) {
+function pickDeco(px, py, limit, slack = looking() ? 1.15 : 0.8) {
   aim(px, py);
   const { origin: o, direction: d } = ray.ray;
   let best = null;
@@ -17260,7 +17297,7 @@ function pickDeco(px, py, limit) {
       const t = (w.x - o.x) * d.x + (y - o.y) * d.y + (w.z - o.z) * d.z;
       if (t < 0.1 || t > bt) continue;
       const m = Math.hypot(o.x + d.x * t - w.x, (o.y + d.y * t - y) * (D.flat ? 4 : 1), o.z + d.z * t - w.z);
-      if (m < Math.max(rOf(q) * (looking() ? 1.15 : 0.8), walk.on ? 0 : t * 0.012)) {
+      if (m < Math.max(rOf(q) * slack, walk.on ? 0 : t * 0.012)) {
         best = q;
         bt = t;
       }
@@ -17273,16 +17310,33 @@ function atFoot(k, s) {
   const d = s.lv >= 0 ? 0.05 : DECO[k].r * 0.7;
   return { ...s, on: 's', x: s.x + s.nx * d, z: s.z + s.nz * d, host: s.lv >= 0 ? s.host : null };
 }
-/** Coordenadas con las que se guarda una pieza apoyada en una superficie. */
-function settleDeco(o, s) {
+/** Coordenadas con las que se guarda una pieza apoyada en una superficie. Con `turned` se respeta su giro junto a la pared. */
+function settleDeco(o, s, turned = false) {
   const D = DECO[o.k];
   const H = s.host;
   const w = H?.yaw || 0;
   let { x, z } = s;
   let a = s.on === 'p' ? Math.atan2(s.nx, s.nz) : o.a + (hostOf(o)?.yaw || 0);
   let y = 0;
-  if (s.on === 'p') y = clamp(s.y, s.y, 99);
-  else if (H && s.lv >= 0 && s.lv < H._levels) {
+  if (s.on === 'p') {
+    y = s.y;
+    if (H && s.lv >= 0) {
+      // entera entre el suelo y el techo, y sin salirse por la esquina
+      const lo = H._floor(s.lv) + rOf(o);
+      y = clamp(y, lo, Math.max(lo, H._floor(s.lv) + LEVEL - 0.12 - rOf(o)));
+      if (H.t !== 'round') {
+        const [u, v] = toLocal(H, x, z);
+        const flank = Math.abs(Math.sin(a - w)) > 0.7;
+        const m = Math.max(0, (flank ? H.hz : H.hx) - H._in - rOf(o));
+        const U = flank ? u : clamp(u, -m, m);
+        const V = flank ? clamp(v, -m, m) : v;
+        x = H.x + U * Math.cos(w) + V * Math.sin(w);
+        z = H.z - U * Math.sin(w) + V * Math.cos(w);
+      }
+    }
+  } else if (s.top) {
+    // encima de un mueble: justo donde se apunta
+  } else if (H && s.lv >= 0 && s.lv < H._levels) {
     const lim = -H._in - (D.back || D.r * 0.55) * SIZES[o.g ?? 1] - 0.03;
     const f = footprint(H, x, z);
     if (H.t === 'round') {
@@ -17292,12 +17346,12 @@ function settleDeco(o, s) {
         x = H.x + ((x - H.x) / r) * m;
         z = H.z + ((z - H.z) / r) * m;
       }
-      if (D.back && r > H.r * 0.35) a = Math.atan2(H.x - x, H.z - z);
+      if (D.back && !turned && r > H.r * 0.35) a = Math.atan2(H.x - x, H.z - z);
     } else {
       let [u, v] = toLocal(H, x, z);
       const A = Math.max(0, H.hx + lim);
       const Z = Math.max(0, H.hz + lim);
-      if (D.back && f > lim - 0.4) {
+      if (D.back && !turned && f > lim - 0.4) {
         if (H.hx - Math.abs(u) < H.hz - Math.abs(v)) {
           a = w - (Math.sign(u) * Math.PI) / 2;
           u = Math.sign(u) * A;
@@ -17321,21 +17375,26 @@ function settleDeco(o, s) {
     const [u, v] = toLocal({ x: H.x, z: H.z, yaw: w }, x, z);
     o.x = r(u);
     o.z = r(v);
-    o.y = r(s.on === 'p' ? y - H._floor(Math.max(0, s.lv)) : 0);
+    o.y = r(s.on === 'p' || s.top ? (s.top ? s.y : y) - H._floor(Math.max(0, s.lv)) : 0);
   } else {
     o.x = r(x);
     o.z = r(z);
-    o.y = r(s.on === 'p' ? y - ground(x, z) : 0);
+    o.y = r(s.on === 'p' || s.top ? (s.top ? s.y : y) - ground(x, z) : 0);
   }
   o.a = r(a - w);
   return o;
 }
-const FACE = k => ({ s: `«${DECO[k].name}» va en el suelo.`, p: `«${DECO[k].name}» va en una pared.` })[DECO[k].on];
+const FACE = k =>
+  ({
+    s: `«${DECO[k].name}» va en el suelo${SMALL.has(k) ? ' o encima de un mueble' : ''}.`,
+    p: `«${DECO[k].name}» va en una pared.`,
+  })[DECO[k].on];
+/** Toque o clic decorando: pone la pieza elegida o elige la que ya está. */
 function decoTap(px, py) {
   if (photo.on) return focusAt(px, py);
   if (noting) return noteAt(px, py);
   if (locked()) return;
-  let s = pickSurface(px, py);
+  const s = pickSurface(px, py);
   const q = pickDeco(px, py, (s ? s.t : 30) + 0.25);
   if (walk.on && !tool) {
     if (q) {
@@ -17345,37 +17404,19 @@ function decoTap(px, py) {
     }
     return;
   }
-  if (q && !(piece && DECO[q.k].flat && !DECO[piece].flat)) return select(q);
-  if (!piece) return select(null);
-  s = atFoot(piece, s);
-  if (!s) return hint('Ahí no se puede poner nada.', 2500);
-  if (s.on !== DECO[piece].on) return hint(FACE(piece), 3500);
-  const o = {
-    t: 'deco',
-    seed: seed(),
-    k: piece,
-    c: tint,
-    g: 1,
-    h: 0,
-    lv: -1,
-    x: 0,
-    z: 0,
-    y: 0,
-    a: (Math.round((cam.yaw - (s.host?.yaw || 0)) / (Math.PI / 4)) * Math.PI) / 4 + (s.host?.yaw || 0),
-  };
-  settleDeco(o, s);
-  objs.push(o);
-  touch(o, false);
-  settle();
-  select(o);
-  audio.stone();
-  snapshot();
+  if (!piece) return select(q);
+  const seen = looking() || gaze.mouse; // con ratón ya se ha visto dónde cae: no hace falta elegirla después
+  const other = carry.held ? null : solidUnder(px, py);
+  if (other) return select(other);
+  const o = putPiece(px, py);
+  if (o) select(seen ? null : o);
 }
 let cat = 0;
 const trayAt = [];
 const inRoom = () => cat === 7 || cat === 8;
 function refreshTray() {
   const on = tool === 'deco';
+  document.body.classList.toggle('carrying', !!piece);
   const tabs = $('cats');
   const box = $('chips');
   const at = tabs.scrollLeft;
@@ -17406,7 +17447,7 @@ $('cats').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
   cat = +b.dataset.c;
-  piece = null;
+  dropPiece();
   select(null);
   refreshTray();
   audio.soft();
@@ -17458,23 +17499,16 @@ function refinish(i) {
 }
 $('turn').onclick = () => {
   const o = selected;
-  if (o?.t !== 'deco') return;
-  o.a = +((o.a + Math.PI / 8) % TAU).toFixed(3);
-  touch(o, false);
-  audio.soft();
-  snapshot();
+  if (o?.t === 'deco') turnDeco(o, Math.PI / 8);
 };
 $('size').onclick = () => {
   const o = selected;
-  if (o?.t !== 'deco') return;
-  o.g = (o.g + 1) % 4;
-  touch(o, false);
-  audio.stone();
-  snapshot();
+  if (o?.t === 'deco') resizeDeco(o, 1);
 };
 $('trash').onclick = () => {
   const o = selected;
   if (o?.t !== 'deco') return;
+  dropLoad(o);
   remove(o);
   select(null);
   settle();
@@ -19817,6 +19851,405 @@ function applyPointers() {
   }
 }
 applyPointers();
+
+/* LLEVAR UNA PIEZA: se ve en su sitio antes de ponerla, se gira, y las que ya están se cogen para moverlas */
+/** Muebles con algo encima: altura, medio ancho y medio fondo de la tabla (sin fondo, la tabla es redonda). */
+const TABLES = {
+  mesa: [0.48, 0.35, 0.23],
+  mesita: [0.41, 0.17, 0.13],
+  comoda: [0.615, 0.38, 0.16],
+  escritorio: [0.475, 0.41, 0.19],
+  banquete: [0.49, 0.73, 0.26],
+  redonda: [0.46, 0.34],
+  encimera: [0.51, 0.38, 0.18],
+  fregadero: [0.51, 0.38, 0.18],
+  barra: [0.6, 0.58, 0.18],
+  mesaalq: [0.48, 0.41, 0.19],
+  taburete: [0.315, 0.13],
+  silla: [0.32, 0.12, 0.12],
+  barril: [0.515, 0.15],
+  cofre: [0.335, 0.22, 0.13],
+  columna: [1.195, 0.18, 0.18],
+};
+/** Piezas que caben encima de un mueble. */
+const SMALL = new Set('fruta velas vela gato maceta tarta cofre gnomo regalos seta calabazas estatuaj cojines'.split(' '));
+const carry = {
+  /** Giro elegido por el jugador, en el mundo. Sin elegir, la pieza mira hacia quien la pone. */
+  angle: null,
+  size: 1,
+  /** Pieza ya puesta que se está moviendo. Sigue guardada en su sitio hasta que se suelta en otro. */
+  held: null,
+  /** Lo que llevaba encima el mueble que se mueve. */
+  load: null,
+  /** Puntero del ratón a la vista sobre la isla. */
+  at: null,
+  /** Sitio donde caería ahora. */
+  spot: null,
+  /** Pieza ya puesta a la que se apunta. */
+  over: null,
+  mesh: null,
+  key: '',
+  wheel: 0,
+};
+const ghostMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
+/** Une en una sola malla las partes de una pieza, con el origen en su base. */
+function ghostGeometry(k, c, g) {
+  const o = { t: 'deco', k, c, g, h: 0, lv: -1, x: 0, z: 0, y: -ground(0, 0), a: 0, seed: 7 };
+  buildDeco(o);
+  const pos = [];
+  const nor = [];
+  const col = [];
+  const m = new THREE.Matrix4();
+  const tint = new THREE.Color();
+  o._parts.forEach((part, id) => {
+    const base = POOLS[id].geo.index ? POOLS[id].geo.toNonIndexed() : POOLS[id].geo;
+    for (let i = 0; i < part.b.length; i++) {
+      m.fromArray(part.m, i * 16);
+      m.elements[3] = 0;
+      const q = new THREE.BufferGeometry();
+      q.setAttribute('position', base.attributes.position.clone());
+      q.setAttribute('normal', base.attributes.normal.clone());
+      q.applyMatrix4(m);
+      tint.fromArray(part.c, i * 3);
+      for (const v of q.attributes.position.array) pos.push(v);
+      for (const v of q.attributes.normal.array) nor.push(v);
+      for (let j = q.attributes.position.count; j--;) col.push(tint.r, tint.g, tint.b);
+    }
+  });
+  const G = new THREE.BufferGeometry();
+  G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return G;
+}
+/** Tabla de un mueble que toca el rayo ya apuntado, para dejar encima una pieza pequeña. */
+function pickTop(k, limit) {
+  if (!SMALL.has(k)) return null;
+  const { origin: o, direction: d } = ray.ray;
+  let best = null;
+  for (const q of objs) {
+    const T = q.t === 'deco' && !q._hidden && q._parts && TABLES[q.k];
+    if (!T) continue;
+    const w = decoAt(q);
+    const y = w.y + T[0] * SIZES[q.g ?? 1];
+    const t = (y - o.y) / d.y;
+    if (!(t > 0.1) || t > (best?.t ?? limit)) continue;
+    const x = o.x + d.x * t;
+    const z = o.z + d.z * t;
+    if (onTop(q, w, x, z)) best = { on: 's', x, z, y, top: true, host: hostOf(q), lv: q.lv, t };
+  }
+  return best;
+}
+function onTop(q, w, x, z) {
+  const [, a, b] = TABLES[q.k];
+  const g = SIZES[q.g ?? 1];
+  const [u, v] = toLocal({ x: w.x, z: w.z, yaw: w.a }, x, z);
+  return b ? Math.abs(u) < a * g && Math.abs(v) < b * g : Math.hypot(u, v) < a * g;
+}
+/** Lo que hay encima de un mueble, con su sitio respecto a él. */
+function loadOf(o) {
+  if (!TABLES[o.k]) return [];
+  const w = decoAt(o);
+  return objs
+    .filter(q => {
+      if (q === o || q.t !== 'deco' || q._hidden || !SMALL.has(q.k) || q.h !== o.h || q.lv !== o.lv) return false;
+      const p = decoAt(q);
+      return Math.abs(p.y - w.y - TABLES[o.k][0] * SIZES[o.g ?? 1]) < 0.08 && onTop(o, w, p.x, p.z);
+    })
+    .map(q => {
+      const p = decoAt(q);
+      const [u, v] = toLocal({ x: w.x, z: w.z, yaw: w.a }, p.x, p.z);
+      const g = SIZES[o.g ?? 1];
+      return { q, u: u / g, v: v / g, a: q.a - o.a };
+    });
+}
+/** Recoloca lo que lleva encima un mueble después de moverlo, girarlo o cambiarlo de tamaño. */
+function bringLoad(o, load) {
+  const g = SIZES[o.g ?? 1];
+  const c = Math.cos(o.a);
+  const s = Math.sin(o.a);
+  const r = v => +v.toFixed(3);
+  for (const { q, u, v, a } of load || []) {
+    if (!objs.includes(q)) continue;
+    pending = grow(pending, boxOf(q));
+    q.h = o.h;
+    q.lv = o.lv;
+    q.x = r(o.x + (u * c + v * s) * g);
+    q.z = r(o.z + (v * c - u * s) * g);
+    q.a = r(o.a + a);
+    q.y = r(o.y + TABLES[o.k][0] * g + (o.h ? 0 : ground(o.x, o.z) - ground(q.x, q.z)));
+    touch(q, false);
+  }
+}
+/** Sitio en la pared más cercana, para una pieza de pared cuando se apunta al suelo o al techo. */
+function besideWall(x, z) {
+  const inside = walk.on && walk.home;
+  if (inside) return wallHit(inside, { x, z, y: walk.y + 1.05 }, 0, -1);
+  let best = null;
+  let m = 1.6;
+  for (const q of objs)
+    if (q._doors && !q._hidden && footprint(q, x, z) < m) {
+      m = footprint(q, x, z);
+      best = q;
+    }
+  return best && wallHit(best, { x, z, y: ground(x, z) + 1.05 }, 0, 1);
+}
+/** Superficie donde iría una pieza al apuntar a un punto de la pantalla. Ayuda cuando se apunta cerca pero no justo. */
+function spotFor(k, px, py) {
+  let s = pickSurface(px, py);
+  const top = pickTop(k, (s ? s.t : 30) + 0.05);
+  if (top) return top;
+  if (!s && walk.on) {
+    // se mira al techo o al cielo: delante, a dos pasos
+    const h = walk.home;
+    const x = walk.x - Math.sin(walk.yaw) * 1.8;
+    const z = walk.z - Math.cos(walk.yaw) * 1.8;
+    if (h) s = { on: 's', x, z, y: h._floor(walk.lv), host: h, lv: walk.lv, t: 2 };
+    else if (insideIsland(x, z, 0.4) && ground(x, z) > WATER + 0.05 && !inBuilding(x, z, 0.1))
+      s = { on: 's', x, z, y: ground(x, z), host: null, lv: -1, t: 2 };
+  }
+  if (s && DECO[k].on === 'p' && s.on === 's') return besideWall(s.x, s.z) || s;
+  return atFoot(k, s);
+}
+/** Objeto con el sitio, el giro y el tamaño que tendría la pieza elegida. */
+function planDeco(px, py) {
+  const s = spotFor(piece, px, py);
+  if (!s) return { why: 'Ahí no se puede poner nada.' };
+  if (s.on !== DECO[piece].on) return { why: FACE(piece) };
+  if (s.on === 'p' && s.host && !(walk.on && walk.lv) && inDoor(s.host, s.x, s.z, 0.1) && s.y < s.host._y.y + 1.3)
+    return { why: 'Ahí taparía la puerta.' };
+  const quarter = Math.PI / 4;
+  const yaw = s.host?.yaw || 0;
+  const o = {
+    t: 'deco',
+    seed: 0,
+    k: piece,
+    c: tint,
+    g: carry.size,
+    h: 0,
+    lv: -1,
+    x: 0,
+    z: 0,
+    y: 0,
+    a: carry.angle ?? Math.round((cam.yaw - yaw) / quarter) * quarter + yaw,
+  };
+  return { o: settleDeco(o, s, carry.angle !== null) };
+}
+/** Se ve la pieza antes de ponerla cuando hay un ratón. Con el dedo se pone y luego se arrastra. */
+const showing = () =>
+  tool === 'deco' && piece && !selected && !photo.on && !noting && !locked() && !mode && (looking() || (gaze.mouse && carry.at));
+const target = () => (looking() ? [innerWidth / 2, innerHeight / 2] : carry.at);
+/** Cada fotograma: mueve la pieza transparente a donde caería. */
+function updateCarry() {
+  if (carry.held && !objs.includes(carry.held)) dropPiece(); // se ha deshecho mientras se movía
+  const on = showing();
+  if (!on) {
+    carry.spot = null;
+    if (carry.mesh) carry.mesh.visible = false;
+    if (carry.over) setOver(null);
+    return;
+  }
+  if (frame % 2 && carry.spot) return;
+  const [x, y] = target();
+  setOver(carry.held ? null : solidUnder(x, y));
+  const p = (carry.spot = carry.over ? {} : planDeco(x, y));
+  const key = [piece, tint, carry.size].join();
+  if (key !== carry.key) {
+    carry.key = key;
+    carry.mesh?.geometry.dispose();
+    if (!carry.mesh) {
+      carry.mesh = new THREE.Mesh(new THREE.BufferGeometry(), ghostMat);
+      carry.mesh.frustumCulled = false;
+      carry.mesh.renderOrder = 8;
+      scene.add(carry.mesh);
+    }
+    carry.mesh.geometry = ghostGeometry(piece, tint, carry.size);
+    carry.mesh.visible = false;
+  }
+  const m = carry.mesh;
+  if (!p.o) {
+    m.visible = false;
+    return;
+  }
+  const w = decoAt(p.o);
+  const near = m.visible && Math.hypot(m.position.x - w.x, m.position.y - w.y, m.position.z - w.z) < 1.5 && !prefs.calm;
+  const k = near ? 0.5 : 1; // se desliza un poco en vez de saltar
+  m.position.lerp(aimAt.set(w.x, w.y, w.z), k);
+  let turn = (w.a - m.rotation.y) % TAU;
+  if (turn > Math.PI) turn -= TAU;
+  if (turn < -Math.PI) turn += TAU;
+  m.rotation.y += turn * k;
+  m.visible = true;
+}
+const aimAt = new V3();
+function setOver(q) {
+  if (q === carry.over) return;
+  carry.over = q;
+  if (!looking()) canvas.dataset.pointer = q ? 'coger' : tool || '';
+}
+/** Pieza ya puesta justo debajo del puntero, si en ella no cabe la que se lleva. */
+function solidUnder(px, py) {
+  const s = pickSurface(px, py);
+  if (pickTop(piece, (s ? s.t : 30) + 0.05)) return null;
+  const q = pickDeco(px, py, (s ? s.t : 30) + 0.1, 0.5);
+  return q && !DECO[q.k].flat ? q : null;
+}
+/** Pone la pieza donde se está viendo. Devuelve lo puesto, o nada si ahí no cabe. */
+function putPiece(px, py) {
+  const { o, why } = planDeco(px, py);
+  if (!o) return hint(why, 3000);
+  let q = carry.held;
+  if (q) {
+    pending = grow(pending, boxOf(q));
+    for (const k of ['c', 'g', 'h', 'lv', 'x', 'z', 'y', 'a']) q[k] = o[k];
+    showHeld();
+    touch(q, false);
+    bringLoad(q, carry.load);
+    carry.held = carry.load = piece = null;
+    carry.angle = null;
+    carry.size = 1;
+    refreshTray();
+  } else {
+    q = { ...o, seed: seed() };
+    objs.push(q);
+    touch(q, false);
+    if (DECO[q.k].back) carry.angle = null; // cada pared pide su propio giro
+  }
+  settle();
+  audio.stone();
+  snapshot();
+  return q;
+}
+function showHeld() {
+  for (const q of [carry.held, ...(carry.load || []).map(l => l.q)]) {
+    delete q._held;
+    q._hidden = false;
+    dirty.add(q);
+  }
+}
+/** Coge una pieza ya puesta para llevarla a otro sitio con el ratón. */
+function takePiece(q) {
+  const w = decoAt(q);
+  select(null);
+  carry.load = loadOf(q);
+  carry.held = q;
+  for (const p of [q, ...carry.load.map(l => l.q)]) {
+    p._held = p._hidden = true;
+    dirty.add(p);
+  }
+  piece = q.k;
+  tint = q.c;
+  carry.size = q.g ?? 1;
+  carry.angle = DECO[q.k].back || DECO[q.k].on === 'p' ? null : w.a;
+  gaze.free = false;
+  refreshTray();
+  startLook();
+  audio.soft();
+  hint(carryHelp(), 9000);
+}
+/** Suelta la pieza sin ponerla. La que se estaba moviendo vuelve a su sitio. */
+function dropPiece() {
+  if (carry.held) showHeld();
+  carry.held = carry.load = piece = carry.angle = null;
+  carry.size = 1;
+  refreshTray();
+  audio.soft();
+}
+const keyFor = id => keyName(keyOf(ACTIONS.find(a => a.id === id)));
+const carryHelp = () =>
+  walk.on
+    ? 'Clic la pone y la rueda la gira. Mayús y rueda cambia el tamaño. El botón derecho la suelta para elegir otra.'
+    : `${keyFor('z')} la gira y ${keyFor('j')} cambia el tamaño. Clic la pone y el botón derecho la suelta.`;
+/** Gira la pieza que se lleva o la que está elegida. */
+function turnPiece(dir = 1) {
+  const step = (dir * Math.PI) / 8;
+  if (selected?.t === 'deco') return DECO[selected.k].on === 's' && turnDeco(selected, step);
+  if (!piece || DECO[piece].on === 'p') return;
+  const now = carry.angle ?? (carry.spot?.o ? decoAt(carry.spot.o).a : Math.round(cam.yaw / step) * step);
+  carry.angle = now + step;
+  audio.soft();
+}
+/** Pasa al tamaño siguiente la pieza que se lleva o la que está elegida. */
+function resizePiece(dir = 1) {
+  if (selected?.t === 'deco') return resizeDeco(selected, dir);
+  if (!piece) return;
+  carry.size = (carry.size + dir + SIZES.length) % SIZES.length;
+  audio.soft();
+}
+function turnDeco(o, step) {
+  const load = loadOf(o);
+  o.a = +((o.a + step + TAU) % TAU).toFixed(3);
+  touch(o, false);
+  bringLoad(o, load);
+  audio.soft();
+  snapshot();
+}
+function resizeDeco(o, dir) {
+  const load = loadOf(o);
+  o.g = ((o.g ?? 1) + dir + SIZES.length) % SIZES.length;
+  touch(o, false);
+  bringLoad(o, load);
+  audio.stone();
+  snapshot();
+}
+/** Rueda del ratón mientras se lleva una pieza al pasear. */
+function wheelPiece(e) {
+  if (!piece) return;
+  carry.wheel += (e.deltaY || e.deltaX) * (e.deltaMode ? 24 : 1);
+  if (Math.abs(carry.wheel) < 40) return;
+  const dir = Math.sign(carry.wheel);
+  carry.wheel = 0;
+  if (e.shiftKey) resizePiece(-dir);
+  else turnPiece(dir);
+}
+
+/* Arrastrar una pieza ya puesta, con el ratón o con el dedo */
+const drag = { o: null, load: null, moved: false, x: 0, y: 0 };
+/** Al pulsar: empieza a arrastrar si hay una pieza debajo. Con el dedo solo la que está elegida, para no mover otras sin querer. */
+function grabDeco(e) {
+  if (tool !== 'deco' || e.button || carry.held || photo.on || noting || locked()) return false;
+  const s = pickSurface(e.clientX, e.clientY);
+  const q = pickDeco(e.clientX, e.clientY, (s ? s.t : 30) + 0.25, e.pointerType === 'mouse' ? 0.6 : 1.1);
+  if (!q || (q !== selected && (e.pointerType !== 'mouse' || piece || walk.on))) return false;
+  Object.assign(drag, { o: q, load: loadOf(q), moved: false, x: e.clientX, y: e.clientY, id: e.pointerId });
+  return true;
+}
+function dragDeco(e) {
+  if (e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
+  drag.moved = true;
+  if (selected !== drag.o) select(drag.o);
+  moveDeco(drag.o, e.clientX, e.clientY, drag.load);
+}
+/** Lleva una pieza al punto de la pantalla, con lo que tenga encima. */
+function moveDeco(o, px, py, load) {
+  const held = [o, ...load.map(l => l.q)];
+  for (const q of held) q._hidden = true; // no se apoya en sí misma
+  const s = spotFor(o.k, px, py);
+  for (const q of held) q._hidden = false;
+  if (!s || s.on !== DECO[o.k].on) return;
+  pending = grow(pending, boxOf(o));
+  settleDeco(o, s);
+  touch(o, false);
+  bringLoad(o, load);
+}
+/** Al levantar. Si no se ha movido, solo se elige. */
+function releaseDeco(e) {
+  if (e.pointerId !== drag.id) return;
+  if (drag.moved) {
+    settle();
+    audio.stone();
+    snapshot();
+  } else select(drag.o);
+  drag.o = drag.load = null;
+}
+/** Lo que había encima de un mueble que se quita baja al suelo. */
+function dropLoad(o) {
+  for (const { q } of loadOf(o)) {
+    q.y = 0;
+    touch(q, false);
+  }
+}
 
 }, 30));
     </script>
