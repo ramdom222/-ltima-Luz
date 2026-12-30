@@ -22,6 +22,14 @@ Necesita una dirección web: si abres `index.html` directamente se puede jugar, 
 - **Decorar:** elige categoría y pieza, y toca dónde va. Toca una pieza puesta para moverla, girarla, cambiar su color o tamaño, o quitarla.
 - **Pintar paredes y cambiar suelo:** estas dos pestañas salen al decorar dentro de un edificio.
 
+## Estaciones y tiempo
+
+**Tiempo**, dentro del menú, cambia la estación (primavera, verano, otoño, invierno o todas a la vez) y el tiempo: nubes, lluvia, tormenta, arcoíris, nieve, ventisca, niebla o viento. **Que cambie solo** lo va variando mientras juegas. Cada partida recuerda el suyo.
+
+## Más que muros y torres
+
+Al elegir **Muro**, **Edificio** o **Camino** sale una fila de tipos que puedes deslizar: vallas, setos y verjas; molinos, faro, granero, invernadero y otros edificios en los que también se entra; y suelos y puentes, que se trazan donde quieras.
+
 ## Hacer fotos
 
 Pulsa el botón de la cámara, desde el aire o paseando. Encuadra, toca lo que quieras enfocar y elige filtro, formato, zoom, desenfoque, luz e inclinación. Al hacer la foto puedes ponerle un marco y un título, y luego compartirla o guardarla.
