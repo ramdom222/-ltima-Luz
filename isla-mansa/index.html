@@ -55,7 +55,7 @@ body {
   height: 100%;
   display: block;
   touch-action: none;
-  cursor: grab;
+  cursor: var(--p-abierta, grab);
   outline: 0;
 }
 button {
@@ -64,7 +64,7 @@ button {
   border: 0;
   background: none;
   padding: 0;
-  cursor: pointer;
+  cursor: var(--p-dedo, pointer);
   touch-action: none;
 }
 button:focus-visible {
@@ -291,7 +291,7 @@ svg {
 #top button:disabled,
 #menu button:disabled {
   opacity: 0.45;
-  cursor: default;
+  cursor: var(--p-flecha, default);
 }
 #top span {
   display: none;
@@ -1268,10 +1268,10 @@ svg {
   height: 56px;
   background: var(--accent);
   color: #fff;
-  cursor: ns-resize;
+  cursor: var(--p-altura, ns-resize);
 }
 #move {
-  cursor: move;
+  cursor: var(--p-mover, move);
 }
 .card {
   position: fixed;
@@ -1351,9 +1351,6 @@ svg {
 .locked #undo,
 .locked #dress {
   display: none;
-}
-.noting #scene {
-  cursor: crosshair;
 }
 .opts {
   display: flex;
@@ -1788,6 +1785,72 @@ svg {
     transition: none !important;
   }
 }
+
+/* Punteros: los dibujos se cargan como variables desde el código */
+body {
+  cursor: var(--p-flecha, default);
+}
+input[type='range'] {
+  cursor: var(--p-dedo, pointer);
+}
+#scene[data-pointer='cerrada'] {
+  cursor: var(--p-cerrada, grabbing);
+}
+#scene[data-pointer='mover'] {
+  cursor: var(--p-mover, move);
+}
+#scene[data-pointer='wall'] {
+  cursor: var(--p-wall, crosshair);
+}
+#scene[data-pointer='tower'] {
+  cursor: var(--p-tower, crosshair);
+}
+#scene[data-pointer='path'] {
+  cursor: var(--p-path, crosshair);
+}
+#scene[data-pointer='water'] {
+  cursor: var(--p-water, crosshair);
+}
+#scene[data-pointer='deco'] {
+  cursor: var(--p-deco, crosshair);
+}
+#scene[data-pointer='erase'] {
+  cursor: var(--p-erase, crosshair);
+}
+.noting #scene {
+  cursor: crosshair;
+}
+.touch .pconly {
+  display: none !important;
+}
+
+/* Pasear mirando con el ratón: marca en el centro y tecla de cada botón */
+#aim {
+  display: none;
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid #4a354099;
+  border-radius: 50%;
+  background: var(--paper);
+  pointer-events: none;
+  transition: transform 0.15s;
+}
+.looking #aim {
+  display: block;
+}
+#aim.near {
+  background: var(--accent);
+  transform: scale(1.7);
+}
+body:not(.touch) #walkbar [data-key]::after {
+  content: ' (' attr(data-key) ')';
+  opacity: 0.6;
+  font-size: 13px;
+}
 /* Solo en la app instalable: márgenes de pantallas con muesca y botón de instalar */
 #top {
   right: max(12px, env(safe-area-inset-right));
@@ -1855,6 +1918,7 @@ setTimeout(() => {
   };
 }, 20000);
     </script>
+    <div id="aim"></div>
     <div id="stick" hidden><i></i></div>
     <div id="handles" hidden>
       <button id="move" class="round" aria-label="Mover">
@@ -2068,6 +2132,13 @@ setTimeout(() => {
             Velocidad al mirar paseando
             <input type="range" id="lookspeed" min="-1.3" max="1.3" step="any" />
           </label>
+          <button class="row pconly" role="switch" data-p="mouselook">
+            <span>
+              Mirar moviendo el ratón
+              <small>Al pasear, sin mantener pulsado ningún botón.</small>
+            </span>
+            <i></i>
+          </button>
           <div class="ask">
             <h3 id="dragname"></h3>
             <div class="seg" id="dragging">
@@ -2162,6 +2233,13 @@ setTimeout(() => {
           </div>
           <button class="big" id="setpins">Elegir qué botones se ven</button>
           <button class="big" id="fullscreen">Pantalla completa</button>
+          <button class="row pconly" role="switch" data-p="pointer">
+            <span>
+              Punteros del juego
+              <small>El ratón cambia de dibujo según la herramienta.</small>
+            </span>
+            <i></i>
+          </button>
           <button class="row" role="switch" data-p="tips">
             <span>
               Consejos en pantalla
@@ -2218,7 +2296,7 @@ setTimeout(() => {
           </div>
           <button class="big" id="reload">Buscar una versión nueva</button>
           <button class="big" id="setreset">Volver a los ajustes de siempre</button>
-          <p>Isla Mansa, versión 15. Diciembre de 2026.</p>
+          <p>Isla Mansa, versión 16. Diciembre de 2026.</p>
         </section>
       </div>
     </div>
@@ -15028,6 +15106,8 @@ const PLAIN_PREFS = {
   calm: false,
   left: false,
   awake: false,
+  mouselook: true,
+  pointer: true,
 };
 const prefs = { ...PLAIN_PREFS };
 const PREF_OK = {
@@ -15278,7 +15358,7 @@ function setTool(t) {
   if (tool !== 'deco') piece = null;
   refreshTray();
   place();
-  canvas.style.cursor = tool ? 'crosshair' : 'grab';
+  canvas.dataset.pointer = tool || '';
   hint(HINTS[tool]);
   audio.soft();
 }
@@ -16038,6 +16118,7 @@ function tick(now) {
     pendingMove = null;
   }
   updateCamera(dt, mode === 'orbit' || mode === 'pan' || mode === 'pinch');
+  watchLook();
   updateHour(dt);
   updateSky(dt);
   updateSpin(dt);
@@ -16264,7 +16345,7 @@ canvas.addEventListener('pointerdown', e => {
     if (mode === 'tool') beginStroke(e.clientX, e.clientY);
     else stroke0 = { x: e.clientX, y: e.clientY, p };
   }
-  if (mode !== 'tool' && e.pointerType === 'mouse') canvas.style.cursor = mode === 'pan' ? 'move' : 'grabbing';
+  if (mode !== 'tool' && e.pointerType === 'mouse') canvas.dataset.pointer = mode === 'pan' ? 'mover' : 'cerrada';
 });
 canvas.addEventListener('pointermove', e => {
   if (walk.on) return walkMove(e);
@@ -16313,7 +16394,7 @@ function pointerEnd(e) {
   }
   stroke0 = null;
   mode = ptrs.size ? 'wait' : null;
-  canvas.style.cursor = tool ? 'crosshair' : 'grab';
+  canvas.dataset.pointer = tool || '';
 }
 function petSheep() {
   tapSheep.hop = 1;
@@ -16425,8 +16506,13 @@ addEventListener('keydown', e => {
   }
   if (k === 'escape') {
     if (photo.on) return;
+    if (looking() || performance.now() - gaze.left < 250) return; // este Esc ya ha servido para soltar el ratón
     if (walk.on) return tool ? $('dress').click() : endWalk();
     return tool ? setTool(tool) : select(null);
+  }
+  if (k === 'tab' && mouseLook()) {
+    e.preventDefault();
+    return e.repeat || toggleLook();
   }
   if ((k === 'delete' || k === 'backspace') && !photo.on) {
     if (selected) {
@@ -16439,6 +16525,10 @@ addEventListener('keydown', e => {
     return;
   }
   const a = ACTIONS.find(q => keyOf(q) === k);
+  if (walk.on && !photo.on && !e.repeat) {
+    const b = { r: 'up', v: 'down', 5: 'dress' }[a?.id];
+    if (b) return $(b).hidden || $(b).click();
+  }
   if (a?.hold) {
     downs.set(e.code, a.id);
     return keys.add(a.id);
@@ -16481,8 +16571,10 @@ function drawControls() {
   $('flip').setAttribute('aria-checked', ctl.flip);
   $('dragname').textContent = pc ? 'Arrastrar sin herramienta y con el botón derecho' : 'Un dedo sin herramienta';
   $('openkeys').hidden = !pc;
+  for (const [id, key] of Object.entries({ up: 'r', down: 'v', dress: '5', snap: 'f', leave: 'p' }))
+    $(id).dataset.key = keyName(ctl.keys[key] || key);
   $('controlshelp').textContent = pc
-    ? 'La rueda acerca hacia el ratón y con Mayús gira. Con el botón central o Espacio haces el otro movimiento.'
+    ? 'La rueda acerca hacia el ratón y con Mayús gira. Con el botón central o Espacio haces el otro movimiento. Al pasear, Esc o Tab sueltan el ratón.'
     : 'Dos dedos mueven, acercan y giran la isla. Al construir sale un mando para girar con el pulgar: tócalo para ver desde arriba.';
 }
 const setControls = c => {
@@ -16557,6 +16649,7 @@ function askedKey(e, k) {
       if (b) ctl.keys[b.id] = old;
       ctl.keys[a.id] = k;
       keepControls();
+      drawControls();
       audio.soft();
     }
   }
@@ -16582,6 +16675,7 @@ $('keysreset').onclick = () => {
   ctl.keys = {};
   asking = null;
   keepControls();
+  drawControls();
   drawKeys();
   audio.soft();
 };
@@ -16726,9 +16820,13 @@ function startWalk(home) {
   hint(
     ctl.mode === 'touch'
       ? 'Arrastra a la izquierda para andar y a la derecha para mirar.'
-      : 'WASD para andar, arrastra para mirar.',
+      : mouseLook()
+        ? 'Mueve el ratón para mirar y usa WASD para andar. Esc suelta el ratón.'
+        : 'WASD para andar, arrastra para mirar.',
     6000,
   );
+  gaze.free = gaze.peek = false;
+  startLook();
   doors(true);
 }
 /** Tras deshacer, el edificio en el que estás puede ser otro objeto (o ya no estar). */
@@ -16880,12 +16978,99 @@ $('enter').onclick = () => {
 };
 $('dress').onclick = () => {
   audio.start();
+  gaze.free = gaze.peek = false;
   setTool('deco');
   $('dress').setAttribute('aria-pressed', tool === 'deco');
 };
 
+/* Mirar con el ratón: al pasear en ordenador el puntero se esconde y mover el ratón gira la vista.
+   Se suelta solo cuando hace falta señalar algo (elegir pieza, tocar un botón, menús) y a mano con Esc o Tab. */
+const gaze = {
+  /** El jugador ha soltado el ratón a propósito. */
+  free: false,
+  /** El navegador ha dejado esconder el puntero alguna vez; si nunca deja, se mira arrastrando. */
+  worked: false,
+  denied: false,
+  /** Se ha entrado a decorar tocando un adorno, y al soltarlo se vuelve a pasear. */
+  peek: false,
+  tap: false,
+  asked: false,
+  left: 0,
+};
+const hasMouse = matchMedia('(any-pointer: fine)').matches;
+const looking = () => document.pointerLockElement === canvas;
+const mouseLook = () => walk.on && ctl.mode === 'pc' && prefs.mouselook && hasMouse && !gaze.denied;
+const wantLook = () =>
+  mouseLook() &&
+  !gaze.free &&
+  !selected &&
+  !(tool === 'deco' && !piece) &&
+  !photo.on &&
+  !noting &&
+  ['menu', 'set', 'keys', 'slots', 'note', 'sky', 'give', 'linkbox'].every(id => $(id).hidden);
+/** Esconde el puntero y empieza a mirar. El navegador solo lo permite tras un clic o una tecla. */
+async function startLook() {
+  if (gaze.asked || !wantLook() || looking()) return;
+  gaze.asked = true;
+  try {
+    await canvas.requestPointerLock?.();
+  } catch {
+    if (!gaze.worked) gaze.denied = true;
+  }
+  gaze.asked = false;
+}
+document.addEventListener('pointerlockchange', () => {
+  document.body.classList.toggle('looking', looking());
+  if (looking()) {
+    gaze.worked = true;
+    if (!wantLook()) document.exitPointerLock();
+    return;
+  }
+  gaze.left = performance.now();
+  gaze.tap = false;
+  if (!wantLook()) return;
+  gaze.free = true; // lo ha soltado el jugador con Esc o cambiando de ventana
+  hint('Haz clic en la isla para volver a mirar. Con Esc sales del paseo.', 5000);
+});
+addEventListener('click', e => {
+  if (e.target.closest?.('#chips, #walkbar')) gaze.free = false;
+  startLook();
+});
+/** Suelta el ratón o lo vuelve a coger, con Tab. */
+function toggleLook() {
+  gaze.free = looking();
+  if (gaze.free) document.exitPointerLock();
+  else startLook();
+}
+/** Cada fotograma: suelta el ratón si hace falta el puntero y marca en el centro lo que se puede tocar. */
+function watchLook() {
+  if (!looking()) return;
+  if (!wantLook()) return document.exitPointerLock();
+  if (frame % 6 === 0) $('aim').classList.toggle('near', !locked() && !!pickDeco(innerWidth / 2, innerHeight / 2, 6));
+}
+/** Clic mientras se mira: pone la pieza elegida o toca lo que hay en el centro. */
+function tapAhead() {
+  const before = objs.length;
+  const dressing = !!tool;
+  decoTap(innerWidth / 2, innerHeight / 2);
+  if (objs.length > before) select(null); // recién puesta: se puede seguir poniendo sin soltar el ratón
+  if (selected && !dressing) gaze.peek = true;
+}
+/** Clic con el puntero a la vista. Si no toca ningún adorno, se vuelve a mirar. */
+function tapFree(x, y) {
+  decoTap(x, y);
+  if (!mouseLook() || selected) return;
+  if (gaze.peek && tool) $('dress').click();
+  gaze.free = gaze.peek = false;
+  startLook();
+}
+
 /* Pulsación paseando: mitad izquierda = palanca, resto = mirar, toque corto = tocar cosas */
 function walkDown(e) {
+  if (looking()) {
+    gaze.tap = e.button === 0;
+    return;
+  }
   if (
     e.pointerType === 'touch' &&
     !walk.stick &&
@@ -16902,6 +17087,12 @@ function walkDown(e) {
   if (!walk.eye) walk.eye = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0 };
 }
 function walkMove(e) {
+  if (looking()) {
+    const k = 0.0024 * prefs.look;
+    walk.turn -= clamp(e.movementX, -200, 200) * k; // algún navegador da saltos sueltos muy grandes
+    walk.tilt -= clamp(e.movementY, -200, 200) * k * 0.8;
+    return;
+  }
   const s = walk.stick;
   const q = walk.eye;
   if (s?.id === e.pointerId) {
@@ -16920,6 +17111,11 @@ function walkMove(e) {
   }
 }
 function walkUp(e) {
+  if (looking()) {
+    if (gaze.tap && e.type === 'pointerup') tapAhead();
+    gaze.tap = false;
+    return;
+  }
   const s = walk.stick;
   const q = walk.eye;
   const up = e.type === 'pointerup';
@@ -16929,7 +17125,7 @@ function walkUp(e) {
     if (up && Math.hypot(s.x - s.x0, s.y - s.y0) < 6 && performance.now() - s.t < 300) decoTap(s.x, s.y);
   } else if (q?.id === e.pointerId) {
     walk.eye = null;
-    if (up && q.far < 8) decoTap(q.x, q.y);
+    if (up && q.far < 8) tapFree(q.x, q.y);
   }
 }
 
@@ -17053,7 +17249,7 @@ function pickDeco(px, py, limit) {
       const t = (w.x - o.x) * d.x + (y - o.y) * d.y + (w.z - o.z) * d.z;
       if (t < 0.1 || t > bt) continue;
       const m = Math.hypot(o.x + d.x * t - w.x, (o.y + d.y * t - y) * (D.flat ? 4 : 1), o.z + d.z * t - w.z);
-      if (m < Math.max(rOf(q) * 0.8, walk.on ? 0 : t * 0.012)) {
+      if (m < Math.max(rOf(q) * (looking() ? 1.15 : 0.8), walk.on ? 0 : t * 0.012)) {
         best = q;
         bt = t;
       }
@@ -19171,6 +19367,8 @@ function setPref(k, v) {
   if (/^(all|fx|air)$/.test(k)) audio.level();
   if (k === 'music' && music.out && music.wanted) music.out.gain.setTargetAtTime(v, audio.ctx.currentTime, 0.06);
   if (/^(ui|calm|left|awake|meter)$/.test(k)) applyPrefs();
+  if (k === 'pointer') applyPointers();
+  if (k === 'mouselook') gaze.denied = false;
 }
 
 $('settings').onclick = $('titleset').onclick = () => {
@@ -19294,6 +19492,7 @@ $('setreset').onclick = e => {
   for (const k of FIRST_PINS) pins.add(k);
   place();
   if (music.out && music.wanted) music.out.gain.setTargetAtTime(1, audio.ctx.currentTime, 0.06);
+  applyPointers();
   applyPrefs();
   disarm();
   drawSettings();
@@ -19525,6 +19724,89 @@ if (title.on) {
   audio.start();
   showTitle();
 }
+
+/* PUNTEROS: el ratón con dibujos propios */
+/** Cada puntero: el punto exacto que señala, el que pondría el navegador si no pudiera usarlo y su dibujo. */
+const PAPER = 'fill="#fff6e9"';
+const CLAY = 'fill="#c9623f"';
+const HAND_LINES = 'fill="none" stroke-width="1.5"';
+const HANDLE = (x, y, a = 27, b = 27, color = '#c9623f') =>
+  `<path d="M${x} ${y} ${a} ${b}" stroke-width="7"/><path d="M${x} ${y} ${a} ${b}" stroke="${color}" stroke-width="3.6"/>`;
+const POINTERS = {
+  flecha: [
+    5,
+    3,
+    'default',
+    `<path ${PAPER} d="M5 3v21l5.300-4.600 3.500 7.800 4.400-2-3.500-7.600 7.300-.6z"/><path ${CLAY} stroke="none" d="M7.300 8.200v10.500l4.600-4z"/>`,
+  ],
+  dedo: [
+    13,
+    4,
+    'pointer',
+    `<path ${PAPER} d="M11 18V6.500a2.500 2.500 0 0 1 5 0V13c.4-1.500 3.900-1.400 4.200.6.8-1.300 3.700-1 4 1 1-.8 3.300-.3 3.300 1.900V21c0 5-3 8-8 8h-2c-3.400 0-5.200-1.600-6.800-4.200L6.300 19.600c-1.300-2.200 1.600-4.300 3.300-2.600z"/><path ${HAND_LINES} d="M16 13v4M20.200 14v3.500M24.200 15v3"/>`,
+  ],
+  abierta: [
+    16,
+    17,
+    'grab',
+    `<path ${PAPER} d="M9 18.500v-8a2.100 2.100 0 0 1 4.200 0V7.300a2.100 2.100 0 0 1 4.200 0v-.6a2.100 2.100 0 0 1 4.200 0v2.800a2.100 2.100 0 0 1 4.200 0V20c0 5.500-3.200 9-8 9h-1.500c-3.600 0-5.500-1.700-7-4.500l-3-5c-1-2 1.700-3.700 3.100-2z"/><path ${HAND_LINES} d="M13.200 10.500V16M17.400 7.300V16M21.600 9V16"/>`,
+  ],
+  cerrada: [
+    16,
+    18,
+    'grabbing',
+    `<path ${PAPER} d="M9 16.500a2.200 2.200 0 0 1 4.100-1.700 2.200 2.200 0 0 1 4.100-.7 2.200 2.200 0 0 1 4.100.7 2.200 2.200 0 0 1 4.200 1.700V21c0 5-3 8-8 8H16c-4.700 0-8.500-3.500-8.500-7.500 0-2 .3-3 1.500-3z"/><path ${HAND_LINES} d="M13.200 15.500V19M17.300 14.500V19M21.400 15.500V19"/>`,
+  ],
+  mover: [
+    16,
+    16,
+    'move',
+    `<path ${PAPER} d="m16 2 5 6h-3.300v6.300H24V11l6 5-6 5v-3.300h-6.300V24H21l-5 6-5-6h3.300v-6.300H8V21l-6-5 6-5v3.300h6.300V8H11z"/>`,
+  ],
+  altura: [16, 16, 'ns-resize', `<path ${PAPER} d="m16 2 6 7.500h-4v13h4L16 30l-6-7.500h4v-13h-4z"/>`],
+  wall: [4, 4, 'crosshair', `${HANDLE(18, 18)}<path fill="none" d="m12 12 5 5"/><path ${PAPER} d="m4 4 14 5.500L9.500 18z"/>`],
+  tower: [
+    8,
+    8,
+    'crosshair',
+    `${HANDLE(13, 13, 28, 28, '#e2b07a')}<path ${CLAY} d="M3 12.500 12.500 3l6.500 6.500L9.500 19z"/><path stroke="#fff6e9" stroke-width="1.6" d="M6.500 12.500 12.500 6.500"/>`,
+  ],
+  path: [
+    7,
+    29,
+    'crosshair',
+    `<path ${CLAY} d="M7 4.500c5-2.500 9 2.500 18 .5l-4 5.500 4 5c-8 2.500-12-2.500-18 0z"/><path fill="none" stroke-width="4.600" d="M7 3v26"/><path stroke="#fff6e9" stroke-width="1.800" d="M7 4v24"/>`,
+  ],
+  water: [
+    4,
+    4,
+    'crosshair',
+    `${HANDLE(15, 15, 26, 26, '#e2b07a')}<path d="m22.500 29.500 7-7" stroke-width="4.600"/><path stroke="#fff6e9" stroke-width="1.800" d="m22.500 29.500 7-7"/><path fill="#9cc4cc" d="M4 4c7-1 12 1 14.500 5.500l-9 9C5 16 3 11 4 4z"/>`,
+  ],
+  deco: [
+    4,
+    4,
+    'crosshair',
+    `${HANDLE(17, 17, 28, 28, '#fff6e9')}<path fill="#e2b07a" d="m9.500 14.500 5-5 4.500 4.500-5 5z"/><path ${CLAY} d="M4 4c5 .3 9 2 10.500 5.500l-5 5C6 13 4.300 9 4 4z"/>`,
+  ],
+  erase: [
+    8,
+    8,
+    'crosshair',
+    `<path ${PAPER} d="M12 19 19 12l9.500 9.500a2 2 0 0 1 0 2.800l-4.200 4.200a2 2 0 0 1-2.800 0z"/><path ${CLAY} d="m12 19 7-7-6.500-6.500a2 2 0 0 0-2.800 0L5.500 9.700a2 2 0 0 0 0 2.800z"/>`,
+  ],
+};
+/** Deja los dibujos en variables de estilo, o las quita para volver a los punteros del aparato. */
+function applyPointers() {
+  for (const [name, [x, y, plain, art]] of Object.entries(POINTERS)) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 32 32"><g stroke="#4a3540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
+    const at = [x, y].map(v => Math.round((v * 34) / 32)).join(' ');
+    const style = document.documentElement.style;
+    if (prefs.pointer) style.setProperty(`--p-${name}`, `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${at}, ${plain}`);
+    else style.removeProperty(`--p-${name}`);
+  }
+}
+applyPointers();
 
 }, 30));
     </script>

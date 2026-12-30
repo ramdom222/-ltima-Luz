@@ -25,7 +25,7 @@ Tus banderas salen solas en torres, tejados, balcones y muros. Decides si quiere
 
 ## Pasear y decorar
 
-- **Pasear:** pulsa el botón de la persona andando. En el móvil arrastra a la izquierda para andar y a la derecha para mirar; en ordenador usa WASD y el ratón. Las puertas se abren solas y junto a las escaleras salen los botones Subir y Bajar.
+- **Pasear:** pulsa el botón de la persona andando. En el móvil arrastra a la izquierda para andar y a la derecha para mirar; en ordenador anda con WASD y mira moviendo el ratón, sin pulsar nada. Esc o Tab sueltan el ratón para usar los botones, y un clic en la isla lo vuelve a coger. Las puertas se abren solas y junto a las escaleras salen los botones Subir y Bajar.
 - **Entrar:** toca una casa o una torre y pulsa la puerta.
 - **Decorar:** elige categoría y pieza, y toca dónde va. Toca una pieza puesta para moverla, girarla, cambiar su color o tamaño, o quitarla.
 - **Pintar paredes y cambiar suelo:** estas dos pestañas salen al decorar dentro de un edificio.
@@ -36,6 +36,7 @@ El juego elige solo entre **Ordenador** y **Móvil o tablet**. Puedes cambiarlo 
 
 - **Ordenador:** el botón derecho gira aunque tengas una herramienta en la mano, el botón central (o Espacio y arrastrar) mueve la isla y la rueda acerca hacia el ratón. WASD o las flechas la recorren, y con Mayús van más rápido.
 - **Móvil o tablet:** dos dedos mueven, acercan y giran la isla. Con una herramienta en la mano sale un mando a la izquierda: arrástralo con el pulgar para girar y tócalo para ver desde arriba.
+- **Punteros:** en ordenador el ratón cambia de dibujo con cada herramienta. En **Ajustes, Pantalla** puedes volver al normal, y en **Ajustes, Controles** quitar lo de mirar moviendo el ratón.
 - Si trazas un muro o un camino y llegas al borde de la pantalla, la vista avanza sola.
 
 Atajos más útiles: 1 a 6 eligen herramienta, C cambia de tipo, G gira un cuarto de vuelta, X mira desde arriba, H va a lo elegido o al centro, el punto y la coma suben y bajan la altura de lo elegido, y Ctrl+Z deshace. **K** enseña la lista completa, y ahí se puede cambiar cada tecla.
