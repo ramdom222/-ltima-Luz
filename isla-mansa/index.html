@@ -105,7 +105,7 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #photodo{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#photodo #sendphoto,#photodo #sendphoto[hidden]+#savephoto{background:var(--accent);color:#fff}
 [hidden]{display:none!important}
 #loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;background:#f3c6a5}#loading b{font:700 48px/1 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}#loading p{margin:12px 0 18px}#loading i{display:block;width:150px;height:6px;margin:auto;border-radius:3px;background:linear-gradient(90deg,#c9623f 40%,#fff6e9 40%);background-size:250% 100%;animation:load 1.3s infinite alternate ease-in-out}@keyframes load{from{background-position:100% 0}to{background-position:0 0}}
-#loading button{height:50px;padding:0 24px;border-radius:25px;background:var(--accent);color:#fff}
+#loading small{display:block;max-width:300px;margin:14px auto;font-size:14px;line-height:1.4}#loading button{height:50px;padding:0 24px;border-radius:25px;background:var(--accent);color:#fff}
 @media(max-width:410px){#tools{gap:6px}#tools .round{width:52px;height:52px}#handles{gap:6px}}
 @media(max-height:560px) and (orientation:landscape){#photo{left:auto;width:min(46vw,380px);top:0;align-content:center;background:#4a3540a6}#photoset,#phototabs{max-width:100%}}
 @media(max-height:560px) and (orientation:landscape){#title{flex-direction:row;align-items:center;padding-top:16px;padding-bottom:16px;gap:24px;justify-content:space-evenly;background:linear-gradient(90deg,#5a2c3a80,#5a2c3a26)}#title nav{gap:7px;width:min(46vw,320px)}#title nav button{min-height:46px}#go .pic{height:52px}#title h1{font-size:clamp(40px,8vw,64px)}}
@@ -118,11 +118,12 @@ svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 </head>
 <body>
 <canvas id="scene" aria-label="Isla flotante en 3D donde construyes"></canvas>
-<div id="loading"><div><b>Isla Mansa</b><p>Preparando tu isla</p><i></i><button hidden>Volver a intentarlo</button></div></div>
+<div id="loading"><div><b>Isla Mansa</b><p>Preparando tu isla</p><i></i><small></small><button hidden>Volver a intentarlo</button></div></div>
 <script>
 // si algo impide abrir el juego, se dice y se ofrece reintentarlo
-function fail(){const l=document.getElementById('loading');l.hidden=false;l.querySelector('p').textContent='La isla no ha podido abrirse en este aparato.';l.querySelector('i').hidden=true;const b=l.querySelector('button');b.hidden=false;b.onclick=()=>location.reload()}
-addEventListener('error',()=>{if(!document.getElementById('loading').hidden)fail()});
+function fail(why){const l=document.getElementById('loading');l.hidden=false;l.querySelector('p').textContent='La isla no ha podido abrirse. Tus partidas siguen guardadas.';l.querySelector('small').textContent=why||'';l.querySelector('i').hidden=true;const b=l.querySelector('button');b.hidden=false;b.onclick=()=>location.reload()}
+addEventListener('error',e=>{if(!document.getElementById('loading').hidden)fail(/webgl/i.test(e.message)?'El navegador no ha podido encender los gráficos 3D. Cierra otras aplicaciones o actualiza Chrome.':e.message)});
+setTimeout(()=>{const l=document.getElementById('loading'),b=l.querySelector('button');if(l.hidden||!b.hidden)return;l.querySelector('small').textContent='Está tardando más de lo normal.';b.hidden=false;b.textContent='Abrir en modo ligero';b.onclick=()=>{try{localStorage.setItem('isla-mansa-calidad',JSON.stringify({l:5,auto:true,at:Date.now()}))}catch(e){}location.reload()}},20000);
 </script>
 <div id="stick" hidden><i></i></div>
 <div id="handles" hidden>
@@ -4095,7 +4096,7 @@ const FIXED = params.has('fijo'), perf = { t: 0, n: 0, auto: !FIXED, cap: false,
   const q = params.get('q'), was = tierStore(TIER), big = Math.min(screen.width, screen.height) >= 600, base = !isMobile ? 0 : big || (navigator.deviceMemory || 8) < 4 ? 2 : 1;
   perf.level = q ? { high: 0, low: 1 }[q] ?? clamp(q | 0, 0, LOWEST) : base;
   if (!q && was) { perf.auto &&= was.auto !== false; perf.level = clamp(was.l | 0, 0, LOWEST); if (perf.auto && perf.level > base && Date.now() - was.at > 6e8) perf.level--; }   // una vez por semana prueba a subir
-  if (!FIXED) { const b = tierStore(BOOT); if (b !== null) { perf.level = clamp(Math.max(perf.level, b | 0) + 1, 0, LOWEST); perf.rescued = true; } tierKeep(BOOT, perf.level); addEventListener('pagehide', () => tierKeep(BOOT, null)); }
+  if (!FIXED) { const b = tierStore(BOOT); if (b !== null) { perf.level = clamp(Math.max(perf.level, b | 0) + 2, 0, LOWEST); perf.rescued = true; } tierKeep(BOOT, perf.level); addEventListener('pagehide', () => { if (!document.getElementById('loading').hidden && performance.now() > 9000) return; tierKeep(BOOT, null); }); }   // si se cierra tras mucho esperar, la próxima vez abre más ligero
 }
 const QUALITY = isMobile || perf.level ? 'low' : 'high', Q = { ...LEVELS[perf.level], ...(QUALITY === 'low' ? { blades: 52000, far: 24000, bladeW: .1, taps: 7 } : { blades: 120000, far: 60000, bladeW: .06, taps: 11 }) };
 
@@ -6520,7 +6521,7 @@ function measure(real) {
 }
 /** Si el equipo se queda sin memoria gráfica, se guarda todo y se vuelve a abrir en un nivel más ligero. */
 canvas.addEventListener('webglcontextlost', e => {
-  e.preventDefault(); if (document.hidden) { addEventListener('visibilitychange', () => location.reload(), { once: true }); return; } save(); if (perf.level < LOWEST) { tierKeep(TIER, { l: perf.level + 1, auto: perf.auto, at: Date.now() }); setTimeout(() => location.reload(), 300); } else window.fail();
+  e.preventDefault(); if (document.hidden) { addEventListener('visibilitychange', () => location.reload(), { once: true }); return; } save(); if (perf.level < LOWEST) { tierKeep(TIER, { l: perf.level + 1, auto: perf.auto, at: Date.now() }); setTimeout(() => location.reload(), 300); } else window.fail('La tablet o el móvil se ha quedado sin memoria gráfica. Cierra otras aplicaciones.');
 });
 let prev = performance.now(), frame = 0, shadowAt = 0, shadowDue = true; perf.since = prev;
 function tick(now) {
@@ -6540,7 +6541,9 @@ function tick(now) {
   if (now < shadowUntil) shadowDue = true; if (shadowDue ? now - shadowAt >= Q.gap : now - shadowAt > Q.idle) { renderer.shadowMap.needsUpdate = true; shadowAt = now; shadowDue = false; }
   composer.render(); measure(real);
 }
-renderer.setAnimationLoop(tick);
+// los materiales se preparan antes del primer fotograma, sin congelar la pantalla de carga; si tardan demasiado se empieza igualmente
+{ let on = false; const go = () => { if (on) return; on = true; prev = perf.since = performance.now(); renderer.setAnimationLoop(tick); };
+  renderer.setRenderTarget(composer.target); renderer.compileAsync(scene, camera).then(go, go); renderer.setRenderTarget(null); setTimeout(go, 15000); }
 hint(isTouch ? 'Dibuja con un dedo. Mueve dos dedos para recorrer la isla.' : 'Dibuja con el ratón. Botón derecho para girar, WASD para recorrer la isla.', 8000);
 
 /* ═══════════ 23b. PASEAR A PIE ═══════════ */
