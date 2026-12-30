@@ -4809,7 +4809,7 @@ function clutter(B, spots, ivyMax) {
 /* ── Muro curvo con arcos ── */
 function buildWall(o) {
   const B = new Parts(o), C = curveOf(o), gates = crossings(o).map(s => { const p = C.at(s); return { s, g: ground(p.x, p.z) }; });
-  const W = .8, SPRING = 1.05, LEN = .47, cols = Math.max(1, Math.round(C.L / LEN)), len = C.L / cols, D = .44;
+  const { cuts, pillar, inside } = jointsOf(o), W = .8, SPRING = 1.05, LEN = .47, cols = Math.max(1, Math.round(C.L / LEN)), len = C.L / cols, D = .44;
   const place = s => { const p = C.at(o.closed ? (s + C.L) % C.L : s); p.yaw = Math.atan2(-p.tz, p.tx); return p; };
   const near = s => gates.find(q => Math.abs(q.s - s) < W + .85);
   const profile = s => {                                 // altura y suelo del muro en cada punto
@@ -4818,9 +4818,9 @@ function buildWall(o) {
     return [h, g];
   };
   const crenel = o.h >= 1.65;
-  for (let c = 0; c < cols; c++) for (let r = 0; r < 26; r++) {
+  for (let c = o.closed ? 0 : -1; c < cols; c++) for (let r = 0; r < 26; r++) {
     let a = (c + (r % 2 ? .5 : 0)) * len, b = a + len;
-    if (!o.closed) b = Math.min(b, C.L);
+    if (!o.closed) { a = Math.max(a, 0); b = Math.min(b, C.L); }
     if (b - a < .1) continue;
     const [h, g] = profile((a + b) / 2), y = r * BRICK_H - .1;
     if (y > h - BRICK_H * .5) break;
@@ -4829,19 +4829,20 @@ function buildWall(o) {
       const yy = y + BRICK_H * .5, R = W + .02, half = yy < SPRING ? R : yy < SPRING + R ? Math.sqrt(R * R - (yy - SPRING) ** 2) : 0;
       if (half) bits = [[a, Math.min(b, q.s - half)], [Math.max(a, q.s + half), b]].filter(v => v[1] - v[0] > .06);
     }
+    for (const [s0, s1] of cuts) bits = bits.flatMap(([u, v]) => v <= s0 || u >= s1 ? [[u, v]] : [[u, s0], [s1, v]]).filter(v => v[1] - v[0] > .04);
     bits.forEach(([u, v], i) => {
-      const p = place((u + v) / 2), k = c * 64 + r * 2 + i;
+      const p = place((u + v) / 2), k = (c < 0 ? cols : c) * 64 + r * 2 + i;
       B.brick(p.x, g + y + BRICK_H / 2, p.z, p.yaw + (B.rnd(k, 1) - .5) * .05, (v - u) * .985, BRICK_H * .97, D + (B.rnd(k, 2) - .5) * .07,
         { key: k, delay: r * .035 }, k);
     });
   }
   // remate: almenas si es alto, losas si es bajo
   for (let c = 0; c < cols; c++) {
-    const s = (c + .5) * len, [h, g] = profile(s), p = place(s), up = crenel && c % 2 === 0, base = g + (Math.floor((h - BRICK_H * .5 + .1) / BRICK_H) + 1) * BRICK_H - .1;
+    const s = (c + .5) * len; if (inside(s)) continue; const [h, g] = profile(s), p = place(s), up = crenel && c % 2 === 0, base = g + (Math.floor((h - BRICK_H * .5 + .1) / BRICK_H) + 1) * BRICK_H - .1;
     B.brick(p.x, base + .055, p.z, p.yaw, len * 1.02, .11, D + .13, { key: 5e6 + c, delay: .2 }, c);
     if (up) { B.brick(p.x, base + .27, p.z, p.yaw, len * .92, .32, D * .95, { key: 5.1e6 + c, delay: .28 }, c + 9); }
   }
-  if (!o.closed) for (const [e, s] of [[0, 0], [1, C.L]]) { // pilares en los extremos
+  for (const [e, s] of [[0, 0], [1, C.L]]) if (pillar[e]) { // pilares en los extremos sueltos y en las esquinas
     const p = place(s), g = ground(p.x, p.z), n = Math.ceil((o.h + .35) / .3);
     for (let r = 0; r < n; r++) B.brick(p.x, g - .1 + r * .3 + .15, p.z, p.yaw + (B.rnd(r, e) - .5) * .06, .6, .295, .6, { key: 6e6 + e * 50 + r, delay: r * .035 }, r);
     B.brick(p.x, g + n * .3 - .03, p.z, p.yaw, .74, .13, .74, { key: 6e6 + e * 50 + 40, delay: .25 }, 3);
@@ -4860,9 +4861,9 @@ function buildWall(o) {
   });
   const spots = [];
   for (let s = .3, i = 0; s < C.L - .2; s += .42, i++) for (const e of [1, -1]) {
-    const p = place(s), q = near(s); spots.push({ x: p.x - p.tz * e * D / 2, z: p.z + p.tx * e * D / 2, y: profile(s)[1], nx: -p.tz * e, nz: p.tx * e, noIvy: q && Math.abs(q.s - s) < W + .35 });
+    if (inside(s)) continue; const p = place(s), q = near(s); spots.push({ x: p.x - p.tz * e * D / 2, z: p.z + p.tx * e * D / 2, y: profile(s)[1], nx: -p.tz * e, nz: p.tx * e, noIvy: q && Math.abs(q.s - s) < W + .35 });
   }
-  clutter(B, spots, o.h + (crenel ? .1 : 0)); regaliaWall(B, o, place, p => ground(p.x, p.z), gates, C.L);
+  clutter(B, spots, o.h + (crenel ? .1 : 0)); regaliaWall(B, o, place, p => ground(p.x, p.z), gates, C.L, pillar);
   return B.done();
 }
 
@@ -4937,7 +4938,8 @@ function buildRound(o) {
   for (let i = 0; i < 12; i++) ring.push([o.x + Math.cos(i / 12 * TAU) * R, o.z + Math.sin(i / 12 * TAU) * R]);
   const { lo, y: y0 } = baseOf(o, ring), top = y0 + Ht, rows = Math.ceil((top - lo) / BRICK_H);
   dress(B, o, y0, top);
-  const doors = doorsFor(o, q => ({ side: 0, a: Math.atan2(q.x - o.x, q.z - o.z) })); if (!doors.length) doors.push({ a: o.front || 0 });
+  const doors = doorsFor(o, q => ({ side: 0, a: Math.atan2(q.x - o.x, q.z - o.z) })); const held = wallsOn(o);
+  if (!doors.length) { let a = o.front || 0; for (let i = 1; i < 13 && blockedBy(held, o.x + Math.sin(a) * R, o.z + Math.cos(a) * R, 0, .85); i++) a = (o.front || 0) + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .5; doors.push({ a }); }
   const arc = (a, d) => { let q = (a - d) % TAU; if (q > Math.PI) q -= TAU; if (q < -Math.PI) q += TAU; return q * R; };
   B.add('round', o.x, (lo + y0) / 2 - .06, o.z, 0, R - .1, y0 - lo, R - .1, PAL.core, { key: 1 });
   const pn = Math.round(TAU * R / .3); for (let i = 0; i < pn; i++) {      // forro interior, con hueco en las puertas
@@ -4954,7 +4956,7 @@ function buildRound(o) {
   doors.forEach((d, i) => doorAt(B, o.x + Math.sin(d.a) * (R + .02), y0, o.z + Math.cos(d.a) * (R + .02), d.a, i, .3, o._open === i));
   for (let f = 0; f < Math.floor((Ht - .5) / LEVEL); f++) for (let k = 0; k < 3; k++) {   // ventanas en espiral
     const a = doors[0].a + f * .8 + k * TAU / 3 + (f ? 0 : .9), y = y0 + .55 + f * LEVEL;
-    if (y + .8 > top - .4 || (f < 1 && doors.some(d => Math.cos(d.a - a) > .55))) continue;
+    if (y + .8 > top - .4 || (f < 1 && doors.some(d => Math.cos(d.a - a) > .55)) || blockedBy(held, o.x + Math.sin(a) * R, o.z + Math.cos(a) * R, y, .5)) continue;
     windowAt(B, o.x + Math.sin(a) * (R + .03), y, o.z + Math.cos(a) * (R + .03), a, .36, .66, f * 3 + k, { deep: .37 });
   }
   if (TOPS[o.k]) TOPS[o.k](B, o, top, doors[0].a);
@@ -4989,7 +4991,8 @@ function buildRect(o) {
   dress(B, o, y0, top);
   const doors = doorsFor(o, q => { const [u, v] = toLocal(o, q.x, q.z), ex = Math.abs(u) - hx, ez = Math.abs(v) - hz, k = ez > ex ? (v > 0 ? 0 : 2) : (u > 0 ? 1 : 3);
     const a = [u, -v, -u, v][k], L = S[k].L - .55; return { side: k, a: clamp(a, -Math.max(0, L), Math.max(0, L)) }; });
-  if (!doors.length) doors.push({ side: 0, a: house && hx > 1.3 ? -.3 * hx : 0 });
+  const held = wallsOn(o), clear = d => !blockedBy(held, ...S[d.side].at(d.a), 0, .85);
+  if (!doors.length) { const tries = [{ side: 0, a: house && hx > 1.3 ? -.3 * hx : 0 }, { side: 0, a: .3 * hx }, { side: 1, a: 0 }, { side: 3, a: 0 }, { side: 2, a: 0 }]; doors.push(tries.find(clear) || tries[0]); }
   B.add('box', o.x, (lo + y0) / 2 - .05, o.z, yaw, hx * 2 - .06, y0 - lo + .02, hz * 2 - .06, house ? skin : PAL.core, { key: 1 });
   S.forEach((s, k) => {                                  // paredes huecas: trozos a los lados de cada puerta y dintel encima
     const T = house ? .12 : .07, off = house ? -.09 : -.285, L = s.L - .03, col = house ? skin : PAL.stone[2], at = doors.filter(d => d.side === k).map(d => d.a);
@@ -5022,7 +5025,7 @@ function buildRect(o) {
     for (let f = 0; f < floors; f++) for (let i = 0; i < n2w; i++) {
       const u = ((i + .5) / n2w - .5) * (2 * s.L - .3), y = y0 + .68 + f * 1.42; if (y + .75 > top - .12) continue;
       if (f === 0 && doors.some(d => d.side === k && Math.abs(d.a - u) < .95)) continue;
-      const [x, z] = s.at(u, .03); windowAt(B, x, y, z, s.a, house ? .46 : .36, .7, k * 20 + f * 5 + i, house ? { deep: .2, shutters: PAL.shutter[o.seed % 4], box: B.rnd(k * 20 + f * 5 + i, 8) < .6 } : { deep: .37 });
+      const [x, z] = s.at(u, .03); if (blockedBy(held, x, z, y, house ? .62 : .5)) continue; windowAt(B, x, y, z, s.a, house ? .46 : .36, .7, k * 20 + f * 5 + i, house ? { deep: .2, shutters: PAL.shutter[o.seed % 4], box: B.rnd(k * 20 + f * 5 + i, 8) < .6 } : { deep: .37 });
     }
   });
   doors.forEach((d, i) => { const [x, z] = S[d.side].at(d.a, .03); doorAt(B, x, y0, z, S[d.side].a, i, house ? .16 : .32, o._open === i); });
@@ -5525,8 +5528,8 @@ const HOUSE = {
 
 /* ── Vallas, setos y verjas: siguen la curva y dejan paso donde cruza un camino ── */
 function buildFence(o) {
-  const B = new Parts(o), C = curveOf(o), H = o.h, W = .8, gates = crossings(o), k = o.k;
-  const at = s => { const p = C.at(o.closed ? (s + C.L) % C.L : clamp(s, 0, C.L)); p.yaw = Math.atan2(-p.tz, p.tx); p.y = ground(p.x, p.z); return p; }, open = s => gates.some(g => Math.abs(g - s) < W);
+  const B = new Parts(o), C = curveOf(o), H = o.h, W = .8, gates = crossings(o), { inside } = jointsOf(o), k = o.k;
+  const at = s => { const p = C.at(o.closed ? (s + C.L) % C.L : clamp(s, 0, C.L)); p.yaw = Math.atan2(-p.tz, p.tx); p.y = ground(p.x, p.z); return p; }, open = s => gates.some(g => Math.abs(g - s) < W) || inside(s);
   const rail = (s0, s1, v, h, d, c) => { const a = at(s0), b = at(s1), l = Math.hypot(b.x - a.x, b.z - a.z); if (l > .02) B.add('box', (a.x + b.x) / 2, (a.y + b.y) / 2 + v, (a.z + b.z) / 2, Math.atan2(-(b.z - a.z), b.x - a.x), Math.hypot(l, b.y - a.y) + .03, h, d, c, { roll: Math.atan2(b.y - a.y, l), delay: .15 }); };
   const run = (step, fn) => { const n = Math.max(1, Math.round(C.L / step)), d = C.L / n; for (let i = 0; i < n + !o.closed; i++) fn(i * d, i, d, i < n && !open(i * d) && !open((i + 1) * d)); };
   const post = (s, w, h, c, i, cap) => { const p = at(s); B.add('box', p.x, p.y + h / 2 - .06, p.z, p.yaw, w, h + .12, w, c, { key: 1e5 + i }); cap?.(p, p.y + h); return p; };
@@ -5737,9 +5740,9 @@ function regaliaHouse(B, o, S, doors, y0, top) {
   if (HOUSE[o.k]?.blind) return; const floors = Math.max(1, Math.floor((o.h - .35) / 1.35));
   if (floors > 1) S.forEach((s, k) => { if (o.k === 'noria' && k === 1) return; const n = Math.max(1, Math.floor((2 * s.L - .5) / 1.25)); for (let i = 0; i < n; i++) if (y0 + 2.85 < top - .12 && flies(o, 20 + k * 8 + i) && (n < 2 || i % 2 === o.seed % 2)) { const [x, z] = s.at(((i + .5) / n - .5) * (2 * s.L - .3), .04); balcony(B, x, y0 + 2.02, z, s.a); } });
 }
-function regaliaWall(B, o, place, g, gates, L) {         // gallardetes en los extremos y a los lados de cada arco, pendones cada pocos metros
+function regaliaWall(B, o, place, g, gates, L, pillar) {         // gallardetes en los extremos y a los lados de cada arco, pendones cada pocos metros
   if (o.h < 1.2) return; const up = o.h + (o.h >= 1.65 ? .42 : .12);
-  if (flies(o, 0) && !o.closed) for (const s of [0, L]) { const p = place(s); mast(B, p.x, g(p) + o.h + .5, p.z, .95, .7, 'pennant'); }
+  if (flies(o, 0)) for (const [e, s] of [0, L].entries()) if (pillar[e]) { const p = place(s); mast(B, p.x, g(p) + o.h + .5, p.z, .95, .7, 'pennant'); }
   if (flies(o, 1)) for (const q of gates) for (const e of [-1, 1]) { const s = q.s + e * 1.05; if (s > .3 && s < L - .3 || o.closed) { const p = place(s); mast(B, p.x, g(p) + Math.max(up, 2.3), p.z, .8, .62, 'pennant', .6 + e * .2); } }
   if (flies(o, 2) && o.h >= 1.4) for (let s = 2, i = 0; s < L - 1; s += 4.2, i++) { if (gates.some(q => Math.abs(q.s - s) < 1.9)) continue; const p = place(s), h = Math.min(1.5, o.h * .72); for (const e of [-1, 1]) hang(B, p.x - p.tz * e * .22, g(p) + o.h - .12, p.z + p.tx * e * .22, Math.atan2(-p.tz * e, p.tx * e), h * .5, h, .07, i); }
 }
@@ -5765,6 +5768,110 @@ Object.assign(DECO, {
 });
 CATS[9] = 'Tu casa'; for (const k in DECO) if (!DECO_KEYS.includes(k)) DECO_KEYS.push(k);   // siempre al final: los enlaces guardan el número de cada pieza
 TINT[12] = lin(DYES[PLAIN_HOUSE.a]); TINT[13] = lin(DYES[PLAIN_HOUSE.b]); paintAtlas();
+
+/* ═══════════ 8b. UNIONES: muros que se enganchan a otros muros y a los edificios ═══════════ */
+const isBuilding = o => o.t === 'round' || !!o.hx, isStone = o => !o.k || o.k === 'ladrillo';
+const endsOf = o => o.closed ? [] : [o.pts[0], o.pts[o.pts.length - 1]];
+/** Punto de una curva más cercano a (x, z), con su distancia y su posición a lo largo. */
+function nearOn(o, x, z) {
+  const { P, step } = curveOf(o); let d = 1e9, k = 0;
+  for (let i = 0; i < P.length; i++) { const q = Math.hypot(P[i].x - x, P[i].z - z); if (q < d) { d = q; k = i; } }
+  return { d, s: k * step, x: P[k].x, z: P[k].z };
+}
+/** Tramos de un muro que caen dentro de un edificio o de otro muro, y qué extremos llevan pilar. */
+function jointsOf(o) {
+  const C = curveOf(o), cuts = [], pillar = [!o.closed, !o.closed], near = objs.filter(b => isBuilding(b) && meets(boxOf(b), C.box, .5)), DEEP = -.1;
+  const depth = p => near.reduce((m, b) => Math.min(m, footprint(b, p.x, p.z)), 9);
+  if (near.length) {
+    let was = 9, from = null;
+    C.P.forEach((p, i) => { const f = depth(p), edge = i && (i - (f - DEEP) / (f - was || 1)) * C.step; if (f < DEEP && from === null) from = edge; if (f >= DEEP && from !== null) { cuts.push([from, edge]); from = null; } was = f; });
+    if (from !== null) cuts.push([from, C.L + 1]);
+  }
+  endsOf(o).forEach(([x, z], e) => {
+    if (depth({ x, z }) < .15) { pillar[e] = false; return; }
+    const cut = d => cuts.push(e ? [C.L - d, C.L + 1] : [-1, d]);
+    for (const w of objs) if (w !== o && w.t === 'wall' && meets(curveOf(w).box, [x, z, x, z], .4)) {
+      if (endsOf(w).some(p => Math.hypot(p[0] - x, p[1] - z) < .35)) {       // esquina compartida: un solo pilar, el del más alto
+        if (!w.k && (w.h > o.h || w.h === o.h && objs.indexOf(w) < objs.indexOf(o))) { pillar[e] = false; cut(.15); }
+      } else if (isStone(w) && nearOn(w, x, z).d < .4 && w.h > o.h - .3) { pillar[e] = false; cut(w.k ? .1 : .2); }   // unión en T
+    }
+  });
+  return { cuts, pillar, inside: s => cuts.some(c => s > c[0] && s < c[1]) };
+}
+/** Sitios de la fachada donde llega un muro: ahí no van puertas ni ventanas. */
+function wallsOn(b) {
+  const out = [], box = boxOf(b);
+  for (const w of objs) if (w.t === 'wall' && meets(curveOf(w).box, box, .4)) {
+    let was = null; const P = curveOf(w).P, add = p => out.push({ x: p.x, z: p.z, top: ground(p.x, p.z) + w.h + .3 });
+    P.forEach((p, i) => { const inn = footprint(b, p.x, p.z) < 0; if (was !== null && inn !== was) add(p); else if ((!i || i === P.length - 1) && Math.abs(footprint(b, p.x, p.z)) < .3) add(p); was = inn; });
+  }
+  return out;
+}
+const blockedBy = (spots, x, z, y, m) => spots.some(q => y < q.top && Math.hypot(q.x - x, q.z - z) < m);
+
+/** Punto de la fachada por el que entra un muro que viene de `from` y va hacia (x, z). */
+function onBuilding(o, x, z, from) {
+  if (from && footprint(o, ...from) > 0) for (let t = 0; t <= 1; t += .02) { const a = lerp(from[0], x, t), b = lerp(from[1], z, t); if (footprint(o, a, b) <= 0) { x = a; z = b; break; } }
+  if (o.t === 'round') { const d = Math.hypot(x - o.x, z - o.z) || 1, k = (o.r - .2) / d; return [o.x + (x - o.x) * k, o.z + (z - o.z) * k]; }
+  let [u, v] = toLocal(o, x, z); const a = o.hx - .2, b = o.hz - .2, side = Math.abs(u) - o.hx > Math.abs(v) - o.hz; u = clamp(u, -a, a); v = clamp(v, -b, b); if (side) u = u < 0 ? -a : a; else v = v < 0 ? -b : b;
+  const c = Math.cos(o.yaw), s = Math.sin(o.yaw); return [o.x + u * c + v * s, o.z - u * s + v * c];
+}
+const onSide = (o, p) => objs.some(w => w !== o && w.t === 'wall' && meets(curveOf(w).box, [p[0], p[1], p[0], p[1]], .1) && nearOn(w, ...p).d < .1 && !endsOf(w).some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < .35));
+/** Extremos sueltos a los que se puede enganchar un trazo de tipo `t`. */
+const looseEnds = (t, self) => objs.flatMap(o => o.t === t && o !== self ? endsOf(o).filter(p => t === 'path' || !inBuilding(p[0], p[1], .15) && !onSide(o, p)).map(p => ({ x: p[0], z: p[1], o })) : []);
+/** Imán: busca dónde engancharse cerca del dedo. Primero extremos, luego edificios y por último el costado de otro muro. */
+function joinAt(p, t, self, from) {
+  const spots = [[p.x, p.z]], reach = clamp(cam.dist * .035, .8, 1.5), solid = p.hit && STRUCT[p.hit.t] && p.hit !== self; if (solid && t === 'wall') spots.unshift([p.hx, p.hz]);
+  let best = null, d = reach; const ends = looseEnds(t, self); if (self && self.pts.length > 5) ends.push({ x: self.pts[0][0], z: self.pts[0][1], o: self });
+  for (const q of ends) for (const [x, z] of spots) { const e = Math.hypot(q.x - x, q.z - z); if (e < d) { d = e; best = { ...q, end: true }; } }
+  if (best) return best;
+  if (t === 'wall') {
+    const b = solid && isBuilding(p.hit) ? p.hit : objs.find(o => isBuilding(o) && footprint(o, p.x, p.z) < .5);
+    if (b) { const at = b === p.hit ? spots[0] : [p.x, p.z], [x, z] = onBuilding(b, ...at, from); return { x, z, o: b, at }; }
+  }
+  d = .6; for (const o of objs) if (o !== self && o.t === t) for (const [x, z] of spots) { const q = nearOn(o, x, z); if (q.d < d) { d = q.d; best = { x: q.x, z: q.z, o }; } }
+  return best;
+}
+/** Une un trazo recién hecho con los que tocan sus extremos: si siguen la misma línea pasan a ser uno solo. */
+function weld(o) {
+  const dir = (P, e) => { const L = e ? [...P].reverse() : P, a = L[0], b = L.find(q => Math.hypot(q[0] - a[0], q[1] - a[1]) > .6) || L[L.length - 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
+  const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < .05, fits = w => w !== o && w.t === o.t && !w.closed && w.pts.length + o.pts.length < 600 && (o.t === 'wall' ? (w.k || '') === (o.k || '') && w.h === o.h : w.kind === o.kind && !BRIDGES[o.kind]);
+  for (const J of endsOf(o)) for (const w of objs) {
+    if (!fits(w)) continue; const e = endsOf(o).findIndex(p => same(p, J)), k = endsOf(w).findIndex(p => same(p, J)); if (e < 0 || k < 0) continue;
+    const a = dir(o.pts, e), b = dir(w.pts, k); if (a[0] * b[0] + a[1] * b[1] > -.35) continue;   // giro cerrado: mejor una esquina con pilar
+    const tail = (P, end) => { const L = (end ? [...P].reverse() : [...P]).slice(1), far = L.filter((q, i) => i === L.length - 1 || Math.hypot(q[0] - J[0], q[1] - J[1]) > .45); return far; };
+    const mine = tail(o.pts, e), old = tail(w.pts, k); remove(o); pending = grow(pending, boxOf(w));
+    w.pts = k ? [...old.reverse(), J, ...mine] : [...mine.reverse(), J, ...old]; w._curve = null; o = w; break;
+  }
+  const [a, b] = endsOf(o); if (o.t === 'wall' && a && o.pts.length > 4 && same(a, b)) { o.pts.pop(); o.closed = true; o._curve = null; }
+  return o;
+}
+/** Muros sujetos a un edificio: al mover el edificio, su extremo lo acompaña y el resto cede poco a poco. */
+const heldBy = b => objs.flatMap(w => { const hold = w.t === 'wall' ? endsOf(w).map(p => footprint(b, ...p) < .15) : []; return hold.some(Boolean) ? [{ w, hold, pts: w.pts }] : []; });
+function pullWalls(list, dx, dz) {
+  for (const { w, hold, pts } of list) {
+    pending = grow(pending, boxOf(w)); const n = pts.length - 1;
+    w.pts = pts.map(([x, z], i) => { const k = (hold[0] ? 1 - i / n : 0) + (hold[1] ? i / n : 0); return [+(x + dx * k).toFixed(3), +(z + dz * k).toFixed(3)]; }); w._curve = null; touch(w);
+  }
+}
+
+/* Puntos de unión a la vista mientras se traza: los extremos sueltos y, más grande, el que va a enganchar */
+const knots = (() => {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(192), 3)); g.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(64), 1));
+  const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 } }, transparent: true, depthTest: false, depthWrite: false,
+    vertexShader: 'attribute float aSize; uniform float uPx; varying float vS; void main(){ vS=aSize; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_PointSize=aSize*uPx; }',
+    fragmentShader: 'varying float vS; void main(){ float d=length(gl_PointCoord-.5)*2.; float big=step(20.,vS); vec3 c=mix(vec3(1.,.93,.8),vec3(.86,.3,.13),big*step(d,.55)+(1.-big)*step(.6,d)); gl_FragColor=vec4(c,(1.-smoothstep(.88,1.,d))*mix(.85,1.,big)); }' }));
+  m.frustumCulled = false; m.renderOrder = 9; m.visible = false; return m;
+})();
+let loose = [], looseAt = 0;
+function updateKnots(target) {
+  const on = (tool === 'wall' || tool === 'path') && !walk.on && !photo.on && !title.on; knots.visible = on; if (!on) return;
+  if (frame - looseAt > 12 || frame < looseAt) { looseAt = frame; loose = looseEnds(tool, live).filter(q => Math.hypot(q.x - cam.x, q.z - cam.z) < cam.dist * 1.4).slice(0, 63); }
+  const { position: p, aSize: s } = knots.geometry.attributes; let n = 0;
+  const put = (q, size) => { p.setXYZ(n, q.x, Math.max(ground(q.x, q.z), WATER) + (q.o.t === 'wall' ? q.o.h + (q.end || size < 20 ? .55 : .25) : isBuilding(q.o) ? .8 : .1), q.z); s.setX(n++, size); };
+  for (const q of loose) if (!target || Math.hypot(q.x - target.x, q.z - target.z) > .1) put(q, 13);
+  if (target) put(target, 26); knots.geometry.setDrawRange(0, n); p.needsUpdate = s.needsUpdate = true; knots.material.uniforms.uPx.value = ratio;
+}
 
 /* ═══════════ 12. POSTPROCESADO: oclusión ambiental → bloom → color ═══════════ */
 const { FullScreenQuad } = THREE;
@@ -6105,18 +6212,18 @@ function updateCamera(dt, held) {
 /* ═══════════ 17. SELECCIÓN SOBRE EL TERRENO ═══════════ */
 const ray = new THREE.Raycaster();
 /** Avanza por el rayo hasta el suelo; si `objects` es true devuelve también lo primero que toca. */
-function pick(px, py, objects) {
+function pick(px, py, objects, skip) {
   ray.setFromCamera(new V2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), camera);
-  const { origin: o, direction: d } = ray.ray, p = new V3(), flat = Math.hypot(d.x, d.z) || 1; let hit = null;
-  const cand = []; if (objects) { const near = q => { const b = boxOf(q), x = (b[0] + b[2]) / 2 - o.x, z = (b[1] + b[3]) / 2 - o.z; if (Math.abs(x * d.z - z * d.x) / flat < Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + 1.5) cand.push(q); }; objs.forEach(near); for (const c of autos.values()) if (c.ready) c.list.forEach(near); }
+  const { origin: o, direction: d } = ray.ray, p = new V3(), at = new V3(), flat = Math.hypot(d.x, d.z) || 1; let hit = null;
+  const cand = []; if (objects) { const near = q => { if (q === skip) return; const b = boxOf(q), x = (b[0] + b[2]) / 2 - o.x, z = (b[1] + b[3]) / 2 - o.z; if (Math.abs(x * d.z - z * d.x) / flat < Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + 1.5) cand.push(q); }; objs.forEach(near); for (const c of autos.values()) if (c.ready) c.list.forEach(near); }
   for (let t = d.y < 0 ? Math.max(.5, (24 - o.y) / d.y) : .5, end = t + 320; t < end; t += t < 90 ? .12 : .3) {
     p.copy(o).addScaledVector(d, t); if (p.y > 9 && !objects) continue;
     const inn = insideIsland(p.x, p.z, -1), g = inn ? Math.max(ground(p.x, p.z), WATER) : -99;
-    if (objects && !hit) hit = cand.find(q => hits(q, p, g)) || null;
-    if (p.y <= g) { const inside = insideIsland(p.x, p.z, .2); return { x: p.x, z: p.z, inside, hit: inside || hit ? hit : null }; }
+    if (objects && !hit && (hit = cand.find(q => hits(q, p, g)) || null)) at.copy(p);
+    if (p.y <= g) { const inside = insideIsland(p.x, p.z, .2); return { x: p.x, z: p.z, inside, hit, hx: at.x, hz: at.z }; }
     if (p.y < -4) break;
   }
-  return { x: p.x, z: p.z, inside: false, hit };
+  return { x: p.x, z: p.z, inside: false, hit, hx: at.x, hz: at.z };
 }
 function hits(o, p, g) {
   const d = Math.hypot(p.x - o.x, p.z - o.z);
@@ -6179,7 +6286,7 @@ const VARIANTS = {
   path: [['stone', 'Piedra'], ['dirt', 'Tierra'], ['losas', 'Losas'], ['ladrillo', 'Ladrillo'], ['tablas', 'Tablas'], ['puente', 'Puente'], ['arcos', 'Puente de piedra'], ['rojo', 'Puente rojo'], ['colgante', 'Puente colgante']] };
 const HINTS = {
   null: isTouch ? 'Arrastra para girar. Pellizca para acercarte.' : 'Arrastra para girar, rueda para acercarte.',
-  wall: 'Arrastra por la hierba para trazar un muro.', tower: 'Toca o arrastra para levantar una torre.',
+  wall: 'Arrastra para trazar un muro. Empieza o acaba junto a otro muro o edificio y se unen.', tower: 'Toca o arrastra para levantar una torre.',
   path: 'Traza un camino. Si cruza un muro, se abre un arco.', water: 'Arrastra para excavar un estanque.', deco: 'Elige una pieza y toca dónde va. Tócala después para cambiarla.', erase: 'Toca o arrastra sobre lo que quieras quitar.',
 };
 let tool = null, variant = { wall: '', tower: 'round', path: 'stone' }, live = null, stroke = null, selected = null;
@@ -6196,38 +6303,42 @@ function setTool(t) {
   canvas.style.cursor = tool ? 'crosshair' : 'grab'; hint(HINTS[tool]); audio.soft();
 }
 const newCurve = (t, x, z) => ({ t, seed: seed(), pts: [[x, z]], ...(t === 'wall' ? variant.wall ? { h: KIND[variant.wall].h, k: variant.wall } : { h: last.wall } : { kind: variant.path }) });
-/** Imán: el extremo de un trazo se pega a otros extremos y a las torres cercanas. */
-function snap(x, z, self) {
-  for (const o of objs) if (o !== self) {
-    if (o.pts && o.t === self?.t || o.pts && self?.t === 'wall' && o.t === 'wall') for (const p of [o.pts[0], o.pts[o.pts.length - 1]]) if (Math.hypot(p[0] - x, p[1] - z) < .75) return [p[0], p[1]];
-    if (o.t === 'round' && self?.t === 'wall') { const d = Math.hypot(x - o.x, z - o.z); if (d < o.r + .7) { const k = (o.r - .2) / (d || 1); return [o.x + (x - o.x) * k, o.z + (z - o.z) * k]; } }
-  }
-  return [x, z];
-}
 function beginStroke(px, py) {
   const p = pick(px, py, true); stroke = { px, py, x: p.x, z: p.z, moved: false, start: p, dug: false, made: false };
   if (tool === 'erase') eraseAt(p); if (tool === 'water' && p.inside) digAt(p.x, p.z);
 }
 function moveStroke(px, py) {
   if (!stroke) return; if (!stroke.moved && Math.hypot(px - stroke.px, py - stroke.py) < 7) return; stroke.moved = true;
-  const p = pick(px, py, tool === 'erase');
+  const line = tool === 'wall' || tool === 'path', p = pick(px, py, tool === 'erase' || line, live);
   if (tool === 'erase') return eraseAt(p);
   let { x, z } = p; if (!insideIsland(x, z, .75)) { const R = Math.hypot(x, z), e = edgeR(Math.atan2(z, x)) - .8; if (R > e) { x *= e / R; z *= e / R; } }
   if (tool === 'water') { const d = Math.hypot(x - stroke.x, z - stroke.z), n = Math.ceil(d / .4); for (let i = 1; i <= n; i++) digAt(lerp(stroke.x, x, i / n), lerp(stroke.z, z, i / n)); stroke.x = x; stroke.z = z; return; }
-  if (tool === 'wall' || tool === 'path') {
-    if (!live) { live = newCurve(tool, stroke.start.x, stroke.start.z); live.pts[0] = snap(stroke.start.x, stroke.start.z, live); live.pts.push([x, z]); objs.push(live); stroke.made = true; }
+  if (line) {
+    if (!live) {
+      const q = stroke.start, j = stroke.from = joinAt(q, tool); live = newCurve(tool, j ? j.x : q.x, j ? j.z : q.z); live.pts.push([x, z]); objs.push(live); stroke.made = true;
+      if (j?.o.t === 'wall' && (j.o.k || '') === (live.k || '')) live.h = j.o.h;             // sigue a la misma altura
+    }
+    const j = stroke.from;
+    if (j) { const k = 1 - smooth(.3, 3, Math.hypot(x - stroke.start.x, z - stroke.start.z)); x += (j.x - stroke.start.x) * k; z += (j.z - stroke.start.z) * k; }   // el suelo tras un muro queda lejos: se corrige poco a poco
+    if (j?.at && live.pts.length < 4) live.pts[0] = onBuilding(j.o, ...j.at, live.pts.length > 2 ? live.pts[1] : [x, z]);
+    const to = joinAt({ ...p, x, z }, tool, live, live.pts[live.pts.length - 2]), back = to && j && to.o === j.o && live.pts.length < 5; if (to && !back && stroke.to?.o !== to.o) audio.soft(); stroke.to = back ? null : to;
+    if (stroke.to) ({ x, z } = to);
     const P = live.pts, a = P[P.length - 2], d = Math.hypot(x - a[0], z - a[1]); if (d < .12) return;
-    P[P.length - 1] = [x, z]; if (d > .85) P.push([x + 1e-3, z]);       // el último punto sigue siempre al dedo
+    P[P.length - 1] = [x, z]; if (d > .85 && !stroke.to && !(tool === 'wall' && inBuilding(x, z, .2))) P.push([x + 1e-3, z]);       // el último punto sigue siempre al dedo
     live._curve = null; if (curveOf(live).L > .5) touch(live, tool === 'path'); return;
   }
   if (tool === 'tower') { if (!live) placeTower(stroke.start.x, stroke.start.z); sizeTower(x, z); touch(live); }
 }
 const ROOF_OF = { mill: 1, granero: 1, mago: 4, cabana: 2, reloj: 3, noria: 1 };
 function placeTower(x, z) {
+  const w = objs.find(o => o.t === 'wall' && nearOn(o, x, z).d < .9);          // sobre un muro, la torre se centra en él
+  if (w) { const q = endsOf(w).find(p => Math.hypot(p[0] - x, p[1] - z) < 1.1); if (q) [x, z] = q; else ({ x, z } = nearOn(w, x, z)); }
   const K = KIND[variant.tower], t = K ? K.t : variant.tower; live = { t, seed: seed(), x, z, ...(K ? { k: K.k } : {}), h: K ? K.h : last[t], roof: K ? ROOF_OF[K.k] || 0 : t === 'house' && last.roof === 2 ? 0 : last.roof };
-  if (t === 'round') Object.assign(live, { r: 1.25, front: cam.yaw }); else Object.assign(live, { yaw: cam.yaw, hx: t === 'house' ? 1.75 : 1.1, hz: t === 'house' ? 1.3 : 1.1 });
+  if (t === 'round') Object.assign(live, { r: 1.25, front: cam.yaw }); else Object.assign(live, { yaw: w ? squareTo(w, x, z) : cam.yaw, hx: t === 'house' ? 1.75 : 1.1, hz: t === 'house' ? 1.3 : 1.1 });
   objs.push(live); stroke.made = true; touch(live);
 }
+/** Giro de un edificio para que quede alineado con el muro, eligiendo el más parecido al de la cámara. */
+function squareTo(w, x, z) { const p = curveOf(w).at(nearOn(w, x, z).s), a = Math.atan2(-p.tz, p.tx), q = Math.PI / 2; return a + Math.round((cam.yaw - a) / q) * q; }
 function sizeTower(x, z) { const o = live; if (o.t === 'round') o.r = clamp(Math.hypot(x - o.x, z - o.z), .9, 2.9); else { const [u, v] = toLocal(o, x, z), m = o.t === 'house' ? 1.05 : .85, M = o.t === 'house' ? 3.6 : 2.2; o.hx = clamp(Math.abs(u), m, M); o.hz = clamp(Math.abs(v), m, M); } }
 function endStroke() {
   if (!stroke) return; const s = stroke; stroke = null;
@@ -6237,13 +6348,14 @@ function endStroke() {
     else { if (tool && s.start.inside) hint(HINTS[tool]); return select(null); }
   }
   if (live) {
-    const o = live; live = null;
+    let o = live; live = null;
     if (o.pts) {
-      const P = o.pts; o._curve = null; P[P.length - 1] = snap(...P[P.length - 1], o);
-      if (P.length > 2 && Math.hypot(P[P.length - 1][0] - P[P.length - 2][0], P[P.length - 1][1] - P[P.length - 2][1]) < .3) P.splice(P.length - 2, 1);
+      const P = o.pts; o._curve = null; const end = P[P.length - 1]; while (P.length > 2 && (Math.hypot(end[0] - P[P.length - 2][0], end[1] - P[P.length - 2][1]) < (s.to ? .5 : .3))) P.splice(P.length - 2, 1);
+      if (s.to?.o.t === 'wall' && s.to.o !== o && !(s.from?.o.t === 'wall') && (s.to.o.k || '') === (o.k || '')) o.h = s.to.o.h;
       if (o.t === 'wall' && P.length > 5 && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1.1) { P.pop(); o.closed = true; }
       o.pts = P.map(p => p.map(v => +v.toFixed(3)));
       if (curveOf(o).L < .7) { remove(o); settle(); return; }
+      o = weld(o);
       if (o.t === 'path' && objs.some(w => w.t === 'wall' && crossings(w).length && distToCurve(o, ...Object.values(curveOf(w).at(0)).slice(0, 2), 40) < 40)) audio.chime();
     }
     if (o.t !== 'path') select(o); touch(o); settle(); snapshot();
@@ -6273,7 +6385,7 @@ function showFlag(o) { const n = o.b | 0; $('flag').setAttribute('aria-label', `
 
 /* Tiradores flotantes de la construcción seleccionada: altura, mover y tejado */
 const ring = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(97 * 3), 3)), new THREE.LineBasicMaterial({ color: '#fff6e4', transparent: true, opacity: .85, depthTest: false }));
-ring.visible = false; ring.frustumCulled = false; ring.renderOrder = 9; scene.add(ring);
+ring.visible = false; ring.frustumCulled = false; ring.renderOrder = 9; scene.add(ring, knots);
 function anchor(o) { if (o.t === 'deco') { const p = decoAt(o); return [p.x, p.y + (DECO[o.k].on === 's' ? .3 + rOf(o) : rOf(o)), p.z]; } if (o.t !== 'wall') return [o.x, o._top || ground(o.x, o.z) + o.h, o.z]; const c = curveOf(o), p = c.at(c.L / 2); return [p.x, ground(p.x, p.z) + o.h + .5, p.z]; }
 function updateHandles() {
   const o = selected; if (!o || !o._parts) return;
@@ -6351,7 +6463,7 @@ $('weather').onclick = () => { audio.start(); showSky(); $('sky').hidden = false
 $('sky').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i, s = b.parentNode.id === 'seasons'; setSky(s ? [i, weather, vary] : i < 0 ? [season, weather, true] : [season, i, false]); if (i < 0) varyAt = U.uTime.value + 6; showSky(); audio.chime(); save(); }); $('sound').onclick = toggleSound; $('undo').onclick = () => { audio.start(); undo(); };
 handleDrag('height', (e, f) => { const before = selected.h; setHeight(selected, f.o.h + (f.y - e.clientY) * cam.dist * Math.tan(camera.fov * Math.PI / 360) * 2 / innerHeight * 1.1); if (selected.h !== before) audio.stone(); });
 $('height').addEventListener('keydown', e => { const d = { ArrowUp: .24, ArrowDown: -.24 }[e.key]; if (d && selected) { e.preventDefault(); e.stopPropagation(); setHeight(selected, selected.h + d); audio.stone(); snapshot(); } });
-handleDrag('move', e => { if (selected.t === 'deco') { const s = atFoot(selected.k, pickSurface(e.clientX, e.clientY + 60)); if (s && s.on === DECO[selected.k].on) { pending = grow(pending, boxOf(selected)); settleDeco(selected, s); touch(selected, false); } return; } const p = pick(e.clientX, e.clientY + 60, false), o = selected; if (!insideIsland(p.x, p.z, 1.6)) return; pending = grow(pending, boxOf(o)); o.x = p.x; o.z = p.z; touch(o); audio.soft(); });
+handleDrag('move', (e, f) => { if (selected.t === 'deco') { const s = atFoot(selected.k, pickSurface(e.clientX, e.clientY + 60)); if (s && s.on === DECO[selected.k].on) { pending = grow(pending, boxOf(selected)); settleDeco(selected, s); touch(selected, false); } return; } const p = pick(e.clientX, e.clientY + 60, false), o = selected; if (!insideIsland(p.x, p.z, 1.6)) return; f.held ||= heldBy(o); pending = grow(pending, boxOf(o)); o.x = p.x; o.z = p.z; pullWalls(f.held, o.x - f.o.x, o.z - f.o.z); touch(o); audio.soft(); });
 $('roof').onclick = () => { const o = selected; if (!o) return; o.roof = (o.roof + 1) % PAL.roof.length; if (!o.k) last.roof = o.roof; touch(o, false); audio.stone(); snapshot(); };
 $('flag').onclick = () => { const o = selected; if (!o) return; if (!house) { openMaker(); return hint('Primero crea el escudo de tu casa.', 4000); } o.b = ((o.b | 0) + 1) % 3; if (!o.b) delete o.b; touch(o, false); showFlag(o); hint(['Banderas al azar', 'Con todas las banderas', 'Sin banderas'][o.b | 0], 1800); audio.stone(); snapshot(); };
 
@@ -6421,7 +6533,7 @@ function tick(now) {
   updateView(now, performance.now() + (!$('loading').hidden ? 70 : clamp(real * 300, 4, 80)));   // tiempo para cargar mundo: si el equipo va lento, más en cada fotograma
   cloudSea.position.x = camera.position.x; cloudSea.position.z = camera.position.z;
   for (const i of islets) i.position.y = i.userData.y + Math.sin(U.uTime.value * .4 + i.position.x) * .5;
-  updateHandles(); updateNotes(); audio.tick(); if (frame % 20 === 0) { $('home').hidden = walk.on || Math.hypot(cam.x, cam.z) < 45; if (frame % 600 === 0 && !live && !stroke) { if (!idle && !title.on && !walk.on && !book.slots[book.cur]?.img) thumb(); save(); } }
+  updateHandles(); updateKnots(stroke?.to || (live?.pts?.length < 4 ? stroke?.from : null)); updateNotes(); audio.tick(); if (frame % 20 === 0) { $('home').hidden = walk.on || Math.hypot(cam.x, cam.z) < 45; if (frame % 600 === 0 && !live && !stroke) { if (!idle && !title.on && !walk.on && !book.slots[book.cur]?.img) thumb(); save(); } }
   const px = innerHeight * ratio / Math.tan(camera.fov * Math.PI / 360) / 2; motes.material.uniforms.uPx.value = smokePts.material.uniforms.uPx.value = px;
   if (!$('loading').hidden && frame > 2 && (!backlog || now - perf.since > 6000)) { $('loading').hidden = true; tierKeep(BOOT, null); perf.since = now; if (perf.rescued) setLevel(perf.level); }
   if (!$('maker').hidden || !$('slots').hidden) return;    // el taller y las partidas tapan la isla: no hace falta dibujarla
@@ -6444,7 +6556,7 @@ function canStand(x, z, from) {
   else {
     for (const o of buildingsNear(x, z, 1)) { const f = footprint(o, x, z); if (f < BODY + .06 && f > -(o._in + BODY) && !inDoor(o, x, z)) return false; }
     if (!inBuilding(x, z) && ground(x, z) < WATER - .02 && deckAt(x, z) === null) return false;
-    for (const o of objs) if (o.t === 'wall' && meets(curveOf(o).box, [x, z, x, z], .6) && distToCurve(o, x, z, 1) < .22 + BODY && !(o._gates || []).some(g => Math.hypot(g.x - x, g.z - z) < .62)) { if (!from || distToCurve(o, x, z, 1) <= distToCurve(o, from.x, from.z, 1)) return false; }
+    if (!inBuilding(x, z, -.05)) for (const o of objs) if (o.t === 'wall' && meets(curveOf(o).box, [x, z, x, z], .6) && distToCurve(o, x, z, 1) < .22 + BODY && !(o._gates || []).some(g => Math.hypot(g.x - x, g.z - z) < .62)) { if (!from || distToCurve(o, x, z, 1) <= distToCurve(o, from.x, from.z, 1)) return false; }
     const trunk = o => o.t !== 'tree' || o._hidden || away(o.x, o.z, .17 * o.s + BODY), c = autos.get(ckey(Math.floor(x / CHUNK), Math.floor(z / CHUNK)));
     if (!objs.every(trunk) || (c && !c.list.every(trunk))) return false;
   }

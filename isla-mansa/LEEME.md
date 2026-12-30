@@ -38,6 +38,10 @@ Tus banderas salen solas en torres, tejados, balcones y muros. Decides si quiere
 
 Al elegir **Muro**, **Edificio** o **Camino** sale una fila de tipos que puedes deslizar: vallas, setos y verjas; molinos, faro, granero, invernadero y otros edificios en los que también se entra; y suelos y puentes, que se trazan donde quieras.
 
+## Unir muros y edificios
+
+Al elegir **Muro** se ven unos puntos en los extremos sueltos. Empieza o acaba cerca de uno y el trazo se engancha: si sigue la misma línea pasa a ser un solo muro, y si gira mucho queda una esquina con un pilar. También puedes salir de una torre o una casa, llegar a ella, o acabar en mitad de otro muro. Si levantas una torre arrastrando desde un muro, se centra en él, y al mover un edificio sus muros lo acompañan. Vallas, setos, verjas y caminos se enganchan igual.
+
 ## Hacer fotos
 
 Pulsa el botón de la cámara, desde el aire o paseando. Encuadra, toca lo que quieras enfocar y elige filtro, formato, zoom, desenfoque, luz e inclinación. Al hacer la foto puedes ponerle un marco y un título, y luego compartirla o guardarla.

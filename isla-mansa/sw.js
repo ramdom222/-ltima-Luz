@@ -1,6 +1,6 @@
 // Guarda Isla Mansa en el dispositivo para que abra rápido y funcione sin conexión.
 // Al publicar cambios, sube el número de versión.
-const CACHE = 'isla-mansa-app-v9';
+const CACHE = 'isla-mansa-app-v10';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
