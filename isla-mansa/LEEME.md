@@ -26,11 +26,20 @@ Necesita una dirección web: si abres `index.html` directamente se puede jugar, 
 
 Pulsa el botón de la cámara, desde el aire o paseando. Encuadra, toca lo que quieras enfocar y elige filtro, formato, zoom, desenfoque, luz e inclinación. Al hacer la foto puedes ponerle un marco y un título, y luego compartirla o guardarla.
 
-## Tus construcciones
+## La pantalla y el menú
 
-Se guardan solas en cada dispositivo. Para no perderlas y para enseñarlas, pulsa el botón de la flecha hacia arriba:
+El botón de las tres rayas abre el menú con todo lo que no está a la vista. Ahí mismo, **Elegir botones** decide cuáles quedan siempre en pantalla y **Esconder todos los botones** la deja limpia hasta que toques el ojo.
 
-- **Compartir con un enlace:** crea un enlace con tu isla dentro. Quien lo abra la visita sin perder la suya y puede quedarse una copia.
-- **Guardar una copia:** descarga un archivo con tu isla.
-- **Abrir una copia:** recupera la isla de un archivo, también en otro móvil.
-- **Recuperar la anterior:** vuelve a la isla que tenías antes de cambiarla por otra.
+## Tus partidas
+
+Hay ocho ranuras en **Partidas**, dentro del menú. Se guardan solas en cada dispositivo. Toca un nombre para cambiarlo.
+
+## Compartir
+
+**Compartir**, dentro del menú, crea un enlace con tu isla dentro. Eliges qué podrá hacer quien lo reciba:
+
+- **Solo verla.**
+- **Verla y comentar:** deja notas tocando la isla y te las manda con el botón **Devolver**.
+- **Editarla:** la cambia y te la manda con **Devolver**.
+
+Abrir un enlace nunca cambia tus partidas. Los comentarios que te devuelvan se añaden a tu isla si tú quieres, y los cambios se guardan como otra partida.
