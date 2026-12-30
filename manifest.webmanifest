@@ -1,9 +1,10 @@
 {
+  "id": "/-ltima-Luz/",
   "name": "Última Luz",
   "short_name": "Última Luz",
   "description": "Shooter de zombies en primera persona",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "index.html",
+  "scope": "index.html",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "landscape",
