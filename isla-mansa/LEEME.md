@@ -15,6 +15,13 @@ La primera vez ábrela con conexión, para que se guarde en el móvil.
 
 Necesita una dirección web: si abres `index.html` directamente se puede jugar, pero no instalar. Para tener una gratis, arrastra esta carpeta a https://app.netlify.com/drop y reclama el proyecto con tu cuenta.
 
+## Pasear y decorar
+
+- **Pasear:** pulsa el botón de la persona andando. En el móvil arrastra a la izquierda para andar y a la derecha para mirar; en ordenador usa WASD y el ratón. Las puertas se abren solas y junto a las escaleras salen los botones Subir y Bajar.
+- **Entrar:** toca una casa o una torre y pulsa la puerta.
+- **Decorar:** elige categoría y pieza, y toca dónde va. Toca una pieza puesta para moverla, girarla, cambiar su color o tamaño, o quitarla.
+- **Pintar paredes y cambiar suelo:** estas dos pestañas salen al decorar dentro de un edificio.
+
 ## Tus construcciones
 
 Se guardan solas en cada dispositivo. Para no perderlas y para enseñarlas, pulsa el botón de la flecha hacia arriba:
