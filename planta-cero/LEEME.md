@@ -2,7 +2,18 @@
 
 Terror en primera persona para el navegador, en ordenador y móvil. Bajas en el ascensor de un hospital abandonado y decides quién sube: las personas sí, las anomalías no.
 
-No hay que compilar nada ni hay imágenes, modelos o sonidos descargados: todo se genera al arrancar. Hace falta abrirlo desde un servidor (GitHub Pages, Netlify), no con doble clic en el archivo.
+## Instalarla como app
+
+Abre https://ramdom222.github.io/-ltima-Luz/planta-cero/ y luego:
+
+- **Android u ordenador (Chrome o Edge):** botón **Instalar la app** de la portada, o la opción de instalar del menú del navegador.
+- **iPhone o iPad (Safari):** botón Compartir, **Añadir a pantalla de inicio**.
+
+La primera vez ábrela con conexión. Después funciona sin internet. Al cambiar algún archivo, sube el número de versión de `sw.js`.
+
+## Cómo está hecho
+
+No hay que compilar nada ni hay texturas, modelos o sonidos descargados: todo se genera al arrancar. Hace falta abrirlo desde un servidor (GitHub Pages, Netlify), no con doble clic en el archivo.
 
 | Archivo | Qué hace |
 |---|---|

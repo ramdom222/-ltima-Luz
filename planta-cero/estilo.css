@@ -1,3 +1,8 @@
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(letras/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(letras/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(letras/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(letras/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(letras/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 :root{color-scheme:dark;--hueso:#dcdccb;--gris:#a3aba0;--rojo:#d02a18;--noche:#050706;--verde:#143b33}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--noche);color:var(--hueso);font:16px/1.5 Barlow,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}

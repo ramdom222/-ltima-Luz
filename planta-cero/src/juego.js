@@ -182,4 +182,8 @@ async function carga() {
 }
 window.PLANTA_CERO = { J, yo, haz, get gente() { return gente; }, get asc() { return asc; }, get pas() { return pas; }, tub, foco, cam, escena, renderer, empezar, cerrar, paso, dibuja, medidas, aspecto, menu, luces, uniMundo, ANOMALIAS };
 carga().catch(e => { console.error(e); $('estadoCarga').textContent = 'No se ha podido preparar el juego en este dispositivo. Recarga la página para intentarlo otra vez.'; });
-if ('serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href) && !/claude/.test(location.hostname) && !url.has('prueba')) navigator.serviceWorker.register('sw.js').catch(() => { });
+
+// ---------- app instalable ----------
+let pide = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); pide = e; $('instalar').hidden = false; }); addEventListener('appinstalled', () => { pide = null; $('instalar').hidden = true; });
+$('instalar').onclick = async () => { if (!pide) return; const p = pide; pide = null; $('instalar').hidden = true; await p.prompt(); };
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/claude/.test(location.hostname) && !url.has('prueba')) navigator.serviceWorker.register('sw.js').catch(() => { });
