@@ -15,6 +15,14 @@ La primera vez ábrela con conexión, para que se guarde en el móvil.
 
 Necesita una dirección web: si abres `index.html` directamente se puede jugar, pero no instalar. Para tener una gratis, arrastra esta carpeta a https://app.netlify.com/drop y reclama el proyecto con tu cuenta.
 
+## La portada y el escudo de tu casa
+
+Al abrir el juego verás la portada, con tu isla de fondo y música relajante. Desde ahí puedes seguir donde lo dejaste, comenzar una partida o ver las guardadas. Para volver a ella, usa **Portada** en el menú. El botón **Música** del menú la deja sonando también mientras juegas.
+
+Al comenzar una partida eliges el nombre y el escudo de tu casa: forma, dibujo del fondo, dos colores y símbolo. El nombre se queda como nombre de la partida, y puedes cambiar las dos cosas cuando quieras con **Escudo**, en el menú.
+
+Tus banderas salen solas en torres, tejados, balcones y muros. Decides si quieres ninguna, algunas o muchas, y al tocar un edificio, el botón de la bandera cambia solo ese. En **Decorar**, la pestaña **Tu casa** tiene quince piezas con tu escudo para ponerlas a mano, y los demás muebles se pueden pintar con tus dos colores.
+
 ## Pasear y decorar
 
 - **Pasear:** pulsa el botón de la persona andando. En el móvil arrastra a la izquierda para andar y a la derecha para mirar; en ordenador usa WASD y el ratón. Las puertas se abren solas y junto a las escaleras salen los botones Subir y Bajar.
