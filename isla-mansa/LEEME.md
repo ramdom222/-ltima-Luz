@@ -22,6 +22,10 @@ Necesita una dirección web: si abres `index.html` directamente se puede jugar, 
 - **Decorar:** elige categoría y pieza, y toca dónde va. Toca una pieza puesta para moverla, girarla, cambiar su color o tamaño, o quitarla.
 - **Pintar paredes y cambiar suelo:** estas dos pestañas salen al decorar dentro de un edificio.
 
+## Hacer fotos
+
+Pulsa el botón de la cámara, desde el aire o paseando. Encuadra, toca lo que quieras enfocar y elige filtro, formato, zoom, desenfoque, luz e inclinación. Al hacer la foto puedes ponerle un marco y un título, y luego compartirla o guardarla.
+
 ## Tus construcciones
 
 Se guardan solas en cada dispositivo. Para no perderlas y para enseñarlas, pulsa el botón de la flecha hacia arriba:
