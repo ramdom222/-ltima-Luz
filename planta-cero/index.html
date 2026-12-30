@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Planta Cero</title>
+<meta name="claude:search" content="Juego de terror en primera persona en un hospital abandonado, en español. Manejas un ascensor, alumbras con la linterna a quien se acerca por un pasillo encharcado y decides si es una persona o una anomalía antes de cerrar las puertas. Gráficos 3D realistas con niebla, sombras suaves y reflejos. Se parece a los juegos de detectar anomalías.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050706"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="escena"></canvas>
+<div id="carga"><h1>Planta Cero</h1><p id="estadoCarga">Abriendo el hospital</p><div class="linea"><i id="barra"></i></div></div>
+
+<main id="menu" hidden>
+  <div class="cont">
+    <h1>Planta Cero</h1>
+    <p class="lema">El hospital lleva años cerrado y el ascensor sigue recibiendo llamadas. Baja con las personas. Deja fuera a lo demás.</p>
+    <nav>
+      <button class="pri" data-modo="normal">Empezar turno</button>
+      <button data-modo="pesadilla">Pesadilla</button>
+      <button data-modo="explorar">Pasear por el pasillo</button>
+      <button data-abre="dComo">Cómo se juega</button>
+      <button data-abre="dAjustes">Ajustes</button>
+      <button id="instalar" hidden>Instalar la app</button>
+    </nav>
+    <p id="record"></p>
+  </div>
+</main>
+
+<div id="hud" hidden>
+  <div class="arriba">
+    <div id="vidas" role="img"></div>
+    <div class="dato"><span>Planta</span><b id="planta">15</b></div>
+    <div class="dato salvo"><span>A salvo</span><b id="salv">0 / 8</b></div>
+    <div id="bat" role="img"><i></i></div>
+    <button id="bPausa" aria-label="Pausa"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 5v14M17 5v14" stroke="currentColor" stroke-width="3"/></svg></button>
+  </div>
+  <p id="aviso" role="status"></p><p id="sub"></p><i id="mira"></i>
+  <div id="joy"><i id="joyP"></i></div>
+  <div class="mandos"><button id="lint" aria-pressed="true">Linterna</button><button id="cierra">Cerrar</button></div>
+</div>
+
+<section id="pausa" class="capa" hidden><h2>En pausa</h2><p id="pausaTxt">El ascensor espera entre dos plantas.</p><button class="pri" id="sigue">Seguir</button><button data-abre="dAjustes">Ajustes</button><button id="salir">Salir al menú</button></section>
+<section id="fin" class="capa" hidden><h2 id="finTit"></h2><p id="finSub"></p><div id="finDatos"></div><button class="pri" id="otra">Otro turno</button><button id="finMenu">Volver al menú</button></section>
+
+<dialog id="dComo" aria-labelledby="tComo"><h2 id="tComo">Cómo se juega</h2>
+  <p>El ascensor baja planta a planta. En cada una se abren las puertas y la pantalla te dice cuántas llamadas hay.</p>
+  <p>Alumbra a quien se acerque. Si es una persona, espera a que entre. Si algo no encaja, cierra antes de que cruce la puerta.</p>
+  <p>Fíjate en la cara, los ojos, los brazos, la forma de andar, los pies, la sombra y el reflejo en los charcos. Un vendaje, una cojera o una espalda encorvada no significan nada.</p>
+  <p>La linterna gasta batería. A veces hay una pila en el pasillo, con una luz verde. Puedes salir a por ella si te atreves.</p>
+  <p>Para ganar, llega abajo con 8 personas. En Pesadilla son 11.</p>
+  <dl class="pc"><dt>Mirar</dt><dd>Ratón o flechas</dd><dt>Andar</dt><dd>W A S D, y Mayúsculas para correr</dd><dt>Cerrar puertas</dt><dd>E, espacio o clic en el botón rojo</dd><dt>Linterna</dt><dd>F</dd><dt>Pausa</dt><dd>P</dd></dl>
+  <dl class="movil"><dt>Mirar</dt><dd>Arrastra por el lado derecho</dd><dt>Andar</dt><dd>Arrastra por abajo a la izquierda</dd><dt>Cerrar puertas</dt><dd>Botón Cerrar</dd></dl>
+  <button class="pri" data-cierra>Entendido</button></dialog>
+<dialog id="dAjustes" aria-labelledby="tAj"><h2 id="tAj">Ajustes</h2>
+  <label>Brillo<input type="range" id="ajBrillo" min="0.6" max="2.4" step="0.05"></label>
+  <label>Velocidad al mirar<input type="range" id="ajSens" min="0.3" max="2.5" step="0.05"></label>
+  <label>Volumen<input type="range" id="ajVol" min="0" max="1" step="0.02"></label>
+  <label>Calidad gráfica<select id="ajCal"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
+  <label class="chk"><input type="checkbox" id="ajSuave">Sustos suaves, con menos ruido y sin sacudidas</label>
+  <p id="ajNota" role="status"></p><button class="pri" data-cierra>Listo</button></dialog>
+<script type="module" src="src/juego.js"></script>
+</body>
+</html>
