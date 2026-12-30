@@ -32,7 +32,7 @@ Tus banderas salen solas en torres, tejados, balcones y muros. Decides si quiere
 
 ## La cámara y los controles
 
-El juego elige solo entre **Ordenador** y **Móvil o tablet**. Puedes cambiarlo en la portada o en **Controles**, dentro del menú, junto con la velocidad de la cámara, el sentido del giro y si arrastrar gira la isla o la recorre.
+El juego elige solo entre **Ordenador** y **Móvil o tablet**. Puedes cambiarlo en **Ajustes**, junto con la velocidad de la cámara, el sentido del giro y si arrastrar gira la isla o la recorre.
 
 - **Ordenador:** el botón derecho gira aunque tengas una herramienta en la mano, el botón central (o Espacio y arrastrar) mueve la isla y la rueda acerca hacia el ratón. WASD o las flechas la recorren, y con Mayús van más rápido.
 - **Móvil o tablet:** dos dedos mueven, acercan y giran la isla. Con una herramienta en la mano sale un mando a la izquierda: arrástralo con el pulgar para girar y tócalo para ver desde arriba.
@@ -60,7 +60,16 @@ Pulsa el botón de la cámara, desde el aire o paseando. Encuadra, toca lo que q
 
 El botón de las tres rayas abre el menú con todo lo que no está a la vista. Ahí mismo, **Elegir botones** decide cuáles quedan siempre en pantalla y **Esconder botones** la deja limpia hasta que toques el ojo.
 
-El juego ajusta solo el detalle del dibujo para ir fluido en cada aparato. Si prefieres fijarlo, en **Dibujo**, dentro del menú, puedes elegir Detallado, Equilibrado o Ligero. Ligero quita las sombras y es el indicado para tablets sencillas. **Automático** vuelve a dejarlo en sus manos.
+## Ajustes
+
+**Ajustes** está en la portada y en el menú, con seis apartados:
+
+- **Controles:** ordenador o táctil, velocidades, atajos de teclado y modo zurdo.
+- **Sonido:** volumen general, de la música, de los efectos y del ambiente, y dónde suena la música.
+- **Gráficos:** detalle del dibujo, nitidez y fluidez. En **Automático** el juego se ajusta solo. **Ligero** quita las sombras y es el indicado para tablets sencillas, y 30 por segundo gasta menos batería.
+- **Pantalla:** tamaño de los botones, cuáles se ven, pantalla completa, consejos, menos movimiento y no apagar la pantalla.
+- **Guardado:** guardar ahora, tus partidas y la copia de seguridad en un archivo. Al recuperar una copia, las partidas se añaden a las ranuras vacías y no se borra nada.
+- **Ayuda:** cómo se juega, buscar una versión nueva y volver a los ajustes de siempre.
 
 ## Tus partidas
 
