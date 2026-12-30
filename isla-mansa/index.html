@@ -2296,7 +2296,7 @@ setTimeout(() => {
           </div>
           <button class="big" id="reload">Buscar una versión nueva</button>
           <button class="big" id="setreset">Volver a los ajustes de siempre</button>
-          <p>Isla Mansa, versión 16. Diciembre de 2026.</p>
+          <p>Isla Mansa, versión 17. Diciembre de 2026.</p>
         </section>
       </div>
     </div>
@@ -16118,7 +16118,7 @@ function tick(now) {
     pendingMove = null;
   }
   updateCamera(dt, mode === 'orbit' || mode === 'pan' || mode === 'pinch');
-  watchLook();
+  watchLook(dt);
   updateHour(dt);
   updateSky(dt);
   updateSpin(dt);
@@ -16574,7 +16574,7 @@ function drawControls() {
   for (const [id, key] of Object.entries({ up: 'r', down: 'v', dress: '5', snap: 'f', leave: 'p' }))
     $(id).dataset.key = keyName(ctl.keys[key] || key);
   $('controlshelp').textContent = pc
-    ? 'La rueda acerca hacia el ratón y con Mayús gira. Con el botón central o Espacio haces el otro movimiento. Al pasear, Esc o Tab sueltan el ratón.'
+    ? 'La rueda acerca hacia el ratón y con Mayús gira. Con el botón central o Espacio haces el otro movimiento. Al pasear, Tab suelta el ratón.'
     : 'Dos dedos mueven, acercan y giran la isla. Al construir sale un mando para girar con el pulgar: tócalo para ver desde arriba.';
 }
 const setControls = c => {
@@ -16821,7 +16821,7 @@ function startWalk(home) {
     ctl.mode === 'touch'
       ? 'Arrastra a la izquierda para andar y a la derecha para mirar.'
       : mouseLook()
-        ? 'Mueve el ratón para mirar y usa WASD para andar. Esc suelta el ratón.'
+        ? 'Mueve el ratón para mirar y usa WASD para andar. Tab suelta el ratón.'
         : 'WASD para andar, arrastra para mirar.',
     6000,
   );
@@ -16984,22 +16984,23 @@ $('dress').onclick = () => {
 };
 
 /* Mirar con el ratón: al pasear en ordenador el puntero se esconde y mover el ratón gira la vista.
-   Se suelta solo cuando hace falta señalar algo (elegir pieza, tocar un botón, menús) y a mano con Esc o Tab. */
+   Si el navegador no deja esconderlo se mira igual, y al llegar a un lado de la pantalla la vista sigue girando.
+   Se suelta solo cuando hace falta señalar algo (elegir pieza, tocar un botón, menús) y a mano con Tab. */
 const gaze = {
+  /** Lo último que se ha usado es un ratón, no un dedo. */
+  mouse: matchMedia('(any-pointer: fine)').matches,
   /** El jugador ha soltado el ratón a propósito. */
   free: false,
-  /** El navegador ha dejado esconder el puntero alguna vez; si nunca deja, se mira arrastrando. */
-  worked: false,
-  denied: false,
+  /** Con el puntero a la vista: cuánto gira la vista por estar junto a un lado de la pantalla, de -1 a 1. */
+  side: 0,
   /** Se ha entrado a decorar tocando un adorno, y al soltarlo se vuelve a pasear. */
   peek: false,
   tap: false,
   asked: false,
   left: 0,
 };
-const hasMouse = matchMedia('(any-pointer: fine)').matches;
 const looking = () => document.pointerLockElement === canvas;
-const mouseLook = () => walk.on && ctl.mode === 'pc' && prefs.mouselook && hasMouse && !gaze.denied;
+const mouseLook = () => walk.on && prefs.mouselook && gaze.mouse;
 const wantLook = () =>
   mouseLook() &&
   !gaze.free &&
@@ -17014,37 +17015,39 @@ async function startLook() {
   gaze.asked = true;
   try {
     await canvas.requestPointerLock?.();
-  } catch {
-    if (!gaze.worked) gaze.denied = true;
-  }
+  } catch {} // sin permiso se mira con el puntero a la vista
   gaze.asked = false;
 }
 document.addEventListener('pointerlockchange', () => {
   document.body.classList.toggle('looking', looking());
+  gaze.side = 0;
   if (looking()) {
-    gaze.worked = true;
     if (!wantLook()) document.exitPointerLock();
     return;
   }
   gaze.left = performance.now();
   gaze.tap = false;
-  if (!wantLook()) return;
-  gaze.free = true; // lo ha soltado el jugador con Esc o cambiando de ventana
-  hint('Haz clic en la isla para volver a mirar. Con Esc sales del paseo.', 5000);
+  if (wantLook()) hint('Haz clic en la isla para volver a esconder el puntero. Con Esc sales del paseo.', 5000);
 });
+for (const type of ['pointerdown', 'pointermove'])
+  addEventListener(type, e => (gaze.mouse = e.pointerType === 'mouse'), { capture: true, passive: true });
+canvas.addEventListener('pointerleave', () => (gaze.side = 0));
 addEventListener('click', e => {
   if (e.target.closest?.('#chips, #walkbar')) gaze.free = false;
   startLook();
 });
 /** Suelta el ratón o lo vuelve a coger, con Tab. */
 function toggleLook() {
-  gaze.free = looking();
-  if (gaze.free) document.exitPointerLock();
+  gaze.free = !gaze.free;
+  if (looking()) document.exitPointerLock();
   else startLook();
 }
 /** Cada fotograma: suelta el ratón si hace falta el puntero y marca en el centro lo que se puede tocar. */
-function watchLook() {
-  if (!looking()) return;
+function watchLook(dt) {
+  if (!looking()) {
+    if (gaze.side && wantLook()) walk.turn -= gaze.side * dt * 1.8 * prefs.look;
+    return;
+  }
   if (!wantLook()) return document.exitPointerLock();
   if (frame % 6 === 0) $('aim').classList.toggle('near', !locked() && !!pickDeco(innerWidth / 2, innerHeight / 2, 6));
 }
@@ -17058,7 +17061,10 @@ function tapAhead() {
 }
 /** Clic con el puntero a la vista. Si no toca ningún adorno, se vuelve a mirar. */
 function tapFree(x, y) {
+  const before = objs.length;
+  const seeing = wantLook();
   decoTap(x, y);
+  if (seeing && objs.length > before) select(null);
   if (!mouseLook() || selected) return;
   if (gaze.peek && tool) $('dress').click();
   gaze.free = gaze.peek = false;
@@ -17087,8 +17093,13 @@ function walkDown(e) {
   if (!walk.eye) walk.eye = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0 };
 }
 function walkMove(e) {
-  if (looking()) {
+  if (looking() || (e.pointerType === 'mouse' && wantLook())) {
     const k = 0.0024 * prefs.look;
+    if (!looking()) {
+      const x = (e.clientX / innerWidth) * 2 - 1;
+      gaze.side = Math.sign(x) * smooth(0.8, 1, Math.abs(x));
+      if (walk.eye) walk.eye.far += Math.hypot(e.movementX, e.movementY);
+    }
     walk.turn -= clamp(e.movementX, -200, 200) * k; // algún navegador da saltos sueltos muy grandes
     walk.tilt -= clamp(e.movementY, -200, 200) * k * 0.8;
     return;
@@ -19368,7 +19379,6 @@ function setPref(k, v) {
   if (k === 'music' && music.out && music.wanted) music.out.gain.setTargetAtTime(v, audio.ctx.currentTime, 0.06);
   if (/^(ui|calm|left|awake|meter)$/.test(k)) applyPrefs();
   if (k === 'pointer') applyPointers();
-  if (k === 'mouselook') gaze.denied = false;
 }
 
 $('settings').onclick = $('titleset').onclick = () => {

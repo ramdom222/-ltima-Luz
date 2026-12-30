@@ -25,7 +25,7 @@ Tus banderas salen solas en torres, tejados, balcones y muros. Decides si quiere
 
 ## Pasear y decorar
 
-- **Pasear:** pulsa el botón de la persona andando. En el móvil arrastra a la izquierda para andar y a la derecha para mirar; en ordenador anda con WASD y mira moviendo el ratón, sin pulsar nada. Esc o Tab sueltan el ratón para usar los botones, y un clic en la isla lo vuelve a coger. Las puertas se abren solas y junto a las escaleras salen los botones Subir y Bajar.
+- **Pasear:** pulsa el botón de la persona andando. En el móvil arrastra a la izquierda para andar y a la derecha para mirar; en ordenador anda con WASD y mira moviendo el ratón, sin pulsar nada. Tab suelta el ratón para usar los botones, y otra vez Tab o un clic en la isla lo vuelve a coger. Las puertas se abren solas y junto a las escaleras salen los botones Subir y Bajar.
 - **Entrar:** toca una casa o una torre y pulsa la puerta.
 - **Decorar:** elige categoría y pieza, y toca dónde va. Toca una pieza puesta para moverla, girarla, cambiar su color o tamaño, o quitarla.
 - **Pintar paredes y cambiar suelo:** estas dos pestañas salen al decorar dentro de un edificio.
