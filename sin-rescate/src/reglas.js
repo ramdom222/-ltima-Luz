@@ -1,148 +1,109 @@
-// Reglas del juego, sin nada de gráficos: los puzles, sus soluciones y cómo cambia la partida con cada acción.
-// En una partida entre varios solo el anfitrión aplica `actua`; los demás reciben el estado ya cambiado.
+// Reglas de la partida, sin nada de gráficos. Una semilla y una dificultad deciden la casa entera: qué puzles hay, dónde están,
+// qué se esconde en cada sitio y qué abre cada cajón. Todos los jugadores la reconstruyen igual a partir de esos dos números.
+import { TIPOS, SIMBOLOS, azarDe, ent, elige, mezcla, y, el } from './tipos.js';
+export { TIPOS, SIMBOLOS };
 
-// La duración la eligen los jugadores; 0 es sin reloj.
-export const DURACIONES = [20, 30, 45, 60, 90, 0], MIN_MAX = [10, 180];
-export const SIMBOLOS = ['luna', 'sol', 'ojo', 'llave', 'corona', 'cuervo', 'rosa', 'torre'];
-
-// 1. Celda: rayas junto a cada dibujo. El candado enseña los dibujos en este orden.
-export const CELDA = { orden: ['ojo', 'sol', 'llave', 'luna'], rayas: { ojo: 3, sol: 5, llave: 2, luna: 8 } };
-// 2. Cuadro eléctrico: seis fusibles, tres líneas. El hueco de arriba no admite más de 15 A.
-export const FUSIBLES = [5, 10, 15, 20, 25, 30], LINEAS = [{ nombre: 'bombilla', pide: 25 }, { nombre: 'libro', pide: 35 }, { nombre: 'olla', pide: 45 }], TOPE = 15, FUS_CAJA = [1, 4]; // los de 10 y 25 A están en la caja de herramientas
-// A1. Libros: una línea dorada cruza los lomos. Alturas (0 a 1) a las que pasa de un tomo al siguiente.
-export const CORTES = [.22, .62, .4, .82, .5, .12, .72, .32];
-// A2. Llavero: cinco llaves y cinco ganchos.
-export const LLAVES = ['hierro', 'cobre', 'latón', 'plata', 'negra'];
-// Las normas están repartidas en dos hojas (3 y 2) que se encuentran en salas distintas.
-export const NOTA_LLAVES = ['La de plata cuelga en un extremo.', 'La de hierro toca a la de plata.', 'La de hierro está más a la izquierda que la de latón.', 'La negra va justo a la derecha de la de cobre.', 'La de latón no está en un extremo.'];
-export function llavesBien(g) {
-  const p = LLAVES.map((_, i) => g.indexOf(i)), [hi, co, la, pl, ne] = p;
-  return !p.includes(-1) && (pl === 0 || pl === 4) && Math.abs(hi - pl) === 1 && hi < la && ne === co + 1 && la !== 0 && la !== 4;
-}
-// A3. Espejos: rejilla de 6 x 5. '/' son espejos que giran, 'o' cristales por los que tiene que pasar la luz, '#' pared.
-export const REJILLA = ['/..##.', 'o...//', '//..o/', './oo/.', '......'], ENTRA = { x: -1, y: 0, dx: 1, dy: 0 };
-export const ESPEJOS = []; REJILLA.forEach((f, y) => [...f].forEach((c, x) => { if (c === '/') ESPEJOS.push([x, y]); }));
-export const CRISTALES = []; REJILLA.forEach((f, y) => [...f].forEach((c, x) => { if (c === 'o') CRISTALES.push([x, y]); }));
-export function rayo(giros) {
-  let { x, y, dx, dy } = ENTRA; const camino = [[x, y]], toca = new Set();
-  for (let n = 0; n < 80; n++) {
-    x += dx; y += dy; camino.push([x, y]);
-    const c = REJILLA[y]?.[x]; if (c === undefined || c === '#') break;
-    if (c === 'o') toca.add(x + ',' + y);
-    const i = ESPEJOS.findIndex(e => e[0] === x && e[1] === y);
-    if (i >= 0) [dx, dy] = giros[i] ? [dy, dx] : [-dy, -dx];
-  }
-  return { camino, toca, x, y };
-}
-export const rayoBien = g => { const r = rayo(g); return r.toca.size === CRISTALES.length && r.x === SALE[0] && r.y === SALE[1]; };
-export const SALE = [6, 2];
-export const ESPEJOS_BIEN = (() => { for (let m = 0; m < 1 << ESPEJOS.length; m++) { const g = ESPEJOS.map((_, i) => m >> i & 1); if (rayoBien(g)) return g; } })();
-// B1. Tarros: la báscula admite dos y no marca por debajo de 8 kg. El montaplatos quiere tres tarros que sumen 13.
-export const TARROS = [{ n: 'Sal', p: 2 }, { n: 'Arroz', p: 3 }, { n: 'Café', p: 4 }, { n: 'Azúcar', p: 6 }, { n: 'Harina', p: 9 }], MINIMO = 8, SUBE = 13;
-// B2. Botellero: dibujo oculto (nonograma) y tonel que lleva ese dibujo.
-export const DIBUJO = ['1001001', '1011101', '1111111', '1111111', '0111110', '0000000', '1111111'].map(f => [...f].map(Number));
-export const TONELES = ['llave', 'torre', 'corona', 'rosa'];
-export const pistas = l => { const o = []; let n = 0; for (const v of [...l, 0]) { if (v) n++; else if (n) { o.push(n); n = 0; } } return o.length ? o : [0]; };
-export const FILAS = DIBUJO.map(pistas), COLS = DIBUJO[0].map((_, i) => pistas(DIBUJO.map(f => f[i])));
-// B3. Láminas: tres transparencias que se giran de 90 en 90 hasta que el camino queda entero. Giro de salida de cada una.
-export const LAMINAS_INI = [1, 3, 2];
-// El camino pasa por cuatro símbolos, en este orden. Los demás del plano despistan.
-export const RUTA = ['torre', 'rosa', 'cuervo', 'corona'];
-// Placa que sale de la caja de espejos: qué número lleva cada símbolo.
-export const PLACA = { corona: 6, rosa: 9, torre: 4, cuervo: 1 };
-export const FINAL = RUTA.map(s => PLACA[s]);
-
-export const PUZLES = {
-  celda: { n: 'El candado de la celda', sala: 'Celda' }, fusibles: { n: 'El cuadro eléctrico', sala: 'Sótano', tras: ['celda'] },
-  libros: { n: 'La línea de los libros', sala: 'Biblioteca', tras: ['fusibles'] }, llaves: { n: 'El llavero', sala: 'Despacho', tras: ['libros'] }, espejos: { n: 'La caja de espejos', sala: 'Despacho', tras: ['llaves'] },
-  tarros: { n: 'Los tarros y el montaplatos', sala: 'Cocina', tras: ['fusibles'] }, botellas: { n: 'El botellero', sala: 'Bodega', tras: ['tarros'] }, laminas: { n: 'Las láminas', sala: 'Bodega', tras: ['botellas'] },
-  puerta: { n: 'La puerta principal', sala: 'Vestíbulo', tras: ['espejos', 'laminas'] },
+export const DURACIONES = [30, 45, 60, 75, 90, 0], MIN_MAX = [10, 180];
+export const DIF = [
+  { n: 'Fácil', sot: 1, alas: [3, 3], min: 45, t: '9 puzles cortos. Para la primera vez o para jugar con niños.' }, { n: 'Normal', sot: 1, alas: [4, 4], min: 60, t: '11 puzles.' },
+  { n: 'Difícil', sot: 1, alas: [5, 5], min: 75, t: '13 puzles más largos. Un ala esconde cosas que hacen falta en la otra.' }, { n: 'Experto', sot: 2, alas: [6, 5], min: 90, t: '15 puzles, los más largos. El ruido y las pistas cuestan el doble.' },
+];
+export const SALAS_N = { celda: 'la celda', sotano: 'el sótano', vestibulo: 'el vestíbulo', biblioteca: 'la biblioteca', despacho: 'el despacho', cocina: 'la cocina', bodega: 'la bodega' };
+const NOMSALA = { celda: 'Celda', sotano: 'Sótano', vestibulo: 'Vestíbulo', biblioteca: 'Biblioteca', despacho: 'Despacho', cocina: 'Cocina', bodega: 'Bodega' };
+// Paredes donde puede ir un mecanismo y sitios donde puede haber algo suelto. Las medidas están en puzles.js.
+export const PUESTOS = { s1: 'sotano', s2: 'sotano', s3: 'sotano', v1: 'vestibulo', v2: 'vestibulo', v3: 'vestibulo', v5: 'vestibulo', v6: 'vestibulo', b1: 'biblioteca', b2: 'biblioteca', b3: 'biblioteca', b4: 'biblioteca', d1: 'despacho', d2: 'despacho', d3: 'despacho', d4: 'despacho', k1: 'cocina', k2: 'cocina', k3: 'cocina', k4: 'cocina', g1: 'bodega', g2: 'bodega', g3: 'bodega', g4: 'bodega' };
+export const SITIOS = { // m: papeles y cosas · p: solo papeles, en la pared · c: solo cosas pequeñas
+  ce1: ['celda', 'm', 'en el camastro de la celda'], so1: ['sotano', 'm', 'en el banco de trabajo del sótano'], so2: ['sotano', 'm', 'en el banco de trabajo del sótano'], so3: ['sotano', 'p', 'en la pared del sótano'], so4: ['sotano', 'c', 'en las cajas del sótano'],
+  ve1: ['vestibulo', 'm', 'en la mesa del vestíbulo'], ve2: ['vestibulo', 'm', 'en la mesa del vestíbulo'], ve3: ['vestibulo', 'p', 'en la pared del vestíbulo, junto al reloj de pie'],
+  bi1: ['biblioteca', 'm', 'en el escritorio de la biblioteca'], bi2: ['biblioteca', 'm', 'en la mesa baja de la biblioteca'], bi3: ['biblioteca', 'm', 'en la mesa baja de la biblioteca'], bi4: ['biblioteca', 'c', 'en la repisa de la chimenea'], bi5: ['biblioteca', 'c', 'en una butaca de la biblioteca'],
+  de1: ['despacho', 'm', 'en el escritorio del despacho'], de2: ['despacho', 'm', 'en el escritorio del despacho'], de3: ['despacho', 'p', 'en la pared del despacho'], de4: ['despacho', 'c', 'en la butaca del despacho'],
+  co1: ['cocina', 'm', 'en la mesa de la cocina'], co2: ['cocina', 'm', 'en la mesa de la cocina'], co3: ['cocina', 'm', 'en la mesa de la cocina'], co4: ['cocina', 'p', 'en la pared de la cocina'], co5: ['cocina', 'c', 'en el fogón de la cocina'],
+  bo1: ['bodega', 'm', 'en la mesa de la bodega'], bo2: ['bodega', 'p', 'en la pared de la bodega'], bo3: ['bodega', 'c', 'encima de un tonel'], bo4: ['bodega', 'c', 'encima de un tonel'],
 };
-export const abiertos = s => Object.keys(PUZLES).filter(k => !s.hecho[k] && (PUZLES[k].tras || []).every(t => s.hecho[t]));
+// Las tres puertas que se abren con algo que hay que encontrar.
+export const PUERTAS = {
+  hierro: { cosa: 'manivela', n: 'Manivela de hierro', d: 'Una manivela de hierro. En el eje lleva grabada una rueda.', no: 'La puerta de hierro no tiene pomo, solo un agujero cuadrado. Al lado hay grabada una rueda.', si: 'La manivela encaja y la puerta de hierro se aparta.', hasta: 'vestibulo' },
+  estante: { cosa: 'tirador', n: 'Tirador de latón', d: 'Un tirador de latón. Lleva grabada una puerta dentro de una estantería.', no: 'La estantería suena hueca y en el suelo hay marcas de arrastre. A un lado falta un tirador, y hay grabada una puerta dentro de una estantería.', si: 'Con el tirador puesto, la estantería se desliza. Detrás hay un despacho.', hasta: 'despacho' },
+  bodega: { cosa: 'racimo', n: 'Llave con un racimo', d: 'Una llave de cobre. En la chapa hay grabado un racimo de uvas.', no: 'La puerta de la bodega está cerrada. En la cerradura hay grabado un racimo de uvas.', si: 'La llave abre la bodega.', hasta: 'bodega' },
+};
+const FIN = { sol: { n: 'Media medalla del sol', d: 'Media medalla con un sol. Falta la otra mitad.' }, luna: { n: 'Media medalla de la luna', d: 'Media medalla con una luna. Falta la otra mitad.' }, placa: { n: 'Placa de los números', d: 'Una placa con cuatro símbolos y un número en cada uno.' }, plano: { n: 'Plano de la finca', d: 'Un plano con un camino que va de la casa a la verja y pasa por cuatro dibujos.' } };
+const COSA = Object.fromEntries(Object.values(PUERTAS).map(p => [p.cosa, p]));
+
+// ---------- la casa ----------
+let guardado = null; export function casoDe(sem, dif) { if (guardado?.sem === sem && guardado.dif === dif) return guardado; for (let i = 0; i < 400; i++) { const c = intenta(sem, dif, i); if (c) return guardado = c; } throw new Error('sin casa'); }
+function intenta(sem, dif, n) {
+  const r = azarDe(sem * 31 + n * 7919 + dif), D = DIF[dif], c = { sem, dif, P: {}, orden: [], loc: {}, premio: {} };
+  // celda: rayas junto a cada dibujo. En difícil hay dibujos que no salen en el candado
+  { const s = mezcla(r, SIMBOLOS), o = s.slice(0, 4), ray = {}; const num = mezcla(r, [1, 2, 3, 4, 5, 6, 7, 8, 9]); s.slice(0, 4 + (dif > 0) + (dif > 1)).forEach((k, i) => ray[k] = num[i]); c.celda = { orden: o, rayas: ray, sitio: mezcla(r, [0, 1, 2, 3, 4, 5]) }; }
+  { const s = mezcla(r, SIMBOLOS), num = mezcla(r, [1, 2, 3, 4, 5, 6, 7, 8, 9]); c.ruta = s.slice(0, 4); c.otros = s.slice(4, 8); c.placa = Object.fromEntries(mezcla(r, c.ruta).map((k, i) => [k, num[i]])); c.final = c.ruta.map(k => c.placa[k]); }
+  // qué puzles y en qué pared
+  const libresT = mezcla(r, Object.keys(TIPOS)), pared = mezcla(r, Object.keys(PUESTOS)), usados = new Set(), P = c.P;
+  const pon = salas => { for (const id of libresT) { const T = TIPOS[id]; if (P[id] || T.puestos && !T.puestos.some(q => salas.includes(PUESTOS[q])) || T.salas && !T.salas.some(s => salas.includes(s))) continue; const q = pared.find(q => !usados.has(q) && salas.includes(PUESTOS[q]) && (T.puestos ? T.puestos.includes(q) : q !== 'k4' && T.salas.includes(PUESTOS[q]))); if (!q) continue; usados.add(q); P[id] = { id, puesto: q, sala: PUESTOS[q], n: T.n }; return id; } return null; };
+  const fases = [], fase = (salas, n, acceso) => { const l = []; for (let i = 0; i < n; i++) { const id = pon(salas); if (!id) return null; l.push(id); } fases.push({ l, acceso, salas }); return l; };
+  // las alas se llenan antes por el fondo, que tiene menos sitio
+  const [no, ne] = r() < .5 ? D.alas : [...D.alas].reverse(), dos = (m, a, b) => { const x = m > 3 ? ent(r, 2, m - 2) : ent(r, 1, 2), f = fase([b], m - x, ['celda', 'sotano', 'vestibulo', a, b]); return f && [fase([a, 'vestibulo'], x, ['celda', 'sotano', 'vestibulo', a]), f]; };
+  const s = fase(['sotano'], D.sot, ['celda', 'sotano']); const O = s && dos(no, 'biblioteca', 'despacho'), E = O && dos(ne, 'cocina', 'bodega'); if (!E || !O[0] || !E[0]) return null;
+  if (!['biblioteca'].some(q => O[0].some(k => P[k].sala === q)) || !E[0].some(k => P[k].sala === 'cocina')) return null; // que cada ala empiece en su ala
+  try { for (const k in P) { P[k].p = TIPOS[k].gen(azarDe(ent(r, 1, 2 ** 31)), dif, { no: c.ruta }); } } catch { return null; }
+  // cosas de cada puzle: papeles (n) y piezas (p)
+  c.cosas = {}; for (const k in P) { const T = TIPOS[k], p = P[k].p, l = P[k].cosas = []; T.notas(p).forEach((q, i) => { const id = `${k}.n${i}`; c.cosas[id] = { id, de: k, i, nota: 1, n: q.t, fija: q.fija }; if (q.fija) c.loc[id] = { fija: q.fija, sala: PUESTOS[T.puestos[0]] }; else l.push(id); }); T.piezas(p).forEach((q, i) => { const id = `${k}.p${i}`; c.cosas[id] = { id, de: k, i, n: q.n, d: q.d }; l.push(id); }); P[k].cosas = mezcla(r, l); }
+  for (const k of ['sol', 'luna', 'placa', 'plano', 'manivela', 'tirador', 'racimo']) c.cosas[k] = { id: k, n: (FIN[k] || COSA[k]).n, d: (FIN[k] || COSA[k]).d };
+  const mete = (id, k) => { c.loc[id] = { cajon: k, sala: P[k].sala }; (c.premio[k] ||= []).push(id); };
+  // cada cajón guarda algo que hace falta para otro puzle; el último de cada tramo, lo que abre la puerta o lo de la salida
+  const cadena = (l, fin) => { const dosRamas = fin.length === 2 && l.length > 2 && r() < .6; l.forEach((k, i) => { const sig = l[i + 1]; if (dosRamas && i === l.length - 3) { mete(P[sig].cosas[0], k); mete(P[l[i + 2]].cosas[0], k); } else if (dosRamas && i >= l.length - 2) mete(fin[i - l.length + 2], k); else if (sig) mete(P[sig].cosas[0], k); else fin.forEach(f => mete(f, k)); }); };
+  const vuelta = r() < .5; cadena(s, ['manivela']); cadena(O[0], ['tirador']); cadena(O[1], mezcla(r, ['sol', vuelta ? 'placa' : 'plano'])); cadena(E[0], ['racimo']); cadena(E[1], mezcla(r, ['luna', vuelta ? 'plano' : 'placa'])); c.vuelta = vuelta;
+  // en difícil, algo de un ala aparece en un cajón de la otra
+  if (dif > 1) { const [A, B] = r() < .5 ? [O, E] : [E, O], q = B[1].flatMap(k => P[k].cosas.filter(z => !c.loc[z])); if (!q.length) return null; const k = A[0].find(k => c.premio[k].length < 2); if (!k) return null; mete(elige(r, q), k); }
+  // lo demás, suelto por las salas a las que ya se puede llegar
+  const libres = mezcla(r, Object.keys(SITIOS)); for (const f of fases) for (const k of f.l) for (const id of P[k].cosas) { if (c.loc[id]) continue; const nota = c.cosas[id].nota, vale = q => { const [sa, t] = SITIOS[q]; return f.acceso.includes(sa) && (nota ? t !== 'c' : t !== 'p'); }; const i = libres.findIndex(q => vale(q) && SITIOS[q][0] !== P[k].sala); let j = r() < .6 && i >= 0 ? i : libres.findIndex(vale); if (j < 0) return null; const q = libres.splice(j, 1)[0]; c.loc[id] = { sitio: q, sala: SITIOS[q][0] }; }
+  // qué hay que haber resuelto antes de cada puzle, y prueba de que se llega al final
+  const abre = {}; for (const k in PUERTAS) abre[PUERTAS[k].hasta] = c.loc[PUERTAS[k].cosa].cajon; const llega = sala => ['celda', 'sotano'].includes(sala) ? [] : ['vestibulo', 'biblioteca', 'cocina'].includes(sala) ? [abre.vestibulo] : [abre.vestibulo, abre[sala]];
+  c.orden = fases.flatMap(f => f.l); for (const k in P) { const t = new Set(llega(P[k].sala)); for (const id in c.cosas) if (c.cosas[id].de === k) { const l = c.loc[id]; if (l.cajon) t.add(l.cajon); else llega(l.sala).forEach(x => t.add(x)); } if (t.has(k)) return null; P[k].tras = ['celda', ...t]; }
+  const he = new Set(['celda']); for (let v = 0; v < 30; v++) for (const k in P) if (P[k].tras.every(t => he.has(t))) he.add(k); if (he.size !== c.orden.length + 1) return null;
+  c.total = c.orden.length + 2; c.nom = { celda: { id: 'celda', n: 'El candado de la celda', sala: 'celda', tras: [] }, ...P, puerta: { id: 'puerta', n: 'La puerta principal', sala: 'vestibulo', tras: [c.loc.sol.cajon, c.loc.luna.cajon, c.loc.placa.cajon, c.loc.plano.cajon] } }; return c;
+}
+// Elige una casa que se parezca lo menos posible a las últimas jugadas.
+export function semillaNueva(dif, vistos = [], azar = Math.random) { let m = null; for (let i = 0; i < 10; i++) { const s = Math.floor(azar() * 2 ** 31); let c; try { c = casoDe(s, dif); } catch { continue; } const n = c.orden.reduce((a, k) => a + vistos.reduce((b, l, j) => b + (l.includes(k) ? 1 / (j + 1) : 0), 0), 0); if (!m || n < m.n) m = { s, n }; } return m.s; }
+
+export const nuevo = (min = 60, dif = 1, sem = 1) => { const c = casoDe(sem, dif); return { v: 2, sem, dif, min, reloj: min > 0, resta: min * 60, usado: 0, fin: '', hecho: {}, objetos: {}, pistas: {}, notas: {}, ruido: 0, celda: [0, 0, 0, 0], medalla: [0, 0], puerta: [0, 0, 0, 0], e: Object.fromEntries(c.orden.map(k => [k, TIPOS[k].ini(c.P[k].p)])) }; };
+export const caso = s => casoDe(s.sem, s.dif);
+export const abierta = (s, k) => s.objetos[PUERTAS[k].cosa] === 2;
+export const entra = (s, sala) => sala === 'celda' ? true : !!s.hecho.celda && (sala === 'sotano' || abierta(s, 'hierro') && (sala === 'despacho' ? abierta(s, 'estante') : sala === 'bodega' ? abierta(s, 'bodega') : true));
+export const alcanza = (s, id) => { const l = caso(s).loc[id]; return !!l && entra(s, l.sala) && (!l.cajon || !!s.hecho[l.cajon]); };
+export const tiene = (s, k) => ({ tiene: i => !!s.objetos[`${k}.p${i}`] });
+export const abiertos = s => { const n = caso(s).nom; return Object.keys(n).filter(k => !s.hecho[k] && n[k].tras.every(t => s.hecho[t]) && entra(s, n[k].sala)); };
+export const coste = s => ({ ruido: s.dif === 3 ? 60 : 30, pista: s.dif === 3 ? 120 : 60 });
 
 // Tres pistas por puzle: 1 empujón, 2 dirección clara, 3 solución explicada.
-export const PISTAS = {
-  celda: ['Los dibujos del candado te suenan. Mira bien las paredes y el suelo de la celda.', 'Cada dibujo rayado en la celda tiene rayas debajo. Cuéntalas y pon ese número en la rueda que lleva el mismo dibujo. Un grupo tachado son cinco.', 'Bajo el ojo hay 3 rayas, bajo el sol 5, bajo la llave 2 y bajo la luna 8. En el orden del candado: 3, 5, 2, 8.'],
-  fusibles: ['Cada línea del cuadro lleva un dibujo. Ese mismo dibujo está en otro sitio del sótano.', 'El cartel de la caldera dice cuántos amperios pide cada línea. Los dos fusibles de una línea tienen que sumar eso, y arriba no cabe ninguno de más de 15 A. Faltan fusibles: mira en la caja de herramientas.', 'Arriba solo caben el 5, el 10 y el 15. Con el 5 hacen falta 20 para llegar a los 25 de la bombilla, con el 10 hacen falta 25 para los 35 del libro, y con el 15 hacen falta 30 para los 45 de la olla.'],
-  libros: ['En el suelo hay marcas de arrastre delante de esa estantería. Y al cuadro de la chimenea le pasa algo parecido a los libros.', 'Los tomos verdes llevan un trazo dorado que forma el perfil de las montañas del cuadro. Faltan dos tomos y están en esta sala. Ordénalos para que el trazo no dé saltos.', 'El trazo sale abajo a la izquierda, donde está la marca del estante, y cada tomo empieza a la altura en la que acaba el anterior. Los que tienen un punto verde ya están en su sitio.'],
-  llaves: ['El armario tiene un orden. Alguien lo dejó escrito, pero no en una sola hoja.', 'Hay dos hojas con el dibujo del llavero: una en la biblioteca y otra en la mesa del despacho. Con las dos se descartan todos los órdenes menos uno.', 'La de plata va en un extremo y la de hierro a su lado, con la de latón más a la derecha: eso obliga a poner plata y hierro primero. La de latón no puede ir al final, y la de cobre y la negra van juntas. Queda plata, hierro, latón, cobre y negra.'],
-  espejos: ['La luz sale borrosa. En el soporte falta una pieza redonda con un ojo grabado.', 'La lente está en el cajón que se abre con el llavero. Después gira los espejos: hay cuatro cristales, y cada uno que cruza la luz enciende una de las cuatro bombillas de encima de la salida.', 'Sigue la luz desde la entrada y gira cada espejo que toque para llevarla al siguiente cristal. Los espejos con un punto verde ya están bien. Gira los demás.'],
-  tarros: ['El montaplatos es una balanza: sube cuando la carga pesa lo mismo que su contrapeso.', 'El contrapeso cuelga junto a la puerta y lleva su peso grabado: 13 kg. En la bandeja hay tres huecos, así que son tres tarros. Pesa los tarros de dos en dos y compara. Faltan dos: búscalos por la cocina.', 'Sal y azúcar marcan 8, sal y harina 11, y azúcar y harina 15. De ahí sale que la sal pesa 2, el azúcar 6 y la harina 9. Con ellos sacas el arroz, 3, y el café, 4. Arroz, café y azúcar suman 13.'],
-  botellas: ['Los números de los bordes no son cantidades sueltas. En la mesa de la bodega hay un botellero pequeño ya resuelto.', 'Cada número son botellas seguidas, y entre dos grupos queda al menos un hueco. Al terminar sale un dibujo, y uno de los toneles lleva el mismo.', 'Las filas con un 7 van llenas y la del 0 vacía. La del 5 va centrada, la de 1 1 1 lleva botellas en los extremos y en el centro, y la de 1 3 1 en los extremos y tres en medio. Sale una corona: abre el tonel de la corona.'],
-  laminas: ['El plano de la pared de la bodega tiene tres pinzas vacías, cada una de un color.', 'Las tres láminas salieron del tonel. Gíralas con los botones de su color hasta que los trazos formen un solo camino de la casa a la verja.', 'Empieza por la lámina que tiene el trazo pegado a la casa y sigue con la que lo continúa. El camino completo pasa por la torre, la rosa, el cuervo y la corona, en ese orden.'],
-  puerta: ['El cierre tiene un hueco redondo partido en dos, con un sol y una luna. Cada ala de la casa guarda una mitad.', 'Las cuatro ruedas están sobre un camino que va de una casa a una verja, como el del plano. El plano dice qué símbolo va en cada rueda y la placa dice el número de cada símbolo.', 'El camino pasa por torre, rosa, cuervo y corona. En la placa son 4, 9, 1 y 6. Pon 4, 9, 1, 6 y tira de la palanca.'],
-};
-// Papeles y carteles que se leen y quedan apuntados en el cuaderno.
-export const NOTAS = { consumo: 'Cartel de la caldera', normas1: 'Normas del llavero, hoja 1', normas2: 'Normas del llavero, hoja 2', contrapeso: 'Contrapeso del montaplatos', ejemplo: 'Botellero de muestra' };
-export const OBJETOS = { fusibles: 'Dos fusibles', tomo2: 'Tomo verde', tomo5: 'Tomo verde', tarro2: 'Tarro de café', tarro3: 'Tarro de azúcar', lente: 'Lente con un ojo grabado', placa: 'Placa de los números', sol: 'Media medalla del sol', bodega: 'Llave con un racimo', rollo: 'Tres láminas', luna: 'Media medalla de la luna' };
-// Qué hay que haber resuelto para poder coger cada cosa.
-export const COGER = { fusibles: 'celda', tomo2: 'fusibles', tomo5: 'fusibles', tarro2: 'fusibles', tarro3: 'fusibles', lente: 'llaves', placa: 'espejos', sol: 'espejos', bodega: 'tarros', rollo: 'botellas', luna: 'laminas' };
-// Por qué no se puede todavía, sin decir la solución.
-export const PORQUE = {
-  reja: 'La reja está cerrada con un candado de cuatro ruedas. Cada rueda lleva un dibujo.', hierro: 'La puerta de hierro es eléctrica y no hay corriente. El cable viene del cuadro de la pared.', estanteria: 'La estantería suena hueca y en el suelo hay marcas de arrastre, pero no se mueve a empujones.',
-  bodega: 'La puerta de la bodega está cerrada. En la cerradura hay grabado un racimo de uvas.', cajon: 'El cajón no abre. Un cable fino lo une al armario de las llaves.', lente: 'La lámpara está encendida, pero la luz sale borrosa. En el soporte falta una pieza redonda.',
-  laminas: 'El plano está a medias: hay símbolos, una casa y una verja, pero ningún camino. Las tres pinzas están vacías.', medalla: 'Las ruedas no giran. Encima hay un hueco redondo partido en dos, con un sol y una luna.', tonel: 'El grifo está bloqueado. Una tubería de cobre lo une al botellero.',
-};
+const donde = l => l.cajon ? `en el cajón de ${caso1.P[l.cajon].n.replace(/^El /, 'el ').replace(/^La /, 'la ').replace(/^Los /, 'los ').replace(/^Las /, 'las ')}`.replace('de el ', 'del ') : l.fija ? 'en la pared de la cocina' : SITIOS[l.sitio][2]; let caso1;
+export function pistasDe(s, k) {
+  const c = caso1 = caso(s); if (k === 'celda') { const { orden, rayas } = c.celda; return ['Los dibujos del candado te suenan. Mira bien las paredes y el suelo de la celda.', 'Cada dibujo rayado en la celda tiene rayas debajo. Cuéntalas y pon ese número en la rueda que lleva el mismo dibujo. Un grupo tachado son cinco.', `Rayas: ${y(orden.map(q => `${el(q)}, ${rayas[q]}`))}. En el candado: ${orden.map(q => rayas[q]).join(', ')}.`]; }
+  if (k === 'puerta') return ['El cierre tiene un hueco redondo partido en dos, con un sol y una luna. Cada ala de la casa guarda una mitad.', 'Las cuatro ruedas están sobre un camino que va de una casa a una verja, como el del plano. El plano dice qué dibujo va en cada rueda y la placa dice el número de cada dibujo.', `El camino pasa por ${y(c.ruta.map(el))}. En la placa son ${y(c.final.map(String))}. Pon ${c.final.join(', ')} y tira de la palanca.`];
+  const [a, b, d] = TIPOS[k].pistas(c.P[k].p), l = Object.values(c.cosas).filter(q => q.de === k).map(q => [q.n, donde(c.loc[q.id])]); return [a, `${b} Hace falta: ${l.map(([n, w]) => `${n[0].toLowerCase() + n.slice(1)}, ${w}`).join('; ')}.`, d];
+}
 
-export const nuevo = (min = 45) => ({
-  v: 1, min, reloj: min > 0, resta: min * 60, usado: 0, fin: '', hecho: {}, objetos: {}, pistas: {}, ruido: 0,
-  celda: [0, 0, 0, 0], fus: [null, null, null, null, null, null], notas: {}, libros: [3, -1, 0, 6, -1, 4, 1], ganchos: [null, null, null, null, null], espejos: ESPEJOS.map(() => 0),
-  bascula: [], monta: [], bot: DIBUJO.map(f => f.map(() => 0)), lam: [...LAMINAS_INI], medalla: [0, 0], puerta: [0, 0, 0, 0],
-});
-
-const ent = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
-const RUIDO = 30; // segundos que se pierden al hacer ruido
+const es = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 // Cambia `s` y devuelve qué ha pasado (para el sonido y los avisos) o null si la acción no vale.
 export function actua(s, a) {
-  if (!a || typeof a !== 'object') return null;
-  if (a.t === 'sinreloj') { if (s.fin !== 'tarde') return null; s.fin = ''; s.reloj = false; return { son: 'clic', txt: 'Seguís sin reloj.' }; }
-  if (s.fin) return null;
-  const { t, i, j } = a, h = s.hecho, puede = k => !h[k] && (PUZLES[k].tras || []).every(x => h[x]);
-  const gana = k => { h[k] = Math.max(1, Math.round(s.usado)); return { son: 'abre', hecho: k }; };
-  const ruido = txt => { s.ruido++; if (s.reloj) s.resta = Math.max(0, s.resta - RUIDO); return { son: 'golpe', txt: txt + (s.reloj ? ` El ruido te cuesta ${RUIDO} segundos.` : '') }; };
+  if (!a || typeof a !== 'object') return null; if (a.t === 'sinreloj') { if (s.fin !== 'tarde') return null; s.fin = ''; s.reloj = false; return { son: 'clic', txt: 'Seguís sin reloj.' }; } if (s.fin) return null;
+  const { t, i, j } = a, h = s.hecho, c = caso(s), O = s.objetos, gana = (k, r) => { h[k] = Math.max(1, Math.round(s.usado)); return { ...r, son: 'abre', hecho: k }; }, ruido = txt => { const q = coste(s).ruido; s.ruido++; if (s.reloj) s.resta = Math.max(0, s.resta - q); return { son: 'golpe', txt: txt + (s.reloj ? ` El ruido te cuesta ${q} segundos.` : '') }; };
   switch (t) {
-    case 'celda': if (!puede('celda') || !ent(i, 4) || ![1, -1].includes(j)) return null; s.celda[i] = (s.celda[i] + j + 10) % 10; return CELDA.orden.every((k, n) => s.celda[n] === CELDA.rayas[k]) ? gana('celda') : { son: 'rueda' };
-    case 'fus': { // i = fusible, j = hueco (0-2 arriba, 3-5 abajo) o -1 para quitarlo
-      if (!puede('fusibles') || !ent(i, 6) || !(j === -1 || ent(j, 6))) return null;
-      if (FUS_CAJA.includes(i) && !s.objetos.fusibles) return null;
-      if (j >= 0 && j < 3 && FUSIBLES[i] > TOPE) return { son: 'no', txt: 'No entra. El hueco de arriba solo admite hasta 15 A.' };
-      const de = s.fus.indexOf(i); if (de >= 0) s.fus[de] = null; if (j >= 0) s.fus[j] = i;
-      return LINEAS.every((l, n) => s.fus[n] !== null && s.fus[n + 3] !== null && FUSIBLES[s.fus[n]] + FUSIBLES[s.fus[n + 3]] === l.pide) ? gana('fusibles') : { son: 'clic' };
-    }
-    case 'libro': { if (!puede('libros') || !ent(i, 7) || !ent(j, 7) || i === j) return null; [s.libros[i], s.libros[j]] = [s.libros[j], s.libros[i]]; return s.libros.every((b, n) => b === n) ? gana('libros') : { son: 'libro' }; }
-    case 'tomo': { const k = 'tomo' + i; if (!puede('libros') || !(i === 2 || i === 5) || s.objetos[k] !== 1 || !ent(j, 7)) return null; if (s.libros[j] !== -1) return { son: 'no', txt: 'Ahí ya hay un libro. Ponlo en un hueco vacío.' }; s.libros[j] = i; s.objetos[k] = 2; return s.libros.every((b, n) => b === n) ? gana('libros') : { son: 'libro' }; }
-    case 'nota': if (!Object.hasOwn(NOTAS, i) || s.notas[i]) return null; s.notas[i] = 1; return { son: 'papel' };
-    case 'llave': { // i = llave, j = gancho o -1
-      if (!puede('llaves') || !ent(i, 5) || !(j === -1 || ent(j, 5))) return null;
-      const de = s.ganchos.indexOf(i), otra = j >= 0 ? s.ganchos[j] : null; if (de >= 0) s.ganchos[de] = null;
-      if (j >= 0) { if (de >= 0) s.ganchos[de] = otra; s.ganchos[j] = i; }
-      return llavesBien(s.ganchos) ? gana('llaves') : { son: 'llave' };
-    }
-    case 'coge': { const de = Object.hasOwn(COGER, i) && COGER[i]; if (!de || !h[de] || s.objetos[i]) return null; s.objetos[i] = 1; return { son: 'coge', objeto: i }; }
-    case 'lente': if (!puede('espejos') || s.objetos.lente !== 1) return null; s.objetos.lente = 2; return { son: 'clic', txt: 'La lente encaja y se enciende la luz.' };
-    case 'espejo': if (!puede('espejos') || s.objetos.lente !== 2 || !ent(i, ESPEJOS.length)) return null; s.espejos[i] ^= 1; return rayoBien(s.espejos) ? gana('espejos') : { son: 'rueda' };
-    case 'tarro': { // i = tarro, j = 0 mesa, 1 báscula, 2 montaplatos
-      if (!puede('tarros') || !ent(i, 5) || !ent(j, 3) || (i === 2 || i === 3) && !s.objetos['tarro' + i]) return null; const l = [null, s.bascula, s.monta][j];
-      if (l && !l.includes(i) && l.length >= (j === 1 ? 2 : 3)) return { son: 'no', txt: j === 1 ? 'En la báscula no caben más de dos tarros.' : 'En el montaplatos no caben más de tres tarros.' };
-      s.bascula = s.bascula.filter(x => x !== i); s.monta = s.monta.filter(x => x !== i); if (l) [null, s.bascula, s.monta][j].push(i); return { son: 'tarro' };
-    }
-    case 'sube': { if (!puede('tarros') || !s.monta.length) return null; const p = s.monta.reduce((x, n) => x + TARROS[n].p, 0); return s.monta.length === 3 && p === SUBE ? gana('tarros') : ruido(s.monta.length < 3 ? 'El montaplatos pide tres tarros y se atasca.' : p < SUBE ? 'El montaplatos sube de golpe: pesa poco.' : 'El montaplatos cruje y no sube: pesa demasiado.'); }
-    case 'bodega': if (s.objetos.bodega !== 1) return null; s.objetos.bodega = 2; return { son: 'abre', txt: 'La llave abre la bodega.' };
-    case 'bot': if (!puede('botellas') || s.objetos.bodega !== 2 || !ent(i, 7) || !ent(j, 7)) return null; s.bot[i][j] ^= 1; return { son: 'botella', txt: botBien(s) ? 'Las botellas hacen un dibujo. ¿Dónde lo has visto?' : '' };
-    case 'tonel': if (!puede('botellas') || s.objetos.bodega !== 2 || !ent(i, 4)) return null; if (!botBien(s)) return { son: 'no', txt: 'El grifo no gira. Algo lo une al botellero.' }; return TONELES[i] === 'corona' ? gana('botellas') : ruido('Ese tonel está vacío y retumba.');
-    case 'rollo': if (!puede('laminas') || s.objetos.rollo !== 1) return null; s.objetos.rollo = 2; return { son: 'papel', txt: 'Las tres láminas encajan en sus pinzas.' };
-    case 'lam': if (!puede('laminas') || s.objetos.rollo !== 2 || !ent(i, 3)) return null; s.lam[i] = (s.lam[i] + 1) % 4; return s.lam.every(g => !g) ? gana('laminas') : { son: 'papel' };
-    case 'medalla': if (!ent(i, 2) || s.medalla[i] || !s.objetos[['sol', 'luna'][i]]) return null; s.medalla[i] = 1; return { son: 'clic', txt: s.medalla[0] && s.medalla[1] ? 'La medalla está entera y se destapa la cerradura.' : 'Falta la otra mitad.' };
-    case 'puerta': if (h.puerta || !s.medalla[0] || !s.medalla[1] || !ent(i, 4) || ![1, -1].includes(j)) return null; s.puerta[i] = (s.puerta[i] + j + 10) % 10; return { son: 'rueda' };
-    case 'tira': if (h.puerta || !s.medalla[0] || !s.medalla[1]) return null; if (!FINAL.every((v, n) => v === s.puerta[n])) return ruido('La puerta no cede.'); { const r = gana('puerta'); s.fin = 'libre'; return r; }
-    case 'pista': { if (!abiertos(s).includes(i)) return null; const n = s.pistas[i] || 0; if (n >= 3) return null; s.pistas[i] = n + 1; if (s.reloj && n) s.resta = Math.max(0, s.resta - 60); return { son: 'papel' }; }
-  }
-  return null;
+    case 'celda': if (h.celda || !es(i, 4) || ![1, -1].includes(j)) return null; s.celda[i] = (s.celda[i] + j + 10) % 10; return c.celda.orden.every((k, n) => s.celda[n] === c.celda.rayas[k]) ? gana('celda') : { son: 'rueda' };
+    case 'm': { const k = a.k; if (!Object.hasOwn(c.P, k) || h[k] || !entra(s, c.P[k].sala) || !a.a || typeof a.a !== 'object') return null; const T = TIPOS[k], p = c.P[k].p, x = tiene(s, k), r = T.act(p, s.e[k], a.a, x); if (!r) return null; if (r.ruido) return ruido(r.ruido); r.k = k; return r.bien || T.ok(p, s.e[k], x) ? gana(k, { ...r, txt: '' }) : r; }
+    case 'nota': if (!Object.hasOwn(c.cosas, i) || !c.cosas[i].nota || s.notas[i] || !alcanza(s, i)) return null; s.notas[i] = 1; return { son: 'papel' };
+    case 'coge': if (!Object.hasOwn(c.cosas, i) || c.cosas[i].nota || O[i] || !alcanza(s, i)) return null; O[i] = 1; return { son: 'coge', objeto: i };
+    case 'abre': { if (!Object.hasOwn(PUERTAS, i)) return null; const p = PUERTAS[i]; if (O[p.cosa] !== 1) return null; O[p.cosa] = 2; return { son: 'abre', txt: p.si, puerta: i }; }
+    case 'medalla': if (!es(i, 2) || s.medalla[i] || !O[['sol', 'luna'][i]]) return null; s.medalla[i] = 1; return { son: 'clic', txt: s.medalla[0] && s.medalla[1] ? 'La medalla está entera y se destapa la cerradura.' : 'Falta la otra mitad.' };
+    case 'puerta': if (h.puerta || !s.medalla[0] || !s.medalla[1] || !es(i, 4) || ![1, -1].includes(j)) return null; s.puerta[i] = (s.puerta[i] + j + 10) % 10; return { son: 'rueda' };
+    case 'tira': { if (h.puerta || !s.medalla[0] || !s.medalla[1]) return null; if (!c.final.every((v, n) => v === s.puerta[n])) return ruido('La puerta no cede.'); const r = gana('puerta'); s.fin = 'libre'; return r; }
+    case 'pista': { if (!abiertos(s).includes(i)) return null; const n = s.pistas[i] || 0; if (n >= 3) return null; s.pistas[i] = n + 1; if (s.reloj && n) s.resta = Math.max(0, s.resta - coste(s).pista); return { son: 'papel' }; }
+  } return null;
 }
-export const botBien = s => s.bot.every((f, y) => f.every((v, x) => v === DIBUJO[y][x]));
 // Una partida que llega de fuera (guardada o por la red) solo vale si tiene la forma esperada.
 export function vale(s) {
-  const n = nuevo(), lis = (a, l, f) => Array.isArray(a) && a.length === l && a.every(f), ob = o => o && typeof o === 'object' && !Array.isArray(o) && Object.values(o).every(v => Number.isFinite(v)), en = (a, b) => v => v === null || Number.isInteger(v) && v >= a && v <= b, nn = f => v => v !== null && f(v), dis = a => new Set(a.filter(v => v !== null && v !== -1)).size === a.filter(v => v !== null && v !== -1).length;
-  return !!s && typeof s === 'object' && s.v === n.v && ['resta', 'usado', 'ruido', 'min'].every(k => Number.isFinite(s[k])) && ['', 'libre', 'tarde'].includes(s.fin) && ['hecho', 'objetos', 'pistas', 'notas'].every(k => ob(s[k])) && [s.celda, s.puerta].every(a => lis(a, 4, nn(en(0, 9)))) && lis(s.fus, 6, en(0, 5)) && dis(s.fus) && lis(s.libros, 7, nn(en(-1, 6))) && dis(s.libros) && lis(s.ganchos, 5, en(0, 4)) && dis(s.ganchos) && lis(s.espejos, ESPEJOS.length, nn(en(0, 1))) && [[s.bascula, 2], [s.monta, 3]].every(([a, m]) => Array.isArray(a) && a.length <= m && a.every(nn(en(0, 4)))) && lis(s.bot, 7, f => lis(f, 7, nn(en(0, 1)))) && lis(s.lam, 3, nn(en(0, 3))) && lis(s.medalla, 2, nn(en(0, 1)));
+  try {
+    if (!s || typeof s !== 'object' || s.v !== 2 || !es(s.dif, 4) || !es(s.sem, 2 ** 31)) return false; const ob = o => o && typeof o === 'object' && !Array.isArray(o) && Object.values(o).every(v => Number.isFinite(v)), l4 = (a, n, m) => Array.isArray(a) && a.length === n && a.every(v => es(v, m)); if (!['resta', 'usado', 'ruido', 'min'].every(k => Number.isFinite(s[k])) || !['', 'libre', 'tarde'].includes(s.fin) || !['hecho', 'objetos', 'pistas', 'notas'].every(k => ob(s[k])) || !l4(s.celda, 4, 10) || !l4(s.puerta, 4, 10) || !l4(s.medalla, 2, 2)) return false;
+    const c = caso(s); return Object.keys(s.hecho).every(k => Object.hasOwn(c.nom, k)) && [s.objetos, s.notas].every(o => Object.keys(o).every(k => Object.hasOwn(c.cosas, k))) && c.orden.every(k => s.e && typeof s.e[k] === 'object' && s.e[k] && TIPOS[k].vale(c.P[k].p, s.e[k]));
+  } catch { return false; }
 }
 export function pasa(s, dt) { if (s.fin) return; s.usado += dt; if (s.reloj && (s.resta -= dt) <= 0) { s.resta = 0; s.fin = 'tarde'; } }

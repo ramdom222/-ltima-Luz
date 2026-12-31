@@ -1,6 +1,17 @@
 # Sin Rescate
 
-Escape room en 3D para el navegador, en ordenador y móvil, para una a cuatro personas. Despiertas en la celda de una mansión y tienes que salir antes de que vuelva el secuestrador. El tiempo lo eligen los jugadores: 20, 30, 45, 60 o 90 minutos, otro cualquiera de 10 a 180, o sin reloj.
+Escape room en 3D para el navegador, en ordenador y móvil, para una a cuatro personas. Despiertas en la celda de una mansión y tienes que salir antes de que vuelva el secuestrador. El tiempo lo eligen los jugadores: 30, 45, 60, 75 o 90 minutos, otro cualquiera de 10 a 180, o sin reloj.
+
+Cada partida es una casa distinta. Un número al azar y la dificultad deciden qué mecanismos salen (de 17 tipos, más el candado de la celda y la puerta principal), en qué pared, con qué solución y dónde está escondida cada cosa.
+
+| Dificultad | Puzles | Tiempo recomendado |
+|---|---|---|
+| Fácil | 9 | 45 min |
+| Normal | 11 | 60 min |
+| Difícil | 13 | 75 min |
+| Experto | 15 | 90 min |
+
+Hay seis ranuras para partidas empezadas, en solitario o en grupo. Se guardan solas en el dispositivo de quien crea la partida. Una partida en grupo se reabre con el mismo código, si sigue libre.
 
 ## Instalarla como app
 
@@ -21,10 +32,14 @@ No hay que compilar nada ni hay texturas, modelos o sonidos descargados: todo se
 
 | Archivo | Qué hace |
 |---|---|
-| `src/reglas.js` | Puzles, soluciones, pistas, mensajes y estado de la partida. No depende de la pantalla |
+| `src/tipos.js` | Los 17 tipos de puzle: cómo se generan, sus notas, jugadas, solución y pistas. No depende de la pantalla |
+| `src/reglas.js` | Monta la casa a partir del número y la dificultad, y lleva el estado de la partida. No depende de la pantalla |
 | `src/mansion.js`, `src/obra.js` | Salas, muebles, puertas y luces |
-| `src/puzles.js` | Los nueve mecanismos |
-| `src/dibujos.js`, `src/texturas.js` | Papeles, símbolos, cuadros y materiales |
+| `src/mecanismos.js` | Los mecanismos en 3D |
+| `src/puzles.js` | Coloca los mecanismos, las cosas, los papeles y las puertas de cada casa |
+| `src/papeles.js` | Las notas con las pistas y el emblema de cada mecanismo |
+| `src/portada.js` | Dibujos de la portada y de la sala de espera |
+| `src/dibujos.js`, `src/texturas.js` | Símbolos, cuadros y materiales |
 | `src/gente.js` | Los demás jugadores |
 | `src/red.js` | Salas y conexión |
 | `src/sonido.js` | Sonido generado |

@@ -13,6 +13,10 @@ const F = {
   cuervo(c) { c.moveTo(-.98, -.3); c.lineTo(-.55, -.5); c.quadraticCurveTo(-.3, -.78, -.02, -.42); c.quadraticCurveTo(.35, -.2, .98, .62); c.lineTo(.42, .4); c.quadraticCurveTo(-.1, .6, -.42, .1); c.quadraticCurveTo(-.55, -.12, -.55, -.24); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-.05, .4); c.lineTo(-.12, .92); c.moveTo(.18, .42); c.lineTo(.16, .92); c.stroke(); },
   rosa(c) { for (let i = 0; i < 5; i++) { const a = i * T / 5 - T / 4; c.beginPath(); c.arc(Math.cos(a) * .4, Math.sin(a) * .4 - .2, .34, 0, T); c.stroke(); } c.beginPath(); c.arc(0, -.2, .2, 0, T); c.fill(); c.beginPath(); c.moveTo(0, .5); c.lineTo(0, .98); c.stroke(); },
   torre(c) { c.moveTo(-.5, .92); c.lineTo(-.4, -.3); c.lineTo(-.62, -.3); c.lineTo(-.62, -.88); c.lineTo(-.3, -.88); c.lineTo(-.3, -.64); c.lineTo(-.14, -.64); c.lineTo(-.14, -.88); c.lineTo(.14, -.88); c.lineTo(.14, -.64); c.lineTo(.3, -.64); c.lineTo(.3, -.88); c.lineTo(.62, -.88); c.lineTo(.62, -.3); c.lineTo(.4, -.3); c.lineTo(.5, .92); c.closePath(); c.fill(); },
+  copa(c) { c.moveTo(-.62, -.85); c.lineTo(.62, -.85); c.quadraticCurveTo(.6, .12, .1, .2); c.lineTo(.1, .66); c.lineTo(.46, .9); c.lineTo(-.46, .9); c.lineTo(-.1, .66); c.lineTo(-.1, .2); c.quadraticCurveTo(-.6, .12, -.62, -.85); c.fill(); },
+  ancla(c) { c.arc(0, -.68, .2, 0, T); c.moveTo(0, -.48); c.lineTo(0, .85); c.moveTo(-.4, -.24); c.lineTo(.4, -.24); c.moveTo(-.8, .2); c.quadraticCurveTo(-.7, .82, 0, .86); c.quadraticCurveTo(.7, .82, .8, .2); c.stroke(); },
+  pez(c) { c.moveTo(-.95, 0); c.quadraticCurveTo(-.3, -.8, .4, -.06); c.lineTo(.92, -.5); c.lineTo(.78, 0); c.lineTo(.92, .5); c.lineTo(.4, .06); c.quadraticCurveTo(-.3, .8, -.95, 0); c.fill(); },
+  barco(c) { c.moveTo(-.9, .35); c.lineTo(.9, .35); c.lineTo(.55, .85); c.lineTo(-.55, .85); c.closePath(); c.fill(); c.beginPath(); c.moveTo(.04, -.92); c.lineTo(.72, .18); c.lineTo(.04, .18); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-.1, -.6); c.lineTo(-.62, .18); c.lineTo(-.1, .18); c.closePath(); c.fill(); },
 };
 export function simbolo(c, n, x, y, r, color, grosor = .13) { c.save(); c.translate(x, y); c.scale(r, r); c.fillStyle = c.strokeStyle = color; c.lineWidth = grosor; c.lineCap = c.lineJoin = 'round'; c.beginPath(); F[n](c); c.restore(); }
 
@@ -35,22 +39,20 @@ export function rayas(c, w, h, n, sim) {
   const grupos = [Math.min(n, 5), Math.max(0, n - 5)].filter(Boolean), paso = 34, an = g => (Math.min(g, 4) - 1) * paso; let tot = grupos.reduce((a, g) => a + an(g), 0) + (grupos.length - 1) * 70, x = w / 2 - tot / 2;
   for (const g of grupos) { for (let i = 0; i < Math.min(g, 4); i++) linea(x + i * paso, h * .58, x + i * paso, h * .88); if (g === 5) linea(x - 18, h * .84, x + 3 * paso + 18, h * .62); x += an(g) + 70; }
 }
-// Plano de la finca. El camino está partido en tres láminas; `que` elige lo que se pinta: 'base', 0, 1, 2 o 'todo'.
-const SITIOS = { torre: [.2, .4], rosa: [.52, .24], cuervo: [.6, .62], corona: [.86, .36], luna: [.2, .74], sol: [.8, .13], ojo: [.36, .57], llave: [.84, .84] };
+// Plano de la finca: el camino pasa por los cuatro dibujos de la ruta; los otros cuatro quedan fuera.
+const PASOS = [[.2, .4], [.52, .24], [.6, .62], [.86, .36]], FUERA = [[.2, .74], [.8, .13], [.36, .6], [.84, .84]];
 const CAMINO = [[.08, .92], [.08, .58], [.2, .4], [.3, .13], [.52, .24], [.42, .42], [.6, .62], [.74, .7], [.72, .46], [.86, .36], [.94, .24], [.94, .06]];
-export function plano(c, L, que) {
-  const p = v => v * L; if (que === 'base' || que === 'todo') {
-    papel(c, L, L, 11, '#e2d3ab'); c.strokeStyle = 'rgba(70,48,24,.28)'; c.lineWidth = L * .003; for (let i = 1; i < 8; i++) { c.beginPath(); c.moveTo(p(i / 8), 0); c.lineTo(p(i / 8), L); c.moveTo(0, p(i / 8)); c.lineTo(L, p(i / 8)); c.stroke(); }
-    for (const k in SITIOS) simbolo(c, k, p(SITIOS[k][0]), p(SITIOS[k][1]), L * .056, '#24150a');
-    c.fillStyle = '#3a2716'; c.beginPath(); c.moveTo(p(.03), p(.93)); c.lineTo(p(.08), p(.87)); c.lineTo(p(.13), p(.93)); c.closePath(); c.fill(); c.fillRect(p(.045), p(.93), p(.07), p(.05));
-    c.lineWidth = L * .008; c.strokeStyle = '#3a2716'; c.beginPath(); for (let i = 0; i < 4; i++) { const x = .885 + i * .036; c.moveTo(p(x), p(.015)); c.lineTo(p(x), p(.075)); } c.moveTo(p(.87), p(.045)); c.lineTo(p(1), p(.045)); c.stroke();
-  }
-  if (que === 'base') return;
-  const cv = new THREE.CatmullRomCurve3(CAMINO.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal'), N = 12, tintas = ['#a3251a', '#1c5a86', '#3c7030'];
-  for (let i = 0; i < N; i++) { const k = i % 3; if (que !== 'todo' && que !== k) continue; c.strokeStyle = que === 'todo' ? '#a3251a' : tintas[k]; c.lineWidth = L * .019; c.lineCap = 'butt'; c.beginPath(); for (let j = 0; j <= 12; j++) { const q = cv.getPointAt((i + j / 12) / N); j ? c.lineTo(p(q.x), p(q.y)) : c.moveTo(p(q.x), p(q.y)); } c.stroke(); }
-  if (que === 'todo') for (const k in SITIOS) simbolo(c, k, p(SITIOS[k][0]), p(SITIOS[k][1]), L * .056, '#24150a');
+const casaYverja = (c, L, a, b) => { const p = v => v * L; c.fillStyle = '#3a2716'; c.beginPath(); c.moveTo(p(a[0] - .05), p(a[1] + .01)); c.lineTo(p(a[0]), p(a[1] - .05)); c.lineTo(p(a[0] + .05), p(a[1] + .01)); c.closePath(); c.fill(); c.fillRect(p(a[0] - .035), p(a[1] + .01), p(.07), p(.05)); c.lineWidth = L * .008; c.strokeStyle = '#3a2716'; c.beginPath(); for (let i = 0; i < 4; i++) { const x = b[0] - .055 + i * .036; c.moveTo(p(x), p(b[1] - .045)); c.lineTo(p(x), p(b[1] + .015)); } c.moveTo(p(b[0] - .07), p(b[1] - .015)); c.lineTo(p(b[0] + .07), p(b[1] - .015)); c.stroke(); };
+const cuadricula = (c, L) => { papel(c, L, L, 11, '#e2d3ab'); c.strokeStyle = 'rgba(70,48,24,.28)'; c.lineWidth = L * .003; for (let i = 1; i < 8; i++) { c.beginPath(); c.moveTo(L * i / 8, 0); c.lineTo(L * i / 8, L); c.moveTo(0, L * i / 8); c.lineTo(L, L * i / 8); c.stroke(); } };
+const curva = l => new THREE.CatmullRomCurve3(l.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
+export function planoFinca(c, L, ruta, otros) { cuadricula(c, L); c.strokeStyle = '#a3251a'; c.lineWidth = L * .019; c.beginPath(); curva(CAMINO).getSpacedPoints(120).forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q.x * L, q.y * L)); c.stroke(); casaYverja(c, L, [.08, .92], [.94, .06]); ruta.forEach((k, i) => { c.fillStyle = '#e2d3ab'; c.beginPath(); c.arc(PASOS[i][0] * L, PASOS[i][1] * L, L * .062, 0, T); c.fill(); simbolo(c, k, PASOS[i][0] * L, PASOS[i][1] * L, L * .05, '#24150a'); }); otros.forEach((k, i) => simbolo(c, k, FUERA[i][0] * L, FUERA[i][1] * L, L * .05, '#24150a')); }
+// Plano del jardín: el camino está partido en láminas; `que` es 'base' o el número de lámina.
+export const TINTA = ['#a3251a', '#1c5a86', '#3c7030', '#b07a10'];
+export function jardin(c, L, p, que) {
+  const cv = curva(p.c), N = p.k * 4; if (que === 'base') { cuadricula(c, L); const q = cv.getSpacedPoints(60); for (const [x, y] of p.arb) if (q.every(v => Math.hypot(v.x - x, v.y - y) > .07) && x > .05 && x < .95 && y > .05 && y < .95) { c.fillStyle = '#8a9a62'; c.beginPath(); c.arc(x * L, y * L, L * .032, 0, T); c.fill(); c.fillStyle = '#6a7a48'; c.beginPath(); c.arc(x * L, y * L, L * .016, 0, T); c.fill(); } casaYverja(c, L, [.08, .92], [.93, .07]); return; }
+  for (let i = que; i < N; i += p.k) { c.strokeStyle = TINTA[que]; c.lineWidth = L * .024; c.lineCap = 'butt'; c.beginPath(); for (let j = 0; j <= 12; j++) { const q = cv.getPointAt((i + j / 12) / N); c[j ? 'lineTo' : 'moveTo'](q.x * L, q.y * L); } c.stroke(); }
 }
-export const TINTAS = [0xc23a2a, 0x2f7fb8, 0x5a9a45];
+export const TINTAS = [0xc23a2a, 0x2f7fb8, 0x5a9a45, 0xd09a28];
 export function placa(c, w, h, datos, fondo = true) {
   if (fondo) { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#a87c3c'); g.addColorStop(.5, '#d9b06a'); g.addColorStop(1, '#8a6028'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = '#4a3010'; c.lineWidth = w * .012; c.strokeRect(w * .03, h * .04, w * .94, h * .92); }
   Object.entries(datos).forEach(([k, v], i) => { const x = w * (i % 2 ? .72 : .28), y = h * (i < 2 ? .3 : .72); simbolo(c, k, x - w * .08, y, h * .14, '#2b1a06'); texto(c, String(v), x + w * .09, y + h * .01, h * .3, '#2b1a06'); });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sin Rescate</title>
-<meta name="claude:search" content="Escape room en 3D y en español para una a cuatro personas. Despiertas en la celda de una mansión y tienes que salir antes de que vuelva el secuestrador: nueve mecanismos que se tocan de cerca, dos alas que se resuelven a la vez y una puerta final. Salas antiguas con chimenea, libros, cocina y bodega. Se elige el tiempo y hay pistas.">
+<meta name="claude:search" content="Escape room en 3D y en español para una a cuatro personas. Despiertas en la celda de una mansión y tienes que salir antes de que vuelva el secuestrador. Cada partida es una casa distinta: de nueve a quince mecanismos que se tocan de cerca, repartidos en dos alas. Hay cuatro dificultades, se elige el tiempo y hay pistas.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#120b08"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,18 +15,20 @@ window.pideInstalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDef
 <canvas id="escena"></canvas>
 <div id="carga"><h1>Sin Rescate</h1><p id="estadoCarga">Encendiendo las velas</p><div class="linea"><i id="barra"></i></div></div>
 
-<main id="menu" hidden><div class="cont">
-  <h1>Sin Rescate</h1>
-  <p class="lema">Despiertas en una celda, en el sótano de una mansión. Nadie va a pagar por ti. Sal antes de que vuelva.</p>
-  <nav>
-    <button class="pri" id="mSolo">Jugar en solitario</button>
-    <button id="mSigue" hidden>Seguir la partida</button>
-    <button id="mCrea">Crear sala</button>
-    <button id="mEntra">Entrar en una sala</button>
-    <button data-abre="dComo">Cómo se juega</button>
-    <button data-abre="dAjustes">Ajustes</button>
-    <button id="instalar" hidden>Instalar la app</button>
-  </nav>
+<main id="menu" hidden><div class="casa">
+  <div class="tejado"><h1>Sin Rescate</h1></div>
+  <div class="fachada">
+    <p class="lema">Despiertas en el sótano de una mansión. Nadie va a pagar por ti.</p>
+    <nav>
+      <button class="vent luz" id="mSolo"><span>Jugar en solitario</span></button>
+      <button class="vent" id="mCrea"><span>Crear una sala</span></button>
+      <button class="vent" id="mEntra"><span>Entrar en una sala</span></button>
+      <button class="vent" id="mPartidas"><span id="nPart">Partidas</span></button>
+      <button class="vent" id="mComo" data-abre="dComo"><span>Cómo se juega</span></button>
+      <button class="vent" id="mAjustes" data-abre="dAjustes"><span>Ajustes</span></button>
+      <button class="vent" id="instalar" hidden><span>Instalar la app</span></button>
+    </nav>
+  </div>
 </div></main>
 
 <div id="hud" hidden>
@@ -43,26 +45,27 @@ window.pideInstalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDef
 </div>
 
 <section id="pausa" class="capa" hidden><h2>En pausa</h2><p id="pausaTxt"></p><button class="pri" id="sigue">Seguir</button><button id="pInvita" hidden>Invitar a alguien</button><button data-abre="dComo">Cómo se juega</button><button data-abre="dAjustes">Ajustes</button><button id="salir">Salir al menú</button></section>
-<section id="fin" class="capa" hidden><h2 id="finTit"></h2><p id="finSub"></p><div id="finDatos"></div><button class="pri" id="finSigue" hidden>Seguir sin reloj</button><button id="finMenu">Volver al menú</button></section>
+<section id="fin" class="capa" hidden><h2 id="finTit"></h2><p id="finSub"></p><div id="finDatos"></div><button class="pri" id="finSigue" hidden>Seguir sin reloj</button><button class="pri" id="finOtra" hidden>Otra casa</button><button id="finMenu">Volver al menú</button></section>
 
-<dialog id="dTiempo" aria-labelledby="tTi"><h2 id="tTi">¿Cuánto tiempo queréis?</h2>
-  <div id="tiempos" role="group" aria-label="Duración"></div>
-  <label id="otroL" hidden>Minutos, de 10 a 180<input id="otro" type="number" inputmode="numeric" min="10" max="180" value="75"></label>
+<dialog id="dTiempo" aria-labelledby="tTi"><h2 id="tTi">Una casa nueva</h2>
+  <p class="gris">Cada partida tiene otros puzles, en otras paredes y con otras soluciones.</p>
+  <h3>Dificultad</h3><div id="difs" class="ops" role="group" aria-label="Dificultad"></div><p id="difTxt" class="gris"></p>
+  <h3>Tiempo</h3><div id="tiempos" class="ops" role="group" aria-label="Duración"></div>
+  <label id="otroL" hidden>Minutos, de 10 a 180<input id="otro" type="number" inputmode="numeric" min="10" max="180" value="50"></label>
   <p id="tiempoTxt" class="gris"></p>
   <label id="nomL1">Tu nombre<input id="nombre1" maxlength="14" autocomplete="off"></label>
   <p id="errCrea" class="err" role="alert"></p>
   <button class="pri" id="empieza">Empezar</button><button data-cierra>Cancelar</button></dialog>
-<dialog id="dSala" aria-labelledby="tSa"><h2 id="tSa">Sala <b id="cod"></b></h2>
-  <p>Manda el enlace a quien vaya a jugar contigo, hasta tres personas. Pueden entrar ahora o con la partida empezada.</p>
-  <ul id="lista"></ul>
-  <button id="comparte">Compartir el enlace</button>
-  <p class="gris">La sala vive en este dispositivo. No cierres el juego ni cambies de app mucho rato, o los demás se quedarán sin ella.</p>
-  <button class="pri" id="salaYa">Empezar la partida</button><button id="salaNo">Cerrar la sala</button></dialog>
+<dialog id="dPartidas" aria-labelledby="tPar"><h2 id="tPar">Partidas</h2><p id="parTxt" class="err" role="status"></p><ul id="ranuras"></ul><p id="parHechas" class="gris"></p><button data-cierra>Cerrar</button></dialog>
+<dialog id="dSala" class="lobby" aria-labelledby="tSa"><div class="casa"><div class="tejado"><h2 id="tSa">Sala <b id="cod"></b></h2></div><div class="fachada">
+  <p id="salaDatos" class="lema"></p><ul id="lista" class="fila4"></ul>
+  <p class="gris">Cada persona que entra enciende una ventana. También se puede entrar con la partida empezada. La sala vive en este dispositivo: no cierres el juego ni cambies de app mucho rato.</p>
+  <div class="puertaB"><button class="pri" id="salaYa">Empezar la partida</button><button id="comparte">Compartir el enlace</button><button id="salaNo">Cerrar la sala</button></div></div></div></dialog>
 <dialog id="dEntra" aria-labelledby="tEn"><h2 id="tEn">Entrar en una sala</h2>
   <label>Código de la sala<input id="codIn" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><label>Tu nombre<input id="nombre2" maxlength="14" autocomplete="off"></label>
   <p class="gris">Los jugadores se conectan directamente entre sí y pueden llegar a ver la dirección IP de los demás. Juega con gente que conozcas.</p><p id="errEntra" class="err" role="alert"></p>
   <button class="pri" id="entraYa">Entrar</button><button data-cierra>Cancelar</button></dialog>
-<dialog id="dEspera" aria-labelledby="tEs"><h2 id="tEs">Estás dentro</h2><p>Esperando a que empiece quien creó la sala.</p><ul id="lista2"></ul><button id="esperaNo">Salir de la sala</button></dialog>
+<dialog id="dEspera" class="lobby" aria-labelledby="tEs"><div class="casa"><div class="tejado"><h2 id="tEs">Estás dentro</h2></div><div class="fachada"><p class="lema">Esperando a que empiece quien creó la sala.</p><ul id="lista2" class="fila4"></ul><div class="puertaB"><button id="esperaNo">Salir de la sala</button></div></div></div></dialog>
 <dialog id="dPista" aria-labelledby="tPi"><h2 id="tPi">Pistas</h2><p id="pistaTxt" class="gris"></p><div id="pistas"></div><button class="pri" data-cierra>Cerrar</button></dialog>
 <dialog id="dCuaderno" aria-labelledby="tCu"><h2 id="tCu">Cuaderno</h2><div id="cuaderno"></div><button class="pri" data-cierra>Cerrar</button></dialog>
 <dialog id="dPapel" aria-labelledby="papelTit"><h2 id="papelTit"></h2><canvas id="papel"></canvas><button class="pri" data-cierra>Cerrar</button></dialog>
@@ -70,8 +73,10 @@ window.pideInstalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDef
   <p>Explora, lee y toca. Al acercarte a un mecanismo puedes mirarlo de cerca y mover sus piezas.</p>
   <p>Todo se puede deducir. Los dibujos iguales van juntos: si algo cerrado lleva un dibujo, busca ese mismo dibujo en otro sitio.</p>
   <p>Desde el vestíbulo salen dos alas y puedes hacerlas en el orden que quieras. En grupo, repartíos.</p>
+  <p>Casi todos los mecanismos tienen un cajón que se abre al resolverlos. Dentro hay algo que hace falta en otro sitio.</p>
+  <p>Cada partida es una casa distinta. Hay seis ranuras para partidas empezadas, solas o en grupo, y se guardan sin que hagas nada.</p>
   <p>Lo que coge una persona lo tienen todas. En el Cuaderno quedan los papeles leídos, lo que lleváis y lo que falta.</p>
-  <p>Si juegas con reloj, algunos errores hacen ruido y quitan 30 segundos. Cada puzle tiene tres pistas: la primera es gratis y las otras cuestan un minuto.</p>
+  <p>Si juegas con reloj, algunos errores hacen ruido y quitan 30 segundos. Cada puzle tiene tres pistas: la primera es gratis y las otras cuestan un minuto. En Experto cuestan el doble.</p>
   <dl class="pc"><dt>Mirar</dt><dd>Ratón o flechas</dd><dt>Andar</dt><dd>W A S D, y Mayúsculas para ir deprisa</dd><dt>Usar</dt><dd>Clic o E</dd><dt>Volver</dt><dd>Q, Escape o clic derecho</dd><dt>Señalar</dt><dd>F, para que lo vea tu equipo</dd><dt>Pista y cuaderno</dt><dd>H y Tab</dd></dl>
   <dl class="movil"><dt>Mirar</dt><dd>Arrastra por el lado derecho</dd><dt>Andar</dt><dd>Arrastra por abajo a la izquierda</dd><dt>Usar</dt><dd>Toca el objeto, o el botón Usar</dd><dt>Volver</dt><dd>Botón Volver</dd></dl>
   <button class="pri" data-cierra>Entendido</button></dialog>
