@@ -1,0 +1,8 @@
+{
+  "id": "/-ltima-Luz/sin-rescate/", "name": "Sin Rescate", "short_name": "Sin Rescate",
+  "description": "Escape room en 3D para una a cuatro personas: sal de la mansión antes de que vuelva el secuestrador",
+  "start_url": "./?app", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "any",
+  "background_color": "#120b08", "theme_color": "#120b08", "lang": "es", "categories": ["games"],
+  "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }]
+}

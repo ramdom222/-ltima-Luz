@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sin Rescate</title>
+<meta name="claude:search" content="Escape room en 3D y en español para una a cuatro personas. Despiertas en la celda de una mansión y tienes que salir antes de que vuelva el secuestrador: nueve mecanismos que se tocan de cerca, dos alas que se resuelven a la vez y una puerta final. Salas antiguas con chimenea, libros, cocina y bodega. Se elige el tiempo y hay pistas.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120b08"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="estilo.css">
+<script>/* Chrome puede ofrecer la instalación antes de que cargue el juego: se guarda aquí para no perderla */
+window.pideInstalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.pideInstalar=e})</script>
+</head>
+<body>
+<canvas id="escena"></canvas>
+<div id="carga"><h1>Sin Rescate</h1><p id="estadoCarga">Encendiendo las velas</p><div class="linea"><i id="barra"></i></div></div>
+
+<main id="menu" hidden><div class="cont">
+  <h1>Sin Rescate</h1>
+  <p class="lema">Despiertas en una celda, en el sótano de una mansión. Nadie va a pagar por ti. Sal antes de que vuelva.</p>
+  <nav>
+    <button class="pri" id="mSolo">Jugar en solitario</button>
+    <button id="mSigue" hidden>Seguir la partida</button>
+    <button id="mCrea">Crear sala</button>
+    <button id="mEntra">Entrar en una sala</button>
+    <button data-abre="dComo">Cómo se juega</button>
+    <button data-abre="dAjustes">Ajustes</button>
+    <button id="instalar" hidden>Instalar la app</button>
+  </nav>
+</div></main>
+
+<div id="hud" hidden>
+  <div class="arriba">
+    <div id="reloj" role="timer"></div><div id="lugar"></div>
+    <div id="equipo"></div>
+    <button id="bPista">Pista</button><button id="bCuaderno">Cuaderno</button><button id="bPausa" aria-label="Pausa"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 5v14M17 5v14" stroke="currentColor" stroke-width="3"/></svg></button>
+  </div>
+  <p id="aviso" role="status"></p><i id="mira"></i><p id="accion"></p>
+  <div id="joy"><i id="joyP"></i></div>
+  <button id="bVolver" hidden>Volver</button>
+  <div id="bolsa" aria-label="Lo que llevas"></div>
+  <button id="bMarca" hidden>Señalar</button><button id="bUsar" hidden>Usar</button>
+</div>
+
+<section id="pausa" class="capa" hidden><h2>En pausa</h2><p id="pausaTxt"></p><button class="pri" id="sigue">Seguir</button><button id="pInvita" hidden>Invitar a alguien</button><button data-abre="dComo">Cómo se juega</button><button data-abre="dAjustes">Ajustes</button><button id="salir">Salir al menú</button></section>
+<section id="fin" class="capa" hidden><h2 id="finTit"></h2><p id="finSub"></p><div id="finDatos"></div><button class="pri" id="finSigue" hidden>Seguir sin reloj</button><button id="finMenu">Volver al menú</button></section>
+
+<dialog id="dTiempo" aria-labelledby="tTi"><h2 id="tTi">¿Cuánto tiempo queréis?</h2>
+  <div id="tiempos" role="group" aria-label="Duración"></div>
+  <label id="otroL" hidden>Minutos, de 10 a 180<input id="otro" type="number" inputmode="numeric" min="10" max="180" value="75"></label>
+  <p id="tiempoTxt" class="gris"></p>
+  <label id="nomL1">Tu nombre<input id="nombre1" maxlength="14" autocomplete="off"></label>
+  <p id="errCrea" class="err" role="alert"></p>
+  <button class="pri" id="empieza">Empezar</button><button data-cierra>Cancelar</button></dialog>
+<dialog id="dSala" aria-labelledby="tSa"><h2 id="tSa">Sala <b id="cod"></b></h2>
+  <p>Manda el enlace a quien vaya a jugar contigo, hasta tres personas. Pueden entrar ahora o con la partida empezada.</p>
+  <ul id="lista"></ul>
+  <button id="comparte">Compartir el enlace</button>
+  <p class="gris">La sala vive en este dispositivo. No cierres el juego ni cambies de app mucho rato, o los demás se quedarán sin ella.</p>
+  <button class="pri" id="salaYa">Empezar la partida</button><button id="salaNo">Cerrar la sala</button></dialog>
+<dialog id="dEntra" aria-labelledby="tEn"><h2 id="tEn">Entrar en una sala</h2>
+  <label>Código de la sala<input id="codIn" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><label>Tu nombre<input id="nombre2" maxlength="14" autocomplete="off"></label>
+  <p class="gris">Los jugadores se conectan directamente entre sí y pueden llegar a ver la dirección IP de los demás. Juega con gente que conozcas.</p><p id="errEntra" class="err" role="alert"></p>
+  <button class="pri" id="entraYa">Entrar</button><button data-cierra>Cancelar</button></dialog>
+<dialog id="dEspera" aria-labelledby="tEs"><h2 id="tEs">Estás dentro</h2><p>Esperando a que empiece quien creó la sala.</p><ul id="lista2"></ul><button id="esperaNo">Salir de la sala</button></dialog>
+<dialog id="dPista" aria-labelledby="tPi"><h2 id="tPi">Pistas</h2><p id="pistaTxt" class="gris"></p><div id="pistas"></div><button class="pri" data-cierra>Cerrar</button></dialog>
+<dialog id="dCuaderno" aria-labelledby="tCu"><h2 id="tCu">Cuaderno</h2><div id="cuaderno"></div><button class="pri" data-cierra>Cerrar</button></dialog>
+<dialog id="dPapel" aria-labelledby="papelTit"><h2 id="papelTit"></h2><canvas id="papel"></canvas><button class="pri" data-cierra>Cerrar</button></dialog>
+<dialog id="dComo" aria-labelledby="tComo"><h2 id="tComo">Cómo se juega</h2>
+  <p>Explora, lee y toca. Al acercarte a un mecanismo puedes mirarlo de cerca y mover sus piezas.</p>
+  <p>Todo se puede deducir. Los dibujos iguales van juntos: si algo cerrado lleva un dibujo, busca ese mismo dibujo en otro sitio.</p>
+  <p>Desde el vestíbulo salen dos alas y puedes hacerlas en el orden que quieras. En grupo, repartíos.</p>
+  <p>Lo que coge una persona lo tienen todas. En el Cuaderno quedan los papeles leídos, lo que lleváis y lo que falta.</p>
+  <p>Si juegas con reloj, algunos errores hacen ruido y quitan 30 segundos. Cada puzle tiene tres pistas: la primera es gratis y las otras cuestan un minuto.</p>
+  <dl class="pc"><dt>Mirar</dt><dd>Ratón o flechas</dd><dt>Andar</dt><dd>W A S D, y Mayúsculas para ir deprisa</dd><dt>Usar</dt><dd>Clic o E</dd><dt>Volver</dt><dd>Q, Escape o clic derecho</dd><dt>Señalar</dt><dd>F, para que lo vea tu equipo</dd><dt>Pista y cuaderno</dt><dd>H y Tab</dd></dl>
+  <dl class="movil"><dt>Mirar</dt><dd>Arrastra por el lado derecho</dd><dt>Andar</dt><dd>Arrastra por abajo a la izquierda</dd><dt>Usar</dt><dd>Toca el objeto, o el botón Usar</dd><dt>Volver</dt><dd>Botón Volver</dd></dl>
+  <button class="pri" data-cierra>Entendido</button></dialog>
+<dialog id="dAjustes" aria-labelledby="tAj"><h2 id="tAj">Ajustes</h2>
+  <label>Brillo<input type="range" id="ajBrillo" min="0.6" max="2.4" step="0.05"></label><label>Velocidad al mirar<input type="range" id="ajSens" min="0.3" max="2.5" step="0.05"></label><label>Volumen<input type="range" id="ajVol" min="0" max="1" step="0.02"></label>
+  <label>Calidad gráfica<select id="ajCal"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label><p id="ajNota" class="gris" role="status"></p><button class="pri" data-cierra>Listo</button></dialog>
+<dialog id="dInstalar" aria-labelledby="tIns"><h2 id="tIns">Instalar la app</h2><p id="insTxt"></p><ol id="insPasos"></ol><a id="insChrome" class="boton" hidden>Abrir en Chrome</a><button id="insCopia">Copiar el enlace</button><button class="pri" data-cierra>Cerrar</button></dialog>
+<script type="module" src="src/juego.js"></script>
+</body>
+</html>
