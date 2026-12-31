@@ -1,6 +1,6 @@
 // Guarda el juego para que abra rápido y funcione sin conexión. Al cambiar algún archivo, sube el número.
-const CACHE = 'sin-rescate-v1';
-const FILES = ['./', 'index.html', 'estilo.css', 'three.module.min.js', 'peerjs.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', ...['grenze-gotisch-latin-600', 'grenze-latin-400', 'grenze-latin-600'].map(n => `letras/${n}-normal.woff2`), ...['juego', 'reglas', 'mansion', 'puzles', 'obra', 'dibujos', 'texturas', 'gente', 'red', 'sonido'].map(n => `src/${n}.js`)];
+const CACHE = 'sin-rescate-v2';
+const FILES = ['./', 'index.html', 'estilo.css', 'three.module.min.js', 'peerjs.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', ...['grenze-gotisch-latin-600', 'grenze-latin-400', 'grenze-latin-600'].map(n => `letras/${n}-normal.woff2`), ...['juego', 'portada', 'reglas', 'tipos', 'mecanismos', 'papeles', 'mansion', 'puzles', 'obra', 'dibujos', 'texturas', 'gente', 'red', 'sonido'].map(n => `src/${n}.js`)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sin-rescate') && k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 // primero internet, para tener siempre la última versión; sin conexión, lo guardado

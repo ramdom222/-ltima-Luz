@@ -1,6 +1,6 @@
 // Multijugador sin servidor propio: los navegadores se conectan entre sí (WebRTC) y el anfitrión lleva la partida.
 // El servidor público de PeerJS solo sirve para que se encuentren; la partida no pasa por él.
-export const MAX = 4, VERSION = 1, PREF = 'sinrescate-';
+export const MAX = 4, VERSION = 2, PREF = 'sinrescate-';
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const codigo = () => { const a = crypto.getRandomValues(new Uint8Array(6)); return [...a].map(v => LETRAS[v % LETRAS.length]).join(''); };
 export const limpia = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -14,8 +14,8 @@ export const CORTE = { ms: 90000 }; // sin noticias durante este tiempo, se da a
 export class Sala {
   constructor(ev, opciones) { this.ev = ev; this.op = opciones; this.con = new Map(); this.gente = []; this.yo = 0; }
   async abre(id) { const P = await peerjs(); return new Promise((ok, mal) => { const p = this.p = id ? new P(id, this.op) : new P(this.op); const t = setTimeout(() => mal(Object.assign(new Error('tiempo'), { type: 'tiempo' })), 15000); p.on('open', () => { clearTimeout(t); ok(p); }); p.on('error', e => { clearTimeout(t); this.fallo?.(e); mal(e); }); p.on('disconnected', () => { if (!this.fin) setTimeout(() => { if (!this.fin && !p.destroyed) try { p.reconnect(); } catch { } }, 2000); }); }); }
-  async crea(nombre) {
-    for (let i = 0; ; i++) { this.cod = codigo(); try { await this.abre(PREF + this.cod); break; } catch (e) { this.p?.destroy(); if (e.type !== 'unavailable-id' || i > 3) throw e; } }
+  async crea(nombre, cod) {
+    for (let i = 0; ; i++) { this.cod = !i && cod || codigo(); try { await this.abre(PREF + this.cod); break; } catch (e) { this.p?.destroy(); if (e.type !== 'unavailable-id' || i > 3) throw e; } }
     this.anfitrion = true; this.gente = [{ id: 0, n: nombreBien(nombre) }];
     this.p.on('connection', c => {
       let id = -1; c.visto = Date.now(); const fuera = setTimeout(() => { if (id < 0) c.close(); }, 12000);

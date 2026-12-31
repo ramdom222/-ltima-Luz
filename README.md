@@ -14,4 +14,4 @@ La carpeta `planta-cero/` es un juego de terror en primera persona: un ascensor 
 
 ## Sin Rescate
 
-La carpeta `sin-rescate/` es un escape room en 3D para una a cuatro personas: una mansión, nueve mecanismos y dos alas que se resuelven a la vez. También es una app independiente.
+La carpeta `sin-rescate/` es un escape room en 3D para una a cuatro personas: cada partida es una mansión distinta, con cuatro dificultades y dos alas que se resuelven a la vez. También es una app independiente.

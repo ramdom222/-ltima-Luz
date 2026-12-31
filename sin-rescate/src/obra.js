@@ -22,7 +22,7 @@ const AJ = { madera: { envMapIntensity: .5 }, parquet: { envMapIntensity: .55 },
 export function mat(n) {
   if (mats[n]) return mats[n]; const { t = n, sin, color = 0xffffff, ...r } = AJ[n] || {}; const m = new THREE.MeshStandardMaterial({ color, vertexColors: true, roughness: 1, metalness: sin ? 0 : 1, envMapIntensity: .8, ...r });
   if (!sin) { const x = tex[t]; m.map = x.map; m.normalMap = x.normalMap; m.roughnessMap = m.metalnessMap = m.aoMap = x.orm; m.userData.metros = x.metros; }
-  return mats[n] = conSala(m);
+  m.userData.comun = true; return mats[n] = conSala(m);
 }
 const metros = n => mat(n).userData.metros || [1, 1];
 const cc = new THREE.Color();
