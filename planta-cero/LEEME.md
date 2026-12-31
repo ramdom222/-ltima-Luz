@@ -22,8 +22,11 @@ No hay que compilar nada ni hay texturas, modelos o sonidos descargados: todo se
 | `src/render.js` | Sombras suaves (PCSS), oclusión ambiental, niebla volumétrica, bloom, ACES Filmic y reflejos |
 | `src/personas.js` | Personas y anomalías, con esqueleto, ropa y animación |
 | `src/sonido.js` | Sonido generado |
+| `src/datos.js` | Modos, anomalías, frases y calidades de imagen |
+| `src/instalar.js` | Botón «Instalar la app» y uso sin conexión |
+| `src/utiles.js` | Funciones pequeñas que usan varios archivos |
 | `src/juego.js` | Reglas, luces, controles y carga |
 
-Las reglas de cada modo están en `MODOS` y las pistas de cada anomalía en `ANOMALIAS`, las dos en `src/juego.js`. En la dirección se puede añadir `?calidad=alta`, `media` o `baja`.
+Las reglas de cada modo están en `MODOS` y las pistas de cada anomalía en `ANOMALIAS`, las dos en `src/datos.js`. En la dirección se puede añadir `?calidad=alta`, `media` o `baja`.
 
 Usa Three.js 0.170 (licencia MIT, en `LICENCIA-three.txt`).
