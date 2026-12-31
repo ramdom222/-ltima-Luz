@@ -1,0 +1,83 @@
+// Armas y tipos de zombi.
+// ---------- data ----------
+const WEAPONS = [
+  { n: 'Pistola', mag: 12, rate: 0.28, dmg: 1.4, spread: 0.012, pel: 1, reload: 1.0, kick: 0.06 },
+  { n: 'Escopeta', mag: 6, rate: 0.8, dmg: 1.1, spread: 0.09, pel: 8, reload: 1.6, kick: 0.18 },
+  { n: 'Subfusil', mag: 30, rate: 0.085, dmg: 0.9, spread: 0.035, pel: 1, reload: 1.4, kick: 0.035 },
+  { n: 'Cuerpo a cuerpo', mag: 1, rate: 0.5, dmg: 0, spread: 0, pel: 0, reload: 1, kick: 0 },
+];
+// melee weapons wear out with every hit
+const MELEE = {
+  punos: { n: 'Puños', a: '', dmg: 0.55, rate: 0.42, reach: 1.75, max: 0, w: 0, multi: 1 },
+  cuchillo: {
+    n: 'Cuchillo',
+    a: 'un',
+    dmg: 1.3,
+    rate: 0.36,
+    reach: 1.75,
+    max: 28,
+    w: 0.3,
+    multi: 1,
+    len: 0.2,
+    hw: 0.025,
+    hd: 0.06,
+    hl: 0.16,
+    hm: 'metal',
+  },
+  tuberia: {
+    n: 'Tubería',
+    a: 'una',
+    dmg: 1.6,
+    rate: 0.6,
+    reach: 2.1,
+    max: 32,
+    w: 1.5,
+    multi: 2,
+    len: 0.62,
+    hw: 0.04,
+    hd: 0.04,
+    hl: 0.06,
+    hm: 'metal',
+  },
+  bate: {
+    n: 'Bate',
+    a: 'un',
+    dmg: 2.1,
+    rate: 0.66,
+    reach: 2.3,
+    max: 40,
+    w: 1.2,
+    multi: 2,
+    len: 0.5,
+    hw: 0.06,
+    hd: 0.06,
+    hl: 0.28,
+    hm: 'wood',
+  },
+  hacha: {
+    n: 'Hacha',
+    a: 'un',
+    dmg: 3.4,
+    rate: 0.85,
+    reach: 2.2,
+    max: 55,
+    w: 2,
+    multi: 2,
+    len: 0.58,
+    hw: 0.03,
+    hd: 0.16,
+    hl: 0.12,
+    hm: 'metal',
+  },
+};
+const MELEE_ODDS = [
+  ['cuchillo', 3],
+  ['tuberia', 3],
+  ['bate', 2],
+  ['hacha', 1],
+];
+const ZOMBIE_TYPES = {
+  walker: { s: 1, spd: 1.35, hp: 3, dmg: 10, col: 0x5d7048, skin: 0x93a678, pts: 10 },
+  runner: { s: 0.92, spd: 3.7, hp: 2, dmg: 8, col: 0x6d3a30, skin: 0xb98f74, pts: 15 },
+  brute: { s: 1.45, spd: 1.0, hp: 16, dmg: 25, col: 0x3d4a38, skin: 0x7f8f6c, pts: 50 },
+};

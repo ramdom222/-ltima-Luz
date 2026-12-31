@@ -43,6 +43,8 @@ No hay que compilar nada ni hay texturas, modelos o sonidos descargados: todo se
 | `src/gente.js` | Los demás jugadores |
 | `src/red.js` | Salas y conexión |
 | `src/sonido.js` | Sonido generado |
+| `src/instalar.js` | Botón «Instalar la app» y uso sin conexión |
+| `src/utiles.js` | Funciones pequeñas que usan varios archivos |
 | `src/juego.js` | Luces, controles, menús y carga |
 
 En la dirección se puede añadir `?calidad=alta`, `media` o `baja`.
